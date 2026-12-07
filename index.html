@@ -34,6 +34,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
 .top h1{font-size:clamp(34px,5vw,50px);margin:0}
 .sub{color:var(--mut);margin:4px 0 0;font-size:15px}
+.hbox{display:flex;gap:10px;flex-wrap:wrap}
+.rdy{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px}
+.rdy .num{font-size:44px;font-variant-numeric:tabular-nums}
+.rt{display:flex;flex-direction:column;line-height:1.15;font-size:14px}
+.ra{font-size:22px;line-height:1}.ra.up{color:#3cc7b6}.ra.down{color:#ff7a5a}.ra.flat{opacity:.75}
+.rt small{font-size:12px;opacity:.8}
 .count{display:flex;align-items:baseline;gap:10px;background:var(--red);color:#fff;border-radius:10px;padding:10px 16px}
 .count .num{font-size:44px}
 .count span{font-size:14px;line-height:1.2;max-width:11em}
@@ -47,7 +53,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
   <p class="sub" id="weekline">Race Through Poland 2027 · 24 Wochen Vorbereitung</p>
   <div class="status" id="status">Lade Trainingsplan …</div>
  </div>
- <div class="count"><div class="num" id="days">–</div><span>Tage bis zum Start am 22.05.2027</span></div>
+ <div class="hbox"><div class="count"><div class="num" id="days">–</div><span>Tage bis zum Start am 22.05.2027</span></div><div class="rdy" id="rdy" title="Readiness: Fortschritt, Fitness und Erholung"><div class="num" id="rs">–</div><div class="rt"><b id="ra" class="ra">→</b><span>Readiness</span><small id="rp">noch kein Wert</small></div></div></div>
 </header>
 
 <style>
@@ -183,7 +189,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 
 <script>
 {
-const SNAP={stand:"07.12.2026, 21:15 Uhr",ftp:300,
+const SNAP={readiness:{score:36,fortschritt:0,fitness:60,erholung:50,date:"2026-12-07",delta:0,trend:"flat"},stand:"07.12.2026, 21:15 Uhr",ftp:300,
 plan:[
 [1,"2026-12-07","Grundlage 1",10,"Vom Herbst erholen, Krafttraining starten (2×/Woche)",["Kettlebell A 40' (siehe Tab „Kettlebell“)","Pendeln Z2","Pendeln, Heimweg 3×10' SST","Pendeln Z2","Ruhe","4,5 h Z2 hügelig","Kettlebell B 30'"]],
 [2,"2026-12-14","Grundlage 1",10,"SST-Umfang steigern, Trittfrequenz",["Kraft A","Pendeln Z2","Pendeln, Heimweg 3×12' SST","Pendeln Z2 + 6×1' hohe TF (110+ rpm)","Ruhe","4 h Z2, 2×20' Tempo am Berg","Kettlebell B 30'"]],
@@ -237,6 +243,23 @@ let data=SNAP, days={}, today=new Date(); today.setHours(0,0,0,0);
 let cur=new Date(Math.max(today, pd("2026-12-07"))); cur.setDate(1);
 let view=(()=>{try{return localStorage.getItem("rtpView")}catch(e){return null}})()||(innerWidth<600?"l":"m");
 
+
+/* readiness score */
+function showReady(r){if(!r||r.score==null)return;
+ const ar={up:"▲",down:"▼",flat:"→"}[r.trend]||"→";
+ document.getElementById("rs").textContent=Math.round(r.score);
+ const a=document.getElementById("ra");a.textContent=ar;a.className="ra "+(r.trend||"flat");
+ document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
+ document.getElementById("rdy").title=`Readiness ${Math.round(r.score)} von 100 (Stand ${r.date||""})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung (Garmin-Trainingsbereitschaft).`;
+}
+const cell=v=>v&&typeof v==="object"?(v.date??v.value?.number??v.value??v.number??""):v;
+function readyFromRows(rows){
+ const L=Object.values(rows||{}).filter(r=>r&&r[1]!=null&&r[1]!==""&&!isNaN(Number(cell(r[1])))).map(r=>({d:String(cell(r[0])),s:Number(cell(r[1])),f:Number(cell(r[2])),fi:Number(cell(r[3])),e:Number(cell(r[4]))}));
+ if(!L.length)return null;const last=L[L.length-1],t=pd(last.d.slice(0,10));t.setDate(t.getDate()-7);
+ let ref=L[0];for(const x of L)if(pd(x.d.slice(0,10))<=t)ref=x;
+ const delta=ref===last?0:Math.round(last.s-ref.s);
+ return{score:last.s,fortschritt:last.f,fitness:last.fi,erholung:last.e,date:last.d.slice(0,10),delta,trend:delta>=3?"up":delta<=-3?"down":"flat"};
+}
 function build(){
  days={};
  for(const w of data.plan){const s=pd(w[1]);w[5].forEach((t,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);days[key(d)]={t:t||"",w:w[0],phase:w[2],soll:w[3],fokus:w[4],date:d}})}
@@ -538,10 +561,10 @@ document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl"
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
-build();ribbon();render();status("Lade aktuellen Plan …","Plan:");
+build();ribbon();render();showReady(SNAP.readiness);status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
-function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();
+function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);
  const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
 try{const c=localStorage.getItem("rtpData");if(c)apply(JSON.parse(c)," (gespeichert)")}catch(e){}
 fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(apply(d,"")){try{localStorage.setItem("rtpData",JSON.stringify(d))}catch(e){}}}).catch(()=>status("Offline – zuletzt gespeicherter Plan.","Plan:"));
