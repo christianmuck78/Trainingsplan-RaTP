@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d4213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>RTP Trainingskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a working training tool
+   IDEA a race road book: stage calendar with a periodisation ribbon like a stage profile
+   PICTURE the calendar itself, under a 24-week phase ribbon marking today
+   COLOUR white / night ground, race red accent, blue endurance, orange intervals, teal strength, grey rest
+   TYPE Barlow Condensed (race-number lettering) + Inter
+   LAYOUT title + countdown across the top, ribbon, then month grid (list on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#15171c,#eceef2);--mut:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e3e5ea,#262a33);--soft:light-dark(#f4f5f7,#181b22);--red:light-dark(#d4213d,#ff5a6e);--blue:light-dark(#2563eb,#6d9cff);--orange:light-dark(#d96b00,#ff9d3d);--teal:light-dark(#0d8a7e,#3cc7b6);--grey:light-dark(#9aa1ad,#5d6470)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,4vw,env(safe-area-inset-right)) 40px max(16px,4vw,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.top h1{font-size:clamp(34px,5vw,50px);margin:0}
+.sub{color:var(--mut);margin:4px 0 0;font-size:15px}
+.count{display:flex;align-items:baseline;gap:10px;background:var(--red);color:#fff;border-radius:10px;padding:10px 16px}
+.count .num{font-size:44px}
+.count span{font-size:14px;line-height:1.2;max-width:11em}
+.status{font-size:13px;color:var(--mut);margin-top:6px}
+.status b{font-weight:600;color:var(--ink)}
+</style>
+<div class="wrap">
+<header class="top">
+ <div>
+  <h1>Trainingskalender</h1>
+  <p class="sub" id="weekline">Race Through Poland 2027 · 24 Wochen Vorbereitung</p>
+  <div class="status" id="status">Lade Trainingsplan …</div>
+ </div>
+ <div class="count"><div class="num" id="days">–</div><span>Tage bis zum Start am 22.05.2027</span></div>
+</header>
+
+<style>
+.rib{margin:20px 0 14px}
+.ribbar{display:flex;height:34px;border-radius:8px;overflow:hidden;position:relative}
+.ribbar div{flex:1;border-right:1px solid var(--bg);display:flex;align-items:flex-end;justify-content:center;font-size:11px;color:#fff;padding-bottom:2px;cursor:pointer}
+.ribbar .now{outline:3px solid var(--ink);outline-offset:-3px}
+.riblab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="rib" aria-label="Phasen der Vorbereitung">
+ <div class="ribbar" id="ribbar"></div>
+ <div class="riblab"><span>Dez · Grundlage</span><span>Feb · Aufbau</span><span>Apr · Spezifisch</span><span>Mai · Taper & Rennen</span></div>
+ <div class="legend"><span><i style="background:var(--blue)"></i>Grundlage</span><span><i style="background:var(--orange)"></i>Intervalle</span><span><i style="background:var(--red)"></i>Lang / Schlüsselfahrt</span><span><i style="background:var(--teal)"></i>Kettlebell</span><span><i style="background:var(--grey)"></i>Ruhe</span></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.bar h2{font-size:32px;margin:0}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:15px}
+.btn:hover{background:var(--soft)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.dow{font-size:13px;color:var(--mut);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.day{min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:5px}
+.day.out{background:var(--soft);color:var(--mut)}
+.day.today{box-shadow:inset 0 0 0 3px var(--red)}
+.dn{font-size:13px;font-weight:600;display:flex;justify-content:space-between;color:var(--mut)}
+.today .dn b{color:var(--red)}
+.chip{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:4px;padding:4px 6px;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.det{margin-top:auto;align-self:flex-start;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px}
+.det:hover{border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:8px}
+.wk{font-size:14px;color:var(--mut);margin:14px 0 2px;font-weight:600}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.row.today{box-shadow:0 0 0 2px var(--red)}
+.row .d{font-size:13px;color:var(--mut);line-height:1.2}
+.row .d b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;color:var(--ink)}
+.row .chip{-webkit-line-clamp:4}
+.row .det{margin:0;min-height:44px}
+.empty{color:var(--mut);padding:24px;border:1px dashed var(--line);border-radius:10px}
+@media(max-width:600px){.grid{display:none}}
+</style>
+<section aria-label="Kalender">
+ <div class="bar">
+  <h2 id="mtitle">Dezember 2026</h2>
+  <div class="ctl">
+   <button class="btn" id="prev" aria-label="Vorheriger Monat">‹</button>
+   <button class="btn" id="tod">Heute</button>
+   <button class="btn" id="next" aria-label="Nächster Monat">›</button>
+   <button class="btn" id="vm" aria-pressed="true">Monat</button>
+   <button class="btn" id="vl" aria-pressed="false">Liste</button>
+  </div>
+ </div>
+ <div id="cal"></div>
+</section>
+<p class="status">Übungsvideos: eigene, schematische Animationen direkt in der App, ohne Werbung. Wo es ein werbefreies Demo-Video bei Sweat gibt, ist es zusätzlich verlinkt.</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:max(16px,4vh) 12px;overflow:auto;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:20px;box-shadow:0 10px 40px rgb(0 0 0/.3)}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dh h3{font-size:30px;margin:0}
+.x{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:20px}
+.meta{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.blk h4{margin:0 0 8px;font-size:16px}
+.txt{font-size:17px;font-weight:500;border-left:4px solid var(--c);padding-left:10px}
+.zr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.zr .w{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.ex b{font-weight:600}
+.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.confmsg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:31;pointer-events:none;background:var(--teal);color:#fff;font:700 clamp(24px,5vw,36px)/1.1 "Barlow Condensed",sans-serif;padding:12px 22px;border-radius:12px;box-shadow:0 8px 30px rgb(0 0 0/.25);text-align:center;animation:pop 2.6s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+.sets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--teal)}
+.ck:has(input:checked){color:var(--mut);text-decoration:line-through}
+.tmr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border-radius:10px;padding:8px 12px;width:100%;border-left:4px solid var(--teal)}
+.tmr.pause{border-left-color:var(--grey)}.tmr.done{border-left-color:var(--teal);opacity:.8}
+.tl{font-size:14px;font-weight:600;min-width:9em}
+.tt{font-size:34px;font-variant-numeric:tabular-nums;min-width:3.2em}
+.tb{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.tb[data-act=go]{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.tsum{font-size:13px;color:var(--mut)}
+.ex small{display:block;color:var(--mut);font-size:13px}
+.vid{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.vid.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.seq{display:flex;flex-direction:column;gap:6px}
+.sq{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 10px;border-left:4px solid var(--c);padding:4px 0 4px 10px}
+.sq .sn{font-weight:600;white-space:nowrap}
+.sq .sd{font-size:15px}
+.sq .sw{grid-column:2;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.sq{grid-template-columns:minmax(0,1fr)}.sq .sw{grid-column:1}}
+.tip{font-size:15px;margin:6px 0 0;padding-left:18px}
+.tip li{margin:2px 0}
+</style>
+<style>
+.ov2{position:fixed;inset:0;background:rgb(0 0 0/.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:11}
+.ov2.on{display:flex}
+.anim{background:var(--bg);border-radius:14px;max-width:560px;width:100%;padding:16px 18px 18px;box-shadow:0 10px 40px rgb(0 0 0/.35)}
+.anim svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px;margin:10px 0}
+.anim .st{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.anim .hd{fill:var(--ink)}
+.anim .kb{fill:var(--red)}.anim .kbh{stroke:var(--red);stroke-width:4;fill:none}
+.anim .gr{stroke:var(--mut);stroke-width:2}.anim .bn{fill:var(--line)}
+.anim .ph{font:600 13px Inter,sans-serif;fill:var(--mut)}
+.cues{margin:0;padding-left:18px;font-size:15px}
+.ext{font-size:13px;color:var(--mut);margin-top:8px}
+.ext a{color:inherit}
+</style>
+<div class="ov2" id="ov2" role="dialog" aria-modal="true" aria-labelledby="at">
+ <div class="anim">
+  <div class="dh"><div><h3 id="at">Übung</h3><div class="meta" id="am"></div></div><button class="x" id="ax" aria-label="Animation schließen">×</button></div>
+  <svg id="asvg" viewBox="0 -30 320 250" role="img" aria-label="Bewegungsablauf als Animation"></svg>
+  <ul class="cues" id="ac"></ul>
+  <div class="ext" id="ae"></div>
+ </div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+ <div class="dlg">
+  <div class="dh"><div><h3 id="dt">Training</h3><div class="meta" id="dm"></div></div><button class="x" id="dx" aria-label="Schließen">×</button></div>
+  <div id="db"></div>
+ </div>
+</div>
+
+<script>
+{
+const SNAP={stand:"07.12.2026, 21:15 Uhr",ftp:300,
+plan:[
+[1,"2026-12-07","Grundlage 1",10,"Vom Herbst erholen, Krafttraining starten (2×/Woche)",["Kettlebell A 40' (siehe Tab „Kettlebell“)","Pendeln Z2","Pendeln, Heimweg 3×10' SST","Pendeln Z2","Ruhe","4,5 h Z2 hügelig","Kettlebell B 30'"]],
+[2,"2026-12-14","Grundlage 1",10,"SST-Umfang steigern, Trittfrequenz",["Kraft A","Pendeln Z2","Pendeln, Heimweg 3×12' SST","Pendeln Z2 + 6×1' hohe TF (110+ rpm)","Ruhe","4 h Z2, 2×20' Tempo am Berg","Kettlebell B 30'"]],
+[3,"2026-12-21","Weihnachtsblock",15,"Freie Tage für Umfang nutzen",["3 h Z2 + Kraft A","2,5 h mit 2×15' SST","4 h Z2 hügelig","Heiligabend: 1,5 h locker","1. Feiertag: Ruhe","2. Feiertag: 6 h Z2 hügelig","Kettlebell B 30'"]],
+[4,"2026-12-28","Entlastung + Test",6,"Regeneration, FTP-Test, Zonen anpassen",["Ruhe","1,5 h Z2 + Kraft A leicht","1,5 h Z2 mit 3×30'' Antritten","Silvester: 1 h locker","Neujahr: Ruhe","FTP-Test 20' auf der Rolle (1,5 h gesamt)","Kettlebell B 30' (leicht) oder Ruhe"]],
+[5,"2027-01-04","Grundlage 2",12,"Längere SST-Blöcke, Kraftausdauer mit niedriger Trittfrequenz (K3)",["Kraft A","Pendeln, Heimweg 2×20' SST","Pendeln Z2","Pendeln, 4×8' Tempo bei 60–65 rpm","Ruhe","6 h Z2 hügelig","Kettlebell B 30'"]],
+[6,"2027-01-11","Grundlage 2",11,"SST + K3 ausbauen",["Kraft A","Pendeln, 3×15' SST","Pendeln Z2","Pendeln, 5×8' K3-Tempo","Ruhe oder 1 h Rolle locker","5 h Z2 mit 3×20' Tempo","Kettlebell B 30'"]],
+[7,"2027-01-18","Grundlage 2",13,"Erster sehr langer Tag (7 h), Verpflegung üben",["Kraft A","Pendeln, 2×25' SST","Pendeln Z2","Pendeln, 4×10' K3-Tempo","Ruhe","7 h Z2 hügelig","Kettlebell B 30' (kurz)"]],
+[8,"2027-01-25","Entlastung",7,"Regeneration",["Ruhe","Pendeln Z2 locker","Pendeln, 3×3' VO2","Ruhe oder Pendeln locker","Ruhe","3 h Z2","Kettlebell A leicht"]],
+[9,"2027-02-01","Aufbau 1",12.5,"VO2 + Schwelle dazu, Kraft nur noch 1× (Erhalt). Falls Skiurlaub: in diese Woche legen",["Kraft (Erhalt)","Pendeln, 4×5' VO2","Pendeln Z2","Pendeln, 3×15' SST bergauf/Rolle","Ruhe","6,5 h hügelig, alle Anstiege Tempo","Kettlebell B 30' oder Ruhe"]],
+[10,"2027-02-08","Aufbau 1",12,"Schwelle verlängern",["Kraft (Erhalt)","Pendeln, 5×5' VO2","Pendeln Z2","Pendeln, 2×20' Schwelle","Ruhe","6 h Z2, ~1.500 hm","Kettlebell B 30' oder Ruhe"]],
+[11,"2027-02-15","Aufbau 1",14,"Erster langer Tag, Verpflegung trainieren (80–90 g KH/h)",["Kraft (Erhalt)","Pendeln, 4×6' VO2","Pendeln Z2","Pendeln, 3×12' Schwelle","Ruhe","8 h / ~230 km / 2.500 hm","Kettlebell B 30' oder Ruhe"]],
+[12,"2027-02-22","Entlastung + Test",6,"FTP-Test, Zonen anpassen",["Ruhe","Pendeln locker","Pendeln, 3×3' VO2","Ruhe","1 h locker mit 3 Antritten","FTP-Test 20'","Kettlebell B 30' oder Ruhe"]],
+[13,"2027-03-01","Aufbau 2",12.5,"Berg: lange Tempo- und SST-Anstiege",["Kraft (Erhalt)","Pendeln, Heimweg 3×18' SST (4' Pause; Strecke mit Anstieg oder Rolle mit 4–6 % Steigung)","Pendeln Z2","Pendeln, 5×5' VO2","Ruhe","7,5 h / 3.000 hm, Anstiege Tempo; letzte 60': 2×20' 215–230 W","Kettlebell B 30' oder Ruhe"]],
+[14,"2027-03-08","Aufbau 2",19,"300 km mit Partner, Start in der Nacht (Licht, Kleidung, Pacing zu zweit)",["Kraft (Erhalt)","Pendeln, Heimweg 2×30' K3-Tempo bei 45–55 rpm (5' Pause, Rennübersetzung)","Pendeln Z2","Pendeln locker","Ruhe","300 km / ~3.500 hm mit Partner, Anstiege max. 230 W (Leistungsalarm)","Ruhe"]],
+[15,"2027-03-15","Entlastung",6.5,"Erholung nach 300 km",["Ruhe","Pendeln locker","Pendeln, 4×4' VO2","Ruhe","Ruhe","3 h Z2","Kettlebell (Erhalt) 25'"]],
+[16,"2027-03-22","Eifel-Bergblock",22,"3 Tage Eifel (Karfreitag–Ostersonntag) mit Partner und Rennausrüstung. Steilste Anstiege 2–3× wiederholen, 45–55 rpm, max. 230 W",["Kraft (Erhalt)","Pendeln, 3×15' SST","Pendeln Z2","Ruhe, Anreise Eifel","Karfreitag: 180 km / 3.000 hm, Anstiege max. 230 W","170 km / 2.800 hm, Anstiege max. 230 W","Ostersonntag: 140 km / 2.400 hm, Anstiege max. 230 W, Heimreise"]],
+[17,"2027-03-29","Erholung",6,"Erholung nach dem Eifel-Block",["Ostermontag: Ruhe oder 1 h locker","Ruhe","Pendeln locker","Pendeln Z2","Ruhe","3 h Z2 mit 4×4' VO2","Ruhe"]],
+[18,"2027-04-05","Spezifisch 1",12,"Tempo bei Ermüdung: 230 W auch nach vielen Stunden halten",["Kraft (Erhalt)","Pendeln oder Rolle: 2×30' bei 215–230 W und 45–55 rpm (5' Pause, simuliert Kitzbüheler Horn)","Pendeln Z2","Pendeln, Heimweg 2×30' SST (5' Pause)","Ruhe","7 h / 2.800 hm, letzte 90': 3×20' 215–230 W","Kettlebell B 30' oder Ruhe"]],
+[19,"2027-04-12","Generalprobe",35,"600 km / ~8.000 hm mit Partner, volles Renn-Setup, eine Nacht durchfahren (höchstens 90' Schlaf)",["Kraft leicht","Pendeln Z2","Pendeln Z2","Ruhe, packen","Abends Start","Durchfahren, Anstiege max. 230 W, flach 180–205 W","Ankunft ca. mittags (30–36 h gesamt)"]],
+[20,"2027-04-19","Entlastung",5,"Erholen, Generalprobe auswerten (Ausrüstung, Verpflegung, Sitzposition)",["Ruhe","Ruhe","Pendeln locker","Pendeln locker","Ruhe","2,5 h Z2 mit 3×3' VO2","Ruhe"]],
+[21,"2027-04-26","Spezifisch 2",12.5,"Letzter harter Block: ein sehr langer Bergtag",["Kraft (letzte Einheit)","Pendeln, 3×10' Schwelle","Pendeln Z2","Pendeln, 5×4' VO2","Ruhe","1. Mai: 8,5 h / 3.600 hm, Anstiege max. 230 W, letzte 90': 3×20' 215–230 W","Kettlebell B 30' oder Ruhe"]],
+[22,"2027-05-03","Taper 1",10,"Umfang −25 %, Intensität halten",["Ruhe","Pendeln, 3×12' SST","Pendeln Z2","Christi Himmelfahrt: 5 h hügelig, ruhig","Ruhe","4 h Z2 mit 3×10' Tempo","Ruhe"]],
+[23,"2027-05-10","Taper 2",6.5,"Umfang −45 %, kurze Schärfe, Rad fertig machen",["Ruhe","Pendeln locker + 4×3' Schwelle","1 h Z2","1 h mit 3×5' SST","Ruhe","3 h Z2 mit komplett gepacktem Rad","Pfingsten: Ruhe"]],
+[24,"2027-05-17","Rennwoche",4,"Frisch an den Start, Schlaf auftanken",["Pfingstmontag: 1,5 h mit 3×2' Tempo","Ruhe, Rad-Check","1 h locker mit 3 Antritten","Anreise","45' Aktivierung, Registrierung","22.05. START Race Through Poland","Rennen"]]],
+zones:{Z1:[0,165],Z2:[168,225],Tempo:[228,261],SST:[264,282],Schwelle:[285,315],VO2:[318,360],Flach:[180,204],Berg:[210,230]},
+kb:[["Aufwärmen (alle)","Halo + Hüftkreisen + 10 leichte Swings","12 kg","5 Minuten","Schultern und Hüfte mobilisieren"],["A: Beine & Hüfte (40')","Swing beidhändig","20 kg","5 × 15","Hüfte schiebt nach vorn, keine Kniebeuge. Die Glocke schwebt, die Arme ziehen nicht. Pause = Atmen"],["A: Beine & Hüfte (40')","Goblet Squat","20 kg","4 × 10","3 Sekunden runter, unten 1 Sekunde halten, Knie über die Zehen"],["A: Beine & Hüfte (40')","Bulgarian Split Squat (hinterer Fuß auf Bank)","2 × 12 kg oder 20 kg goblet","3 × 8 je Bein","Wichtigste Übung fürs Treten im Sitzen am Berg"],["A: Beine & Hüfte (40')","Einbeiniges rumänisches Kreuzheben","20 kg","3 × 8 je Bein","Rücken gerade, Hüfte nicht aufdrehen. Stabilisiert Knie und Hüfte"],["A: Beine & Hüfte (40')","Einarmiges Rudern (vorgebeugt)","20 kg","3 × 10 je Seite","Gegen den Rundrücken nach vielen Stunden auf dem Rad"],["A: Beine & Hüfte (40')","Suitcase Carry (einseitig tragen)","20 kg","3 × 40 m je Seite","Aufrecht bleiben, nicht zur Glocke kippen"],["B: Rumpf & Oberkörper (30')","Turkish Get-up","12 kg","3 × 2 je Seite","Langsam und sauber, erst ohne Gewicht lernen"],["B: Rumpf & Oberkörper (30')","Hip Thrust / Glute Bridge","20 kg auf der Hüfte","3 × 12","Oben 2 Sekunden halten"],["B: Rumpf & Oberkörper (30')","Dead Bug mit Kettlebell","12 kg","3 × 8 je Seite","Unterer Rücken bleibt am Boden"],["B: Rumpf & Oberkörper (30')","Seitstütz","–","3 × 30–45 s je Seite","Gegen Rückenschmerzen nach langen Tagen"],["B: Rumpf & Oberkörper (30')","Liegestütz an den Kettlebell-Griffen","–","3 × so viele wie sauber gehen, minus 2","Für Schultern und Arme in Unterlenkerhaltung"],["B: Rumpf & Oberkörper (30')","Farmer's Carry (beide Glocken)","20 kg + 12 kg","3 × 40 m, Seiten tauschen","Ungleiches Gewicht trainiert den Rumpf zusätzlich"],["Erhalt ab Februar (25')","Swing","20 kg","5 × 15","Oder als EMOM: 10 Minuten lang jede Minute 10 Swings"],["Erhalt ab Februar (25')","Goblet Squat","20 kg","3 × 8","Etwas schwerer gefühlt als im Winter, nicht bis zum Versagen"],["Erhalt ab Februar (25')","Bulgarian Split Squat","20 kg goblet","2 × 8 je Bein",""],["Erhalt ab Februar (25')","Turkish Get-up","12 kg","2 × 2 je Seite",""],["Erhalt ab Februar (25')","Suitcase Carry","20 kg","2 × 40 m je Seite",""]]};
+
+const VIDEOS=[
+ [/halo/i,"https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/394/halo","ACE",0],
+ [/swing/i,"https://sweat.com/exercises/kettlebell-swing","Sweat",1],
+ [/goblet squat/i,"https://sweat.com/exercises/goblet-squat","Sweat",1],
+ [/bulgarian/i,"https://sweat.com/exercises/bulgarian-split-squat","Sweat",1],
+ [/kreuzheben|rdl/i,"https://sweat.com/exercises/single-leg-romanian-deadlift","Sweat",1],
+ [/rudern/i,"https://sweat.com/exercises/one-arm-kettlebell-row","Sweat",1],
+ [/suitcase/i,"https://www.acefitness.org/resources/everyone/exercise-library/389/suitcase-carry/","ACE",0],
+ [/turkish/i,"https://sweat.com/blogs/fitness/turkish-get-up","Sweat",1],
+ [/hip thrust|glute bridge/i,"https://www.sweat.com/blogs/fitness/how-to-do-a-hip-thrust","Sweat",1],
+ [/dead bug/i,"https://sweat.com/blogs/fitness/weighted-core-exercises","Sweat",1],
+ [/seitstütz/i,"https://sweat.com/exercises/side-plank","Sweat",1],
+ [/liegestütz/i,"https://sweat.com/exercises/push-up","Sweat",1],
+ [/farmer/i,"https://www.gymshark.com/blog/article/guide-to-the-farmers-carry","Gymshark",0]];
+
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const DOW=["Mo","Di","Mi","Do","Fr","Sa","So"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=d=>DOW[(d.getDay()+6)%7]+", "+d.getDate()+". "+MON[d.getMonth()];
+let data=SNAP, days={}, today=new Date(); today.setHours(0,0,0,0);
+let cur=new Date(Math.max(today, pd("2026-12-07"))); cur.setDate(1);
+let view=(()=>{try{return localStorage.getItem("rtpView")}catch(e){return null}})()||(innerWidth<600?"l":"m");
+
+function build(){
+ days={};
+ for(const w of data.plan){const s=pd(w[1]);w[5].forEach((t,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);days[key(d)]={t:t||"",w:w[0],phase:w[2],soll:w[3],fokus:w[4],date:d}})}
+}
+function kind(t){
+ if(/START|^Rennen/.test(t))return"race";
+ const ride=/\d\s*h\b|Pendeln|Rolle|km|Z2|SST|VO2|Tempo|Schwelle|FTP|locker|Antritt|Start|Aktivierung/.test(t)&&!/^Ruhe(,| oder 1 h| *$)/.test(t)||/Ruhe oder 1 h/.test(t);
+ const str=/Kraft|Kettlebell/.test(t);
+ if(!ride&&str)return"str";
+ if(!ride)return"rest";
+ const h=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
+ if(h>=5||/\d{3} km|Durchfahren|Ankunft|Abends Start/.test(t))return"long";
+ if(/SST|VO2|Schwelle|Tempo|K3|Antritt|FTP|TF|215–230/.test(t))return"int";
+ return"end";
+}
+const COL={race:"var(--red)",long:"var(--red)",int:"var(--orange)",end:"var(--blue)",str:"var(--teal)",rest:"var(--grey)"};
+
+function ribbon(){
+ const pc=p=>/Entlast|Erholung|Taper/.test(p)?"var(--grey)":/Grundlage|Weihnacht/.test(p)?"var(--blue)":/Rennwoche/.test(p)?"var(--red)":/Eifel|Generalprobe|Spezifisch/.test(p)?"var(--red)":"var(--orange)";
+ const nowW=days[key(today)]?.w;
+ document.getElementById("ribbar").innerHTML=data.plan.map(w=>`<div style="background:${pc(w[2])}" class="${w[0]===nowW?"now":""}" title="Woche ${w[0]}: ${esc(w[2])}" data-d="${esc(w[1])}">${w[0]}</div>`).join("");
+ const d=days[key(today)];
+ document.getElementById("weekline").textContent=d?`Woche ${d.w} von 24 · ${d.phase} · Soll ${d.soll} h · ${d.fokus}`:"Race Through Poland 2027 · 24 Wochen Vorbereitung";
+ const left=Math.round((pd("2027-05-22")-today)/864e5);document.getElementById("days").textContent=left>0?left:"0";
+}
+function chip(d){if(!d)return"";const k=kind(d.t),s=/Kraft|Kettlebell/.test(d.t)&&k!=="str";return`<div class="chip" style="--c:${COL[k]}">${esc(d.t)}${s?" ●":""}</div>`}
+function render(){
+ document.getElementById("mtitle").textContent=MON[cur.getMonth()]+" "+cur.getFullYear();
+ document.getElementById("vm").setAttribute("aria-pressed",view==="m");document.getElementById("vl").setAttribute("aria-pressed",view==="l");
+ const cal=document.getElementById("cal");
+ const first=new Date(cur), off=(first.getDay()+6)%7, start=new Date(first); start.setDate(1-off);
+ if(view==="m"&&innerWidth>=600){
+  let h=DOW.map(x=>`<div class="dow">${x}</div>`).join("");
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;const k=key(d),e=days[k];
+   h+=`<div class="day${d.getMonth()!==cur.getMonth()?" out":""}${+d===+today?" today":""}"><div class="dn"><b>${d.getDate()}</b>${e&&(d.getDay()===1)?`<span>W${e.w}</span>`:""}</div>${chip(e)}${e&&kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:""}</div>`}
+  cal.innerHTML=`<div class="grid">${h}</div>`;
+ } else {
+  const last=new Date(cur.getFullYear(),cur.getMonth()+1,0);let h="",lw=0;
+  for(let d=new Date(cur);d<=last;d.setDate(d.getDate()+1)){const k=key(d),e=days[k];if(!e)continue;
+   if(e.w!==lw){h+=`<div class="wk">Woche ${e.w} · ${esc(e.phase)}</div>`;lw=e.w}
+   h+=`<div class="row${+d===+today?" today":""}"><div class="d">${DOW[(d.getDay()+6)%7]}<b>${d.getDate()}.</b></div>${chip(e)}${kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:"<span></span>"}</div>`}
+  cal.innerHTML=h?`<div class="list">${h}</div>`:`<div class="empty">In diesem Monat ist kein Training geplant. Der Plan läuft vom 7. Dezember 2026 bis zum Rennen am 22. Mai 2027.</div>`;
+ }
+}
+
+function zonesFor(t){
+ const z=data.zones,o=[];const add=(n,k)=>{if(z[k]&&!o.some(x=>x[0]===n))o.push([n,z[k]])};
+ if(/Z2|Pendeln|\d\s*h\b|hügelig|Rolle/.test(t))add("Grundlage Z2","Z2");
+ if(/locker|Ausroll|Aktivierung/.test(t))add("Locker (Z1)","Z1");
+ if(/Tempo|K3|Anstiege Tempo/.test(t))add("Tempo","Tempo");
+ if(/SST/.test(t))add("Sweet Spot","SST");
+ if(/Schwelle/.test(t))add("Schwelle","Schwelle");
+ if(/VO2/.test(t))add("VO2max","VO2");
+ if(/230 W|Anstiege max/.test(t))add("Renntempo am Berg (Obergrenze)","Berg");
+ if(/flach 180|Durchfahren|START|Rennen/.test(t))add("Renntempo flach","Flach");
+ return o;
+}
+function intervals(t){
+ const o=[],re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;
+ while((m=re.exec(t))){const unit=m[3]==="''"?"s":"min";o.push(`${m[1]} × ${m[2]} ${unit} ${m[4].trim()}`.trim())}
+ return o;
+}
+function kbFor(t,w){
+ let g=null;
+ if(/Kettlebell A|Kraft A/.test(t))g="A";else if(/Kettlebell B|Kraft B/.test(t))g="B";else if(/Kraft|Kettlebell/.test(t))g=w>=9||/Erhalt/.test(t)?"E":"A";
+ if(!g)return null;
+ const pre={A:/^A:/,B:/^B:/,E:/^Erhalt/}[g];
+ const rows=data.kb.filter(r=>/^Aufwärmen/.test(r[0])||pre.test(r[0]));
+ const title={A:"Kettlebell A: Beine & Hüfte",B:"Kettlebell B: Rumpf & Oberkörper",E:"Kettlebell Erhalt (25')"}[g];
+ const light=/leicht|kurz/.test(t),opt=/oder Ruhe/.test(t);
+ return{title,rows,light,opt,last:/letzte/.test(t)};
+}
+function vidFor(n){for(const [re,u,src,isV] of VIDEOS)if(re.test(n))return{u,src,isV};return null}
+
+/* own exercise animations: poses with IK limbs, side view facing right, ground y=200 */
+const ST=[[150,200,"f"],[156,200,"f"]];
+const P=(hip,sh,feet,hands,kb,kb2)=>({hip,sh,feet,hands,kb,kb2});
+const ANIM={
+ halo:{t:"Halo",c:["Glocke an den Hörnern halten, eng um den Kopf führen","Rumpf fest, Hüfte bleibt ruhig","Richtung nach der Hälfte wechseln"],k:[
+  [P([150,110],[150,52],ST,[[174,74,"d"],[172,76,"d"]],[180,78]),.1,.6],[P([150,110],[150,52],ST,[[168,20,"d"],[166,22,"d"]],[172,16]),.1,.6],
+  [P([150,110],[150,52],ST,[[138,16,"u"],[136,18,"u"]],[132,14]),.1,.6],[P([150,110],[150,52],ST,[[134,54,"u"],[132,56,"u"]],[128,60]),.1,.6]]},
+ swing:{t:"Swing beidhändig",c:["Hüfte nach hinten schieben, Rücken gerade","Explosiv aus der Hüfte nach vorn strecken","Arme sind nur Seile, Glocke schwebt auf Brusthöhe"],k:[
+  [P([122,120],[172,84],ST,[[134,164,"d"],[138,166,"d"]],"h"),.15,.55],[P([150,110],[150,52],ST,[[212,56,"d"],[212,58,"d"]],"h"),.2,.55]]},
+ goblet:{t:"Goblet Squat",c:["Glocke dicht an der Brust","3 Sekunden runter, unten 1 Sekunde halten","Knie zeigen über die Zehen, Fersen bleiben unten"],k:[
+  [P([150,110],[152,52],[[160,200,"f"],[166,200,"f"]],[[172,86,"fd"],[172,88,"fd"]],[180,90]),.4,1.6],[P([124,160],[152,108],[[160,200,"f"],[166,200,"f"]],[[174,134,"fd"],[174,136,"fd"]],[182,138]),.6,.9]]},
+ bss:{t:"Bulgarian Split Squat",c:["Hinterer Fuß auf der Bank, vorderer Fuß weit vorn","Senkrecht nach unten, vorderes Knie stabil","Druck über die vordere Ferse nach oben"],bench:[48,150,54,50],k:[
+  [P([148,112],[150,54],[[190,200,"f"],[96,150,"d"]],[[150,168,"b"],[154,170,"b"]],"h","h1"),.3,1.3],[P([140,150],[146,92],[[190,200,"f"],[96,150,"d"]],[[146,186,"b"],[150,188,"b"]],"h","h1"),.4,.9]]},
+ rdl:{t:"Einbeiniges Kreuzheben",c:["Standbein leicht gebeugt, Hüfte nach hinten","Oberkörper und freies Bein bilden eine Linie","Hüfte bleibt gerade, nicht aufdrehen"],k:[
+  [P([150,110],[150,52],[[150,200,"f"],[156,190,"b"]],[[150,170,"b"],[154,170,"b"]],"h"),.3,1.4],[P([150,114],[208,104],[[150,200,"f"],[62,108,"d"]],[[210,168,"b"],[214,168,"b"]],"h"),.5,1]]},
+ row:{t:"Einarmiges Rudern",c:["Ausfallschritt, Oberkörper weit nach vorn, Rücken gerade","Ellbogen eng am Körper nach hinten ziehen","Oben kurz halten, langsam ablassen"],k:[
+  [P([140,122],[196,100],[[180,200,"f"],[108,200,"f"]],[[200,162,"b"],[180,150,"d"]],"h"),.3,.8],[P([140,122],[196,100],[[180,200,"f"],[108,200,"f"]],[[178,112,"u"],[180,150,"d"]],"h"),.4,1]]},
+ suit:{t:"Suitcase Carry",c:["Eine Glocke seitlich tragen, Schultern waagerecht","Aufrecht bleiben, nicht zur Glocke kippen","Ruhige, kurze Schritte"],k:[
+  [P([150,110],[150,52],[[128,200,"f"],[172,200,"f"]],[[150,168,"b"],[152,168,"b"]],"h"),0,.5],[P([150,108],[150,50],[[150,196,"f"],[150,200,"f"]],[[150,166,"b"],[152,166,"b"]],"h"),0,.5],
+  [P([150,110],[150,52],[[172,200,"f"],[128,200,"f"]],[[150,168,"b"],[152,168,"b"]],"h"),0,.5],[P([150,108],[150,50],[[150,200,"f"],[150,196,"f"]],[[150,166,"b"],[152,166,"b"]],"h"),0,.5]]},
+ tgu:{t:"Turkish Get-up",c:["Arm mit der Glocke immer senkrecht, Blick zur Glocke","Langsam Phase für Phase: Ellbogen, Hand, Brücke, Knie, Stand","Rückweg genauso kontrolliert"],k:[
+  [P([140,188],[80,190],[[196,198,"u"],[200,196,"u"]],[[82,118,"b"],[60,196,"b"]],"h"),.6,1],[P([138,190],[98,150],[[196,198,"u"],[200,196,"u"]],[[100,82,"b"],[64,196,"b"]],"h"),.6,1],
+  [P([130,140],[126,82],[[170,200,"f"],[70,198,"d"]],[[128,14,"b"],[102,150,"b"]],"h"),.6,1],[P([140,110],[140,52],[[132,200,"f"],[150,200,"f"]],[[142,-14,"b"],[140,168,"b"]],"h"),.8,1],
+  [P([130,140],[126,82],[[170,200,"f"],[70,198,"d"]],[[128,14,"b"],[102,150,"b"]],"h"),.5,1],[P([138,190],[98,150],[[196,198,"u"],[200,196,"u"]],[[100,82,"b"],[64,196,"b"]],"h"),.5,1]]},
+ bridge:{t:"Hip Thrust / Glute Bridge",c:["Glocke auf der Hüfte festhalten","Hüfte hochdrücken, bis Schulter, Hüfte und Knie eine Linie bilden","Oben 2 Sekunden halten"],k:[
+  [P([150,188],[84,192],[[202,200,"u"],[206,200,"u"]],[[146,178,"d"],[148,178,"d"]],[150,174]),.3,.8],[P([150,152],[84,190],[[202,200,"u"],[206,200,"u"]],[[146,142,"d"],[148,142,"d"]],[150,138]),1.8,1]]},
+ deadbug:{t:"Dead Bug mit Kettlebell",c:["Glocke mit gestreckten Armen über der Brust","Ein Bein langsam strecken, unterer Rücken bleibt am Boden","Ausatmen beim Strecken, Seiten wechseln"],k:[
+  [P([160,188],[96,190],[[200,150,"u"],[204,152,"u"]],[[100,124,"b"],[104,124,"b"]],[102,116]),.4,1.2],[P([160,188],[96,190],[[244,184,"u"],[204,152,"u"]],[[100,124,"b"],[104,124,"b"]],[102,116]),.6,1.2]]},
+ side:{t:"Seitstütz",c:["Ellbogen genau unter der Schulter","Hüfte hoch, Körper eine gerade Linie","Ruhig atmen, 30–45 Sekunden halten"],k:[
+  [P([160,170],[92,150],[[236,198,"f"],[238,194,"f"]],[[124,198,"bd"],[156,168,"u"]],null),1.2,1],[P([160,176],[92,152],[[236,198,"f"],[238,194,"f"]],[[124,198,"bd"],[156,174,"u"]],null),.3,1]]},
+ push:{t:"Liegestütz an den Kettlebell-Griffen",c:["Hände auf den Griffen, Handgelenke gerade","Körper als Brett, Ellbogen schräg nach hinten","Brust bis knapp über die Griffe"],k:[
+  [P([160,142],[90,116],[[236,200,"u"],[238,200,"u"]],[[86,176,"fu"],[90,176,"fu"]],[84,188],[90,188]),.3,1],[P([166,170],[98,158],[[236,200,"u"],[238,200,"u"]],[[86,176,"fu"],[90,176,"fu"]],[84,188],[90,188]),.3,.8]]},
+ farmer:{t:"Farmer's Carry",c:["Je eine Glocke pro Hand, 20 kg und 12 kg","Schultern zurück, aufrecht gehen","Seiten nach jeder Strecke tauschen"],k:null}
+};
+ANIM.farmer.k=ANIM.suit.k.map(([p,h,t])=>[{...p,kb2:"h1"},h,t]);
+const AMAP=[[/halo/i,"halo"],[/swing/i,"swing"],[/goblet squat/i,"goblet"],[/bulgarian/i,"bss"],[/kreuzheben|rdl/i,"rdl"],[/rudern/i,"row"],[/suitcase/i,"suit"],[/turkish/i,"tgu"],[/hip thrust|glute bridge/i,"bridge"],[/dead bug/i,"deadbug"],[/seitstütz/i,"side"],[/liegestütz/i,"push"],[/farmer/i,"farmer"]];
+const animFor=n=>{for(const [re,k] of AMAP)if(re.test(n))return k;return null};
+function ik(a,t,l1,l2,pref){
+ const dx=t[0]-a[0],dy=t[1]-a[1];let d=Math.hypot(dx,dy)||1;const dd=Math.min(d,l1+l2-.5);
+ const base=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dd*dd-l2*l2)/(2*l1*dd))));
+ const c=[base+al,base-al].map(g=>[a[0]+l1*Math.cos(g),a[1]+l1*Math.sin(g)]);
+ const V={f:[1,0],b:[-1,0],u:[0,-1],d:[0,1],fd:[1,1],bd:[-1,1],fu:[1,-1],bu:[-1,-1]}[pref]||[0,1];const sc=p=>V[0]*p[0]+V[1]*p[1];
+ const j=sc(c[0])>=sc(c[1])?c[0]:c[1];const e=[a[0]+dx/d*dd,a[1]+dy/d*dd];return[j,e];
+}
+const lerp=(a,b,f)=>Array.isArray(a)?a.map((v,i)=>typeof v==="number"?v+(b[i]-v)*f:(Array.isArray(v)?lerp(v,b[i],f):b[i])):(typeof a==="number"&&typeof b==="number"?a+(b-a)*f:b);
+function drawPose(p,an){
+ const L=(a,b)=>`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+ const {hip,sh}=p;const ux=sh[0]-hip[0],uy=sh[1]-hip[1],ul=Math.hypot(ux,uy)||1;const head=[sh[0]+ux/ul*17,sh[1]+uy/ul*17];
+ let path=L(hip,sh),ends=[];
+ for(const f of p.feet){const [k,e]=ik(hip,f,46,46,f[2]);path+=L(hip,k)+L(k,e)}
+ p.hands.forEach(h=>{const [el,e]=ik(sh,h,34,32,h[2]);path+=L(sh,el)+L(el,e);ends.push([el,e])});
+ const kbAt=k=>{if(!k)return null;if(Array.isArray(k))return k;const [el,e]=ends[k==="h1"?1:0];const dx=e[0]-el[0],dy=e[1]-el[1],d=Math.hypot(dx,dy)||1;return[e[0]+dx/d*9,e[1]+dy/d*9]};
+ const kbs=[kbAt(p.kb),kbAt(p.kb2)].filter(Boolean).map(k=>`<path class="kbh" d="M${k[0]-6} ${k[1]-6}Q${k[0]} ${k[1]-15} ${k[0]+6} ${k[1]-6}"/><circle class="kb" cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="9"/>`).join("");
+ const bench=an.bench?`<rect class="bn" x="${an.bench[0]}" y="${an.bench[1]}" width="${an.bench[2]}" height="${an.bench[3]}" rx="4"/>`:"";
+ return`<line class="gr" x1="10" y1="203" x2="310" y2="203"/>${bench}<path class="st" d="${path}"/><circle class="hd" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="12"/>${kbs}`;
+}
+let raf=0;
+function playAnim(key,name,sets){
+ const an=ANIM[key];if(!an)return;const svg=document.getElementById("asvg");
+ document.getElementById("at").textContent=name||an.t;document.getElementById("am").textContent=sets||"";
+ document.getElementById("ac").innerHTML=an.c.map(x=>`<li>${esc(x)}</li>`).join("");
+ const v=vidFor(name||an.t);const ex=document.getElementById("ae");ex.textContent="";
+ if(v&&v.isV){const a=document.createElement("a");a.href=v.u;a.target="_blank";a.rel="noopener";a.textContent="Video bei "+v.src+" (öffnet den Browser)";ex.append("Eigene Animation, schematisch. ",a)}else ex.textContent="Eigene Animation, schematisch.";
+ const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const seg=an.k.map(([,h,t])=>h+t),tot=seg.reduce((a,b)=>a+b,0);const t0=performance.now();
+ cancelAnimationFrame(raf);
+ const tick=now=>{let t=((now-t0)/1000)%tot,i=0;while(t>seg[i]){t-=seg[i];i++}
+  const [p,h,tr]=an.k[i],q=an.k[(i+1)%an.k.length][0];let f=t<=h?0:(t-h)/tr;f=red?(f<.5?0:1):(f<.5?2*f*f:1-((-2*f+2)**2)/2);
+  svg.innerHTML=drawPose(Object.fromEntries(Object.keys(p).map(k=>[k,lerp(p[k],q[k],f)])),an);raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+ document.getElementById("ov2").classList.add("on");document.getElementById("ax").focus();
+}
+const closeAnim=()=>{cancelAnimationFrame(raf);document.getElementById("ov2").classList.remove("on")};
+
+const W=k=>{const z=data.zones[k];return z?(z[0]?z[0]+"–":"bis ")+z[1]+" W":""};
+function ivType(desc,t){const s=desc+" "+t;
+ if(/hohe TF/.test(desc))return"tf";if(/Antritt/.test(desc))return"sprint";if(/SST/.test(desc))return"SST";if(/VO2/.test(desc))return"VO2";if(/Schwelle/.test(desc))return"Schwelle";
+ if(/215–230/.test(desc))return"race";if(/Tempo|K3/.test(desc))return"Tempo";
+ return /SST/.test(t)?"SST":/VO2/.test(t)?"VO2":/Schwelle/.test(t)?"Schwelle":"Tempo"}
+function structure(t){
+ const out=[],re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;const ivs=[];
+ while((m=re.exec(t)))ivs.push({n:+m[1],len:+m[2],sec:m[3]==="''",desc:m[4].trim(),type:ivType(m[4],t)});
+ const pend=/Pendeln/.test(t),test=/FTP-Test/.test(t);
+ const hrs=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
+ const cadOf=s=>(s.match(/(\d+–\d+) rpm/)||[])[1];
+ if(test){
+  out.push({n:"Warmfahren",d:"20 min locker, steigernd",w:"Z2 "+W("Z2"),c:"var(--blue)"});
+  out.push({n:"Aktivieren",d:"3 × 1 min zügig, je 1 min locker",w:"VO2 "+W("VO2"),c:"var(--orange)"});
+  out.push({n:"Pause",d:"5 min ganz locker",w:"Z1 "+W("Z1"),c:"var(--grey)"});
+  out.push({n:"Test",d:"20 min so gleichmäßig hart wie möglich, nicht zu schnell starten",w:"ohne Vorgabe",c:"var(--red)"});
+  out.push({n:"Ausfahren",d:"15–20 min locker",w:"Z1 "+W("Z1"),c:"var(--grey)"});
+  return out}
+ if(!ivs.length){
+  if(!hrs&&!pend)return out;
+  out.push({n:"Warmfahren",d:"10–15 min locker, Trittfrequenz 85–95",w:"Z1 "+W("Z1"),c:"var(--grey)"});
+  const main=pend?"Hin- und Rückweg je höchstens 1:50 h, gleichmäßig":(hrs?`${String(hrs).replace(".",",")} h gesamt`:"")+(/hügelig|hm|Berg/.test(t)?", Anstiege ruhig im oberen Z2":"");
+  const zone=/230 W|Anstiege max/.test(t)?`Z2, am Berg max. ${data.zones.Berg[1]} W`:/locker/.test(t)?"Z1–Z2 "+W("Z1"):/Tempo/.test(t)?"Z2, Anstiege Tempo "+W("Tempo"):"Z2 "+W("Z2");
+  out.push({n:"Hauptteil",d:main||"gleichmäßig",w:zone,c:"var(--blue)"});
+  out.push({n:"Ausfahren",d:"letzte 10–15 min locker",w:"Z1 "+W("Z1"),c:"var(--grey)"});
+  return out}
+ out.push({n:"Warmfahren",d:pend?"Hinweg komplett in Z2. Heimweg: die ersten 20 min einrollen, dabei 2 × 30 s zügig":"15–20 min locker steigern, dabei 2–3 × 30 s zügig",w:"Z2 "+W("Z2"),c:"var(--blue)"});
+ for(const iv of ivs){
+  const len=iv.sec?`${iv.len} s`:`${iv.len} min`;const cad=cadOf(iv.desc)||cadOf(t);
+  let zone,rec,recW="Z2 "+W("Z2"),col="var(--orange)";
+  switch(iv.type){
+   case"SST":zone="Sweet Spot "+W("SST");rec=iv.len>=15?"5 min":"4–5 min";break;
+   case"Schwelle":zone="Schwelle "+W("Schwelle");rec=Math.max(4,Math.round(iv.len/2))+" min";break;
+   case"VO2":zone="VO2max "+W("VO2");rec=Math.min(iv.len,5)+" min";recW="Z1 "+W("Z1");break;
+   case"race":zone=`Renntempo Berg ${data.zones.Berg[0]}–${data.zones.Berg[1]} W`;rec="10 min";col="var(--red)";break;
+   case"sprint":zone="voll, sitzend und stehend";rec="5 min";recW="Z1 "+W("Z1");col="var(--red)";break;
+   case"tf":zone="110–120 rpm, wenig Druck";rec="2 min";break;
+   default:zone="Tempo "+W("Tempo");rec="5 min"}
+  if(cad&&iv.type!=="tf")zone+=` · ${cad} rpm`;
+  if(iv.type==="Tempo"&&/K3/.test(iv.desc+t)&&!cad)zone+=" · 60–70 rpm";
+  const ov=t.match(/(\d+)' Pause/);if(ov)rec=ov[1]+" min";
+  const recMin=parseFloat(rec);iv.block=iv.n*(iv.sec?iv.len/60:iv.len)+(iv.n-1)*recMin;
+  out.push({n:`${iv.n} × ${len}`,d:(iv.desc||"Intervall").replace(/\s*$/,""),w:zone,c:col});
+  out.push({n:"Pause",d:`${rec} zwischen den Intervallen, nach dem letzten direkt weiter`,w:recW,c:"var(--grey)"});
+ }
+ if(pend){const blk=Math.round(ivs.reduce((a,b)=>a+b.block,0)),endM=20+blk;
+  out.splice(1,0,{n:"Ab Minute 20",d:`Intervallblock ${blk} min inkl. Pausen, fertig bei Minute ${endM}`+(endM>85?" – passt nicht ins Fenster, Pausen kürzen":""),w:"Intervallfenster Minute 20–85 des Heimwegs",c:endM>85?"var(--red)":"var(--teal)"})}
+ if(/letzte (60|90)'/.test(t))out.splice(1,0,{n:"Grundlage",d:"bis zu den letzten Blöcken gleichmäßig, Anstiege "+(/230/.test(t)?"max. 230 W":"Tempo"),w:"Z2 "+W("Z2"),c:"var(--blue)"});
+ else if(hrs>=2)out.splice(out.length,0,{n:"Grundlage",d:"restliche Zeit gleichmäßig; die Intervalle passend in die Fahrt legen, gern an Anstiegen",w:"Z2 "+W("Z2"),c:"var(--blue)"});
+ out.push({n:"Ausfahren",d:pend?"Rest des Heimwegs in Z2, die letzten 25 min ohne Intervalle, zuletzt locker":"10–15 min locker ausrollen",w:"Z1 "+W("Z1"),c:"var(--grey)"});
+ return out;
+}
+
+/* per exercise: timer for timed parts, checkboxes for the rest */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+function segsOf(s){
+ let m=s.match(/^(\d+)\s*Minuten?/);if(m)return[{l:"Aufwärmen",s:+m[1]*60}];
+ m=s.match(/(\d+)\s*×\s*(\d+)(?:–(\d+))?\s*s\b(.*)/);if(!m)return null;
+ const n=+m[1],sec=+(m[3]||m[2]),both=/je Seite/.test(m[4]),o=[];
+ for(let i=1;i<=n;i++){if(both)o.push({l:`Satz ${i}/${n} · links`,s:sec},{l:`Satz ${i}/${n} · rechts`,s:sec});else o.push({l:`Satz ${i}/${n}`,s:sec});if(i<n)o.push({l:"Pause",s:30,p:1})}
+ return o;
+}
+function setCtl(r,id){
+ if(!r[3])return"";
+ const sg=segsOf(r[3]);
+ if(sg){const tot=sg.reduce((a,b)=>a+b.s,0);
+  return`<div class="sets"><div class="tmr" data-segs='${esc(JSON.stringify(sg))}'><span class="tl">${esc(sg[0].l)}</span><span class="tt num">${fmtS(sg[0].s)}</span><button class="tb" data-act="go">Start</button><button class="tb" data-act="reset">Zurück</button><span class="tsum">gesamt ${fmtS(tot)}</span></div></div>`}
+ const n=+((r[3].match(/^(\d+)\s*×/)||[])[1]||1);
+ return`<div class="sets">${Array.from({length:n},(_,i)=>{const key=`rtp-ck-${id}-${i}`;return`<label class="ck"><input type="checkbox" data-key="${esc(key)}"${ls.get(key)?" checked":""}> ${n>1?"Satz "+(i+1):"Erledigt"}</label>`}).join("")}</div>`;
+}
+const fmtS=s=>Math.floor(s/60)+":"+String(Math.max(0,Math.ceil(s%60))).padStart(2,"0");
+let actx=null;const beep=(f=880,d=.18)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const timers=new Set();
+function tmrAct(el,act){
+ const st=el._st||(el._st={segs:JSON.parse(el.dataset.segs),i:0,left:null,run:false,end:0,iv:0});
+ const tl=el.querySelector(".tl"),tt=el.querySelector(".tt"),go=el.querySelector('[data-act="go"]');
+ if(st.left===null)st.left=st.segs[0].s;
+ const show=()=>{const s=st.segs[st.i];tl.textContent=s?s.l:"Fertig";tt.textContent=s?fmtS(st.left):"✓";el.classList.toggle("pause",!!(s&&s.p));el.classList.toggle("done",!s);go.textContent=!s?"Nochmal":st.run?"Pause":"Start"};
+ const stop=()=>{clearInterval(st.iv);st.run=false;timers.delete(el)};
+ if(act==="reset"){stop();st.i=0;st.left=st.segs[0].s;show();return}
+ if(act==="stop"){stop();show();return}
+ if(st.run){st.left=(st.end-Date.now())/1000;stop();show();return}
+ if(st.i>=st.segs.length){st.i=0;st.left=st.segs[0].s}
+ beep(660,.08);st.run=true;st.end=Date.now()+st.left*1000;timers.add(el);
+ st.iv=setInterval(()=>{st.left=(st.end-Date.now())/1000;
+  if(st.left<=3.05&&st.left>2.8||st.left<=2.05&&st.left>1.8||st.left<=1.05&&st.left>.8)beep(520,.06);
+  if(st.left<=0){st.i++;beep(st.i>=st.segs.length?1100:880,.3);if(st.i>=st.segs.length){stop();show();return}st.left=st.segs[st.i].s;st.end=Date.now()+st.left*1000}
+  show()},200);
+ show();
+}
+const stopTimers=()=>{for(const el of [...timers])tmrAct(el,"stop")};
+function open(k){
+ const e=days[k];if(!e)return;const t=e.t,kd=kind(t);
+ document.getElementById("dt").textContent=fmt(e.date);
+ document.getElementById("dm").textContent=`Woche ${e.w} · ${e.phase} · Wochenziel ${e.soll} h`;
+ let h=`<div class="txt" style="--c:${COL[kd]}">${esc(t)}</div>`;
+ const iv=intervals(t),zs=zonesFor(t),kb=kbFor(t,e.w);
+ const ride=kd!=="str"&&kd!=="rest";
+ if(ride){
+  const stc=structure(t);
+  if(stc.length)h+=`<div class="blk"><h4>Ablauf</h4><div class="seq">${stc.map(s=>`<div class="sq" style="--c:${s.c}"><span class="sn">${esc(s.n)}</span><span class="sd">${esc(s.d)}</span><span class="sw">${esc(s.w)}</span></div>`).join("")}</div></div>`;
+  if(zs.length)h+=`<div class="blk"><h4>Wattbereiche bei FTP ${esc(data.ftp)} W</h4><div class="zr">${zs.map(([n,[a,b]])=>`<span>${esc(n)}</span><span class="w">${a?esc(a)+"–":"bis "}${esc(b)} W</span>`).join("")}</div></div>`;
+  const tips=[];
+  if(/Pendeln/.test(t))tips.push(iv.length?"Pendeln: höchstens 1:50 h je Weg. Intervalle nur auf dem Heimweg zwischen Minute 20 und 85.":"Pendeln: Hin- und Rückweg (je höchstens 1:50 h) locker in Z2.");
+  if(iv.length||/FTP-Test/.test(t))tips.push("Auf der Venu 4: Radfahren → Training → das passende „RTP“-Workout starten.");
+  if(/FTP-Test/.test(t))tips.push("20 Minuten so gleichmäßig hart wie möglich. FTP = 95 % des Durchschnitts. Ergebnis im Plan eintragen, die Zonen rechnen sich neu.");
+  const h2=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
+  if(h2>=4||/km/.test(t))tips.push("Verpflegung: 80–90 g Kohlenhydrate pro Stunde, alle 20 Minuten essen, nicht erst bei Hunger.");
+  if(/230 W|Anstiege max/.test(t))tips.push("Leistungsalarm bei 230 W auf der Uhr einstellen.");
+  if(/Partner/.test(t))tips.push("Mit Partner: Führungswechsel alle 5–10 Minuten üben, vorne 185–200 W, hinten 130–150 W.");
+  if(tips.length)h+=`<div class="blk"><h4>Hinweise</h4><ul class="tip">${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+ }
+ if(kb){
+  h+=`<div class="blk kbblk"><h4>${esc(kb.title)}${kb.light?" · leicht: je 1 Satz weniger":""}${kb.opt?" · optional, sonst Ruhetag":""}${kb.last?" · letzte Einheit vor dem Rennen":""}</h4>`+kb.rows.map((r,ri)=>{const v=vidFor(r[1]);
+   const ak=animFor(r[1]);
+   return`<div class="ex"><div><b>${esc(r[1])}</b><small>${esc(r[2])} · ${esc(r[3])}${r[4]?" · "+esc(r[4]):""}</small></div>${ak?`<button class="vid" data-a="${ak}" data-n="${esc(r[1])}" data-s="${esc(r[2]+" · "+r[3])}">▶ Video</button>`:""}${setCtl(r,k+"-"+ri)}</div>`}).join("")+`</div>`;
+ }
+ if(!ride&&!kb)h+=`<div class="blk"><p>Ruhetag. Schlafen, essen, Rad pflegen.</p></div>`;
+ h+=`<div class="blk" style="font-size:14px;color:var(--mut)">Wochenfokus: ${esc(e.fokus)}</div>`;
+ document.getElementById("db").innerHTML=h;
+ document.getElementById("ov").classList.add("on");document.getElementById("dx").focus();
+}
+const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on")};
+document.getElementById("dx").onclick=close;
+document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")close();const tb=e.target.closest(".tb");if(tb){tmrAct(tb.closest(".tmr"),tb.dataset.act);return}const b=e.target.closest(".vid[data-a]");if(b)playAnim(b.dataset.a,b.dataset.n,b.dataset.s)};
+document.getElementById("ax").onclick=closeAnim;
+document.getElementById("ov").addEventListener("change",e=>{const c=e.target.closest("input[data-key]");if(!c)return;ls.set(c.dataset.key,c.checked?"1":"");
+ if(c.checked){const b=c.closest(".kbblk"),all=b?[...b.querySelectorAll("input[data-key]")]:[];if(all.length&&all.every(x=>x.checked))confetti()}});
+function confetti(){
+ const cv=document.createElement("canvas");cv.className="conf";document.body.append(cv);
+ const ctx=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+ const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const cs=getComputedStyle(document.documentElement),col=["--red","--blue","--orange","--teal"].map(v=>cs.getPropertyValue(v).trim()||"#d4213d").concat(["#ffd23f","#ffffff"]);
+ const ps=Array.from({length:red?0:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,h:8+Math.random()*8,c:col[Math.floor(Math.random()*col.length)]}));
+ const msg=document.createElement("div");msg.className="confmsg";msg.textContent="Kettlebell-Training geschafft!";document.body.append(msg);
+ const t0=performance.now();
+ const step=now=>{const t=now-t0;ctx.clearRect(0,0,W,H);
+  for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-t/2600);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));ctx.restore()}
+  if(t<2600)requestAnimationFrame(step);else{cv.remove();msg.remove()}};
+ requestAnimationFrame(step);beep(880,.12);setTimeout(()=>beep(1175,.2),140);
+}
+document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")closeAnim()};
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("ov2").classList.contains("on"))closeAnim();else close()}});
+document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det");if(b)open(b.dataset.k)};
+document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render()}};
+document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
+document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
+document.getElementById("tod").onclick=()=>{cur=new Date(Math.max(today,pd("2026-12-07")));cur.setDate(1);render()};
+const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render()};
+document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl").onclick=()=>setV("l");
+let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
+const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
+
+build();ribbon();render();status("Lade aktuellen Plan …","Plan:");
+
+/* data: data/plan.json, updated every evening by the training check */
+function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();
+ const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
+try{const c=localStorage.getItem("rtpData");if(c)apply(JSON.parse(c)," (gespeichert)")}catch(e){}
+fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(apply(d,"")){try{localStorage.setItem("rtpData",JSON.stringify(d))}catch(e){}}}).catch(()=>status("Offline – zuletzt gespeicherter Plan.","Plan:"));
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
