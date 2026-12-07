@@ -97,7 +97,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .row .chip{-webkit-line-clamp:4}
 .row .det{margin:0;min-height:44px}
 .empty{color:var(--mut);padding:24px;border:1px dashed var(--line);border-radius:10px}
-@media(max-width:600px){.grid{display:none}}
+.chip .cs{display:none}
+.day.tap{cursor:pointer}
+@media(max-width:600px){.day{min-height:66px;padding:3px;gap:3px}.dow{padding:4px 2px;text-align:center}.dn{font-size:12px}.dn span{display:none}.chip{border-left-width:3px;padding:2px 3px;font-size:12px;line-height:1.2;-webkit-line-clamp:2}.chip .cf{display:none}.chip .cs{display:inline}.day .det{display:none}}
 </style>
 <section aria-label="Kalender">
  <div class="bar">
@@ -285,16 +287,21 @@ function ribbon(){
  document.getElementById("weekline").textContent=d?`Woche ${d.w} von 24 · ${d.phase} · Soll ${d.soll} h · ${d.fokus}`:"Race Through Poland 2027 · 24 Wochen Vorbereitung";
  const left=Math.round((pd("2027-05-22")-today)/864e5);document.getElementById("days").textContent=left>0?left:"0";
 }
-function chip(d){if(!d)return"";const k=kind(d.t),s=/Kraft|Kettlebell/.test(d.t)&&k!=="str";return`<div class="chip" style="--c:${COL[k]}">${esc(d.t)}${s?" ●":""}</div>`}
+function short(t,k){if(k==="race")return"Rennen";if(k==="rest")return/Ski/.test(t)?"Ski":"Ruhe";if(k==="str")return"KB";
+ if(/FTP-Test/.test(t))return"FTP";const iv=(t.match(/\d+×\d+''?/)||[""])[0].replace(/''$/,"s").replace(/'$/,"");
+ const ty=/SST/.test(t)?"SST":/VO2/.test(t)?"VO2":/Schwelle/.test(t)?"Schw":/K3|Tempo|215/.test(t)?"Tempo":/Antritt/.test(t)?"Sprint":/TF/.test(t)?"TF":"";
+ const h=(t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1];const km=(t.match(/(\d{3}) km/)||[])[1];
+ if(iv)return iv+" "+ty;if(km)return km+" km";if(h)return h+" h";if(/Pendeln/.test(t))return"Pend.";return"Rad"}
+function chip(d){if(!d)return"";const k=kind(d.t),s=/Kraft|Kettlebell/.test(d.t)&&k!=="str";return`<div class="chip" style="--c:${COL[k]}"><span class="cf">${esc(d.t)}${s?" ●":""}</span><span class="cs">${esc(short(d.t,k))}${s?" +KB":""}</span></div>`}
 function render(){
  document.getElementById("mtitle").textContent=MON[cur.getMonth()]+" "+cur.getFullYear();
  document.getElementById("vm").setAttribute("aria-pressed",view==="m");document.getElementById("vl").setAttribute("aria-pressed",view==="l");
  const cal=document.getElementById("cal");
  const first=new Date(cur), off=(first.getDay()+6)%7, start=new Date(first); start.setDate(1-off);
- if(view==="m"&&innerWidth>=600){
+ if(view==="m"){
   let h=DOW.map(x=>`<div class="dow">${x}</div>`).join("");
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;const k=key(d),e=days[k];
-   h+=`<div class="day${d.getMonth()!==cur.getMonth()?" out":""}${+d===+today?" today":""}"><div class="dn"><b>${d.getDate()}</b>${e&&(d.getDay()===1)?`<span>W${e.w}</span>`:""}</div>${chip(e)}${e&&kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:""}</div>`}
+   h+=`<div class="day${d.getMonth()!==cur.getMonth()?" out":""}${+d===+today?" today":""}${e&&kind(e.t)!=="rest"?" tap":""}"${e&&kind(e.t)!=="rest"?` data-k="${k}"`:""}><div class="dn"><b>${d.getDate()}</b>${e&&(d.getDay()===1)?`<span>W${e.w}</span>`:""}</div>${chip(e)}${e&&kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:""}</div>`}
   cal.innerHTML=`<div class="grid">${h}</div>`;
  } else {
   const last=new Date(cur.getFullYear(),cur.getMonth()+1,0);let h="",lw=0;
@@ -551,7 +558,7 @@ function confetti(){
 }
 document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")closeAnim()};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("ov2").classList.contains("on"))closeAnim();else close()}});
-document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det");if(b)open(b.dataset.k)};
+document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det")||e.target.closest(".day[data-k]");if(b)open(b.dataset.k)};
 document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render()}};
 document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
 document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
