@@ -95,6 +95,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .day.today{box-shadow:inset 0 0 0 3px var(--red)}
 .dn{font-size:13px;font-weight:600;display:flex;justify-content:space-between;color:var(--mut)}
 .today .dn b{color:var(--red)}
+.ok{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:800;margin-left:5px;vertical-align:1px;line-height:1}
+.row .d .ok{margin:3px 0 0}
 .chip{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:4px;padding:4px 6px;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .det{margin-top:auto;align-self:flex-start;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px}
 .det:hover{border-color:var(--ink)}
@@ -290,6 +292,8 @@ function readyFromRows(rows){
  const delta=ref===last?0:Math.round(last.s-ref.s);
  return{score:last.s,fortschritt:last.f,fitness:last.fi,erholung:last.e,date:last.d.slice(0,10),delta,trend:delta>=3?"up":delta<=-3?"down":"flat"};
 }
+const OK='<span class="ok" title="Alle Workouts des Tages absolviert" aria-label="erledigt">✓</span>';
+const isDone=k=>Array.isArray(data.done)&&data.done.includes(k);
 function build(){
  days={};
  for(const w of data.plan){const s=pd(w[1]);w[5].forEach((t,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);days[key(d)]={t:t||"",w:w[0],phase:w[2],soll:w[3],fokus:w[4],date:d}})}
@@ -329,13 +333,13 @@ function render(){
  if(view==="m"){
   let h=DOW.map(x=>`<div class="dow">${x}</div>`).join("");
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;const k=key(d),e=days[k];
-   h+=`<div class="day${d.getMonth()!==cur.getMonth()?" out":""}${+d===+today?" today":""}${e&&kind(e.t)!=="rest"?" tap":""}"${e&&kind(e.t)!=="rest"?` data-k="${k}"`:""}><div class="dn"><b>${d.getDate()}</b>${e&&(d.getDay()===1)?`<span>W${e.w}</span>`:""}</div>${chip(e)}${e&&kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:""}</div>`}
+   h+=`<div class="day${d.getMonth()!==cur.getMonth()?" out":""}${+d===+today?" today":""}${e&&kind(e.t)!=="rest"?" tap":""}"${e&&kind(e.t)!=="rest"?` data-k="${k}"`:""}><div class="dn"><b>${d.getDate()}${isDone(k)?OK:""}</b>${e&&(d.getDay()===1)?`<span>W${e.w}</span>`:""}</div>${chip(e)}${e&&kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:""}</div>`}
   cal.innerHTML=`<div class="grid">${h}</div>`;
  } else {
   const last=new Date(cur.getFullYear(),cur.getMonth()+1,0);let h="",lw=0;
   for(let d=new Date(cur);d<=last;d.setDate(d.getDate()+1)){const k=key(d),e=days[k];if(!e)continue;
    if(e.w!==lw){h+=`<div class="wk">Woche ${e.w} · ${esc(e.phase)}</div>`;lw=e.w}
-   h+=`<div class="row${+d===+today?" today":""}"><div class="d">${DOW[(d.getDay()+6)%7]}<b>${d.getDate()}.</b></div>${chip(e)}${kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:"<span></span>"}</div>`}
+   h+=`<div class="row${+d===+today?" today":""}"><div class="d">${DOW[(d.getDay()+6)%7]}<b>${d.getDate()}.</b>${isDone(k)?OK:""}</div>${chip(e)}${kind(e.t)!=="rest"?`<button class="det" data-k="${k}">Details</button>`:"<span></span>"}</div>`}
   cal.innerHTML=h?`<div class="list">${h}</div>`:`<div class="empty">In diesem Monat ist kein Training geplant. Der Plan läuft vom 7. Dezember 2026 bis zum Rennen am 22. Mai 2027.</div>`;
  }
 }
