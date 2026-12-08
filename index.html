@@ -34,15 +34,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
 .top h1{font-size:clamp(34px,5vw,50px);margin:0}
 .sub{color:var(--mut);margin:4px 0 0;font-size:15px}
-.hbox{display:flex;gap:10px;flex-wrap:wrap}
-.rdy{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px}
-.rdy .num{font-size:44px;font-variant-numeric:tabular-nums}
-.rt{display:flex;flex-direction:column;line-height:1.15;font-size:14px}
-.ra{font-size:22px;line-height:1}.ra.up{color:#3cc7b6}.ra.down{color:#ff7a5a}.ra.flat{opacity:.75}
-.rt small{font-size:12px;opacity:.8}
-.count{display:flex;align-items:baseline;gap:10px;background:var(--red);color:#fff;border-radius:10px;padding:10px 16px}
-.count .num{font-size:44px}
-.count span{font-size:14px;line-height:1.2;max-width:11em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.kpi{border-radius:12px;padding:12px 14px 12px;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.kpi .lab{font-size:13px;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.kpi .val{display:flex;align-items:baseline;gap:6px}
+.kpi .num{font-size:46px;font-variant-numeric:tabular-nums}
+.kpi .of{font-size:15px;color:var(--mut)}
+.kpi .tag{font-size:13px;font-weight:600}
+.kpi small{font-size:12px;color:var(--mut);line-height:1.3}
+.kpi .bar2{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.kpi .bar2 i{display:block;height:100%;width:0;border-radius:3px;background:currentColor;transition:width .4s}
+.kpi.days{background:var(--red);border-color:var(--red);color:#fff}.kpi.days .lab,.kpi.days small{color:#fff;opacity:.9}
+.ra{font-size:18px;line-height:1}.ra.up{color:var(--teal)}.ra.down{color:var(--red)}.ra.flat{color:var(--mut)}
+.lv-good{color:var(--teal)}.lv-mid{color:var(--orange)}.lv-bad{color:var(--red)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .num{font-size:38px}}
 .status{font-size:13px;color:var(--mut);margin-top:6px}
 .status b{font-weight:600;color:var(--ink)}
 </style>
@@ -53,8 +58,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
   <p class="sub" id="weekline">Race Through Poland 2027 · 24 Wochen Vorbereitung</p>
   <div class="status" id="status">Lade Trainingsplan …</div>
  </div>
- <div class="hbox"><div class="count"><div class="num" id="days">–</div><span>Tage bis zum Start am 22.05.2027</span></div><div class="rdy" id="rdy" title="Readiness: Fortschritt, Fitness und Erholung"><div class="num" id="rs">–</div><div class="rt"><b id="ra" class="ra">→</b><span>Readiness</span><small id="rp">noch kein Wert</small></div></div></div>
-</header>
+ </header>
+<section class="kpis" aria-label="Kernkennzahlen">
+ <div class="kpi days" title="Start des Race Through Poland am 22.05.2027"><div class="lab">Tage bis zum Event</div><div class="val"><span class="num" id="days">–</span></div><small id="dsub">Start am 22.05.2027</small></div>
+ <div class="kpi" id="rdy"><div class="lab"><span>Readiness</span><b id="ra" class="ra">→</b></div><div class="val"><span class="num" id="rs">–</span><span class="of">/100</span></div><div class="bar2" id="rbar"><i></i></div><small id="rp">noch kein Wert</small></div>
+ <div class="kpi" id="fat"><div class="lab"><span>Fatigue</span><span class="tag" id="ftag"></span></div><div class="val"><span class="num" id="fs">–</span><span class="of">/100</span></div><div class="bar2" id="fbar"><i></i></div><small id="fp">noch kein Wert</small></div>
+ <div class="kpi" id="acc"><div class="lab"><span>Genauigkeit</span><span class="tag" id="atag"></span></div><div class="val"><span class="num" id="as">–</span><span class="of">%</span></div><div class="bar2" id="abar"><i></i></div><small id="ap">noch keine Fahrt ausgewertet</small></div>
+</section>
 
 <style>
 .rib{margin:20px 0 14px}
@@ -247,12 +257,30 @@ let view=(()=>{try{return localStorage.getItem("rtpView")}catch(e){return null}}
 
 
 /* readiness score */
+function setBar(id,v,cls){const b=document.getElementById(id);b.className="bar2 "+(cls||"");b.firstElementChild.style.width=Math.max(0,Math.min(100,v))+"%"}
+function lvl(v,goodHigh){const g=goodHigh?v>=85:v<=30,m=goodHigh?v>=70:v<=60;return g?"lv-good":m?"lv-mid":"lv-bad"}
+const dmy=d=>String(d||"").slice(0,10).split("-").reverse().join(".");
 function showReady(r){if(!r||r.score==null)return;
- const ar={up:"▲",down:"▼",flat:"→"}[r.trend]||"→";
- document.getElementById("rs").textContent=Math.round(r.score);
- const a=document.getElementById("ra");a.textContent=ar;a.className="ra "+(r.trend||"flat");
+ const ar={up:"▲",down:"▼",flat:"→"}[r.trend]||"→",sc=Math.round(r.score);
+ document.getElementById("rs").textContent=sc;
+ const a=document.getElementById("ra");a.textContent=ar+(r.delta?` ${r.delta>0?"+":""}${r.delta}`:"");a.className="ra "+(r.trend||"flat");
+ setBar("rbar",sc,"lv-"+(sc>=70?"good":sc>=40?"mid":"bad"));
  document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
- document.getElementById("rdy").title=`Readiness ${Math.round(r.score)} von 100 (Stand ${r.date||""})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (Garmin: Trainingsbereitschaft, Body Battery, Erholungszeit, Belastungsverhältnis).`;
+ document.getElementById("rdy").title=`Readiness ${sc} von 100 (Stand ${dmy(r.date)})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (Garmin).`;
+ showFatigue(data.fatigue||(r.erholung!=null?{score:100-r.erholung,date:r.date}:null));
+}
+function showFatigue(f){if(!f||f.score==null)return;const v=Math.round(f.score),c=lvl(v,false);
+ document.getElementById("fs").textContent=v;setBar("fbar",v,c);
+ const t=document.getElementById("ftag");t.textContent=v<=30?"frisch":v<=60?"spürbar":"hoch";t.className="tag "+c;
+ const parts=[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
+ document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus Garmin-Werten")+` · ${dmy(f.date)}`;
+ document.getElementById("fat").title=`Fatigue ${v} von 100 (0 = ausgeruht, 100 = sehr ermüdet). Gegenstück zu „Erholung & Ermüdung“: 40 % Trainingsbereitschaft, je 20 % Body Battery am Morgen, Erholungszeit und Belastungsverhältnis akut/chronisch (Garmin), jeweils umgekehrt.`;
+}
+function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lvl(v,true);
+ document.getElementById("as").textContent=v;setBar("abar",v,c);
+ const t=document.getElementById("atag");t.textContent=v>=85?"nach Plan":v>=70?"weitgehend":"abweichend";t.className="tag "+c;
+ document.getElementById("ap").textContent=`Letztes Workout: ${a.name||"Workout"} · ${dmy(a.date)} · ${a.ist_min??"?"} von ${a.soll_min??"?"} min`;
+ document.getElementById("acc").title=`Genauigkeit ${v} % = 25 % Dauer (${a.dauer} %) + 75 % Zielbereich (${a.zielbereich} %). Zielbereich: Ø Leistung je geplantem Abschnitt gegen den Zielbereich in % FTP; Intervalle zählen doppelt und dürfen sich um bis zu 3 min verschieben.`+(a.hinweis?" "+a.hinweis:"");
 }
 const cell=v=>v&&typeof v==="object"?(v.date??v.value?.number??v.value??v.number??""):v;
 function readyFromRows(rows){
@@ -285,7 +313,7 @@ function ribbon(){
  document.getElementById("ribbar").innerHTML=data.plan.map(w=>`<div style="background:${pc(w[2])}" class="${w[0]===nowW?"now":""}" title="Woche ${w[0]}: ${esc(w[2])}" data-d="${esc(w[1])}">${w[0]}</div>`).join("");
  const d=days[key(today)];
  document.getElementById("weekline").textContent=d?`Woche ${d.w} von 24 · ${d.phase} · Soll ${d.soll} h · ${d.fokus}`:"Race Through Poland 2027 · 24 Wochen Vorbereitung";
- const left=Math.round((pd("2027-05-22")-today)/864e5);document.getElementById("days").textContent=left>0?left:"0";
+ const left=Math.round((pd("2027-05-22")-today)/864e5);document.getElementById("days").textContent=left>0?left:"0";document.getElementById("dsub").textContent=`Start 22.05.2027 · ${Math.max(0,Math.ceil(left/7))} Wochen`;
 }
 function short(t,k){if(k==="race")return"Rennen";if(k==="rest")return/Ski/.test(t)?"Ski":"Ruhe";if(k==="str")return"KB";
  if(/FTP-Test/.test(t))return"FTP";const iv=(t.match(/\d+×\d+''?/)||[""])[0].replace(/''$/,"s").replace(/'$/,"");
@@ -601,10 +629,10 @@ document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl"
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
-build();ribbon();render();showReady(SNAP.readiness);status("Lade aktuellen Plan …","Plan:");
+build();ribbon();render();showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
-function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);
+function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
  const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
 try{const c=localStorage.getItem("rtpData");if(c)apply(JSON.parse(c)," (gespeichert)")}catch(e){}
 fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(apply(d,"")){try{localStorage.setItem("rtpData",JSON.stringify(d))}catch(e){}}}).catch(()=>status("Offline – zuletzt gespeicherter Plan.","Plan:"));
