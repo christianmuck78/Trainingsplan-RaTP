@@ -252,7 +252,7 @@ function showReady(r){if(!r||r.score==null)return;
  document.getElementById("rs").textContent=Math.round(r.score);
  const a=document.getElementById("ra");a.textContent=ar;a.className="ra "+(r.trend||"flat");
  document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
- document.getElementById("rdy").title=`Readiness ${Math.round(r.score)} von 100 (Stand ${r.date||""})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung (Garmin-Trainingsbereitschaft).`;
+ document.getElementById("rdy").title=`Readiness ${Math.round(r.score)} von 100 (Stand ${r.date||""})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (Garmin: Trainingsbereitschaft, Body Battery, Erholungszeit, Belastungsverhältnis).`;
 }
 const cell=v=>v&&typeof v==="object"?(v.date??v.value?.number??v.value??v.number??""):v;
 function readyFromRows(rows){
