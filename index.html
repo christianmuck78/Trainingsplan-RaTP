@@ -507,7 +507,8 @@ function tmrAct(el,act){
 }
 const stopTimers=()=>{for(const el of [...timers])tmrAct(el,"stop")};
 /* start points for commute intervals: stretches without stops on the way home (Coros power file 08.12.2026) */
-const STRETCH=[{km:6.8,ke:8.3,min:20.2,len:3.5},{km:8.4,ke:9.8,min:24.2,len:3.4},{km:9.8,ke:12.7,min:27.8,len:6.5},{km:13.1,ke:15.9,min:35,len:6.4},{km:15.9,ke:18.2,min:41.6,len:5.3},{km:19.4,ke:24.3,min:49.7,len:11},{km:25.6,ke:28.9,min:63.9,len:7.3},{km:29.4,ke:32.8,min:72.7,len:7},{km:32.8,ke:35,min:80.1,len:4.4}];
+let STRETCH=[{km:6.8,ke:8.3,min:20.2,len:3.5},{km:8.4,ke:9.8,min:24.2,len:3.4},{km:9.8,ke:12.7,min:27.8,len:6.5},{km:13.1,ke:15.9,min:35,len:6.4},{km:15.9,ke:18.2,min:41.6,len:5.3},{km:19.4,ke:24.3,min:49.7,len:11},{km:25.6,ke:28.9,min:63.9,len:7.3},{km:29.4,ke:32.8,min:72.7,len:7},{km:32.8,ke:35,min:80.1,len:4.4}];let STRETCH_INFO="aus deinem Heimweg vom 08.12.";
+fetch("data/heimweg-abschnitte.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.stretch)&&d.stretch.length){STRETCH=d.stretch.map(([km,ke,min,len])=>({km,ke,min,len}));STRETCH_INFO=`gemittelt aus ${d.rides} Heimfahrt${d.rides==1?"":"en"} (Stand ${String(d.updated||"").split("-").reverse().join(".")})`}}).catch(()=>{});
 const f1=x=>(Math.round(x*10)/10).toLocaleString("de-DE");
 function startPts(t){
  if(!/Pendeln/.test(t))return null;
@@ -546,7 +547,7 @@ function open(k){
  if(ride){
   const stc=structure(t);
   if(stc.length)h+=`<div class="blk"><h4>Ablauf</h4><div class="seq">${stc.map(s=>`<div class="sq" style="--c:${s.c}"><span class="sn">${esc(s.n)}</span><span class="sd">${esc(s.d)}</span><span class="sw">${esc(s.w)}</span></div>`).join("")}</div></div>`;
-  const sp=startPts(t);if(sp)h+=`<div class="blk"><h4>Startpunkte auf dem Heimweg</h4><div class="zr">${sp.map(x=>`<span>${x.n}. Intervall (${esc(x.lab)})</span><span class="w" style="white-space:normal;font-weight:500">${esc(x.txt)}</span>`).join("")}</div><p style="font-size:13px;color:var(--mut);margin:8px 0 0">Aus deinem Heimweg vom 08.12. (Coros-Leistungsdaten): Abschnitte ohne Ampel-Stopp. Kurze Stopps unter 30 s im Intervall einfach überfahren, nicht neu starten.</p></div>`;
+  const sp=startPts(t);if(sp)h+=`<div class="blk"><h4>Startpunkte auf dem Heimweg</h4><div class="zr">${sp.map(x=>`<span>${x.n}. Intervall (${esc(x.lab)})</span><span class="w" style="white-space:normal;font-weight:500">${esc(x.txt)}</span>`).join("")}</div><p style="font-size:13px;color:var(--mut);margin:8px 0 0">Abschnitte ohne Ampel-Stopp, ${esc(STRETCH_INFO)} mit Coros-Leistungsdaten; wird mit jeder Heimfahrt genauer. Kurze Stopps unter 30 s im Intervall einfach überfahren, nicht neu starten.</p></div>`;
   if(zs.length)h+=`<div class="blk"><h4>Wattbereiche bei FTP ${esc(data.ftp)} W</h4><div class="zr">${zs.map(([n,[a,b]])=>`<span>${esc(n)}</span><span class="w">${a?esc(a)+"–":"bis "}${esc(b)} W</span>`).join("")}</div></div>`;
   const tips=[];
   if(/Pendeln/.test(t))tips.push(iv.length?"Pendeln: höchstens 1:50 h je Weg. Intervalle nur auf dem Heimweg zwischen Minute 20 und 85.":"Pendeln: Hin- und Rückweg (je höchstens 1:50 h) locker in Z2.");
