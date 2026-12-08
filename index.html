@@ -519,7 +519,8 @@ function open(k){
   if(zs.length)h+=`<div class="blk"><h4>Wattbereiche bei FTP ${esc(data.ftp)} W</h4><div class="zr">${zs.map(([n,[a,b]])=>`<span>${esc(n)}</span><span class="w">${a?esc(a)+"–":"bis "}${esc(b)} W</span>`).join("")}</div></div>`;
   const tips=[];
   if(/Pendeln/.test(t))tips.push(iv.length?"Pendeln: höchstens 1:50 h je Weg. Intervalle nur auf dem Heimweg zwischen Minute 20 und 85.":"Pendeln: Hin- und Rückweg (je höchstens 1:50 h) locker in Z2.");
-  if(iv.length||/FTP-Test/.test(t))tips.push("Auf der Venu 4: Radfahren → Training → das passende „RTP“-Workout starten.");
+  if(/\d{3} km|Durchfahren|Abends Start|Ankunft|START|Rennen/.test(t)&&!/\d\s*h\b/.test(t))tips.push("Kein Workout auf der Uhr: Diese Fahrt steht in intervals.icu nur als Notiz. Einfach Radfahren starten, Leistungsalarm nutzen.");
+  else tips.push(/Pendeln/.test(t)?"Auf der Uhr (Garmin oder Coros): Radfahren → Training → „Pendeln Hinweg …“ bzw. „Pendeln Heimweg …“ starten. Die Workouts kommen automatisch über intervals.icu.":"Auf der Uhr (Garmin oder Coros): Radfahren → Training → das Workout des Tages starten. Es kommt automatisch über intervals.icu.");
   if(/FTP-Test/.test(t))tips.push("20 Minuten so gleichmäßig hart wie möglich. FTP = 95 % des Durchschnitts. Ergebnis im Plan eintragen, die Zonen rechnen sich neu.");
   const h2=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
   if(h2>=4||/km/.test(t))tips.push("Verpflegung: 80–90 g Kohlenhydrate pro Stunde, alle 20 Minuten essen, nicht erst bei Hunger.");
