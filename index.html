@@ -293,7 +293,13 @@ function readyFromRows(rows){
  return{score:last.s,fortschritt:last.f,fitness:last.fi,erholung:last.e,date:last.d.slice(0,10),delta,trend:delta>=3?"up":delta<=-3?"down":"flat"};
 }
 const OK='<span class="ok" title="Alle Workouts des Tages absolviert" aria-label="erledigt">✓</span>';
-const isDone=k=>Array.isArray(data.done)&&data.done.includes(k);
+const inL=(n,k)=>Array.isArray(data[n])&&data[n].includes(k);
+/* all single checkboxes of the day's kettlebell block ticked (rows with a timer have none) */
+function kbChecked(k){const e=days[k];if(!e)return false;const kb=kbFor(e.t,e.w);if(!kb)return false;let n=0,ok=0;
+ kb.rows.forEach((r,ri)=>{if(!r[3]||segsOf(r[3]))return;const c=+((r[3].match(/^(\d+)\s*×/)||[])[1]||1);for(let i=0;i<c;i++){n++;if(ls.get(`rtp-ck-${k}-${ri}-${i}`))ok++}});
+ return n>0&&ok===n}
+function isDone(k){if(inL("done",k))return true;const e=days[k];if(!e||!kbFor(e.t,e.w)||!kbChecked(k))return false;
+ const kd=kind(e.t);return kd==="str"||kd==="rest"||inL("rides_done",k)}
 function build(){
  days={};
  for(const w of data.plan){const s=pd(w[1]);w[5].forEach((t,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);days[key(d)]={t:t||"",w:w[0],phase:w[2],soll:w[3],fokus:w[4],date:d}})}
@@ -606,7 +612,7 @@ const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on
 document.getElementById("dx").onclick=close;
 document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")close();const tb=e.target.closest(".tb");if(tb){tmrAct(tb.closest(".tmr"),tb.dataset.act);return}const b=e.target.closest(".vid[data-a]");if(b)playAnim(b.dataset.a,b.dataset.n,b.dataset.s)};
 document.getElementById("ax").onclick=closeAnim;
-document.getElementById("ov").addEventListener("change",e=>{const c=e.target.closest("input[data-key]");if(!c)return;ls.set(c.dataset.key,c.checked?"1":"");
+document.getElementById("ov").addEventListener("change",e=>{const c=e.target.closest("input[data-key]");if(!c)return;ls.set(c.dataset.key,c.checked?"1":"");render();
  if(c.checked){const b=c.closest(".kbblk"),all=b?[...b.querySelectorAll("input[data-key]")]:[];if(all.length&&all.every(x=>x.checked))confetti()}});
 function confetti(){
  const cv=document.createElement("canvas");cv.className="conf";document.body.append(cv);
