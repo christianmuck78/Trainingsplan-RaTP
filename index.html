@@ -268,15 +268,15 @@ function showReady(r){if(!r||r.score==null)return;
  const a=document.getElementById("ra");a.textContent=ar+(r.delta?` ${r.delta>0?"+":""}${r.delta}`:"");a.className="ra "+(r.trend||"flat");
  setBar("rbar",sc,"lv-"+(sc>=70?"good":sc>=40?"mid":"bad"));
  document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
- document.getElementById("rdy").title=`Readiness ${sc} von 100 (Stand ${dmy(r.date)})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (Garmin).`;
+ document.getElementById("rdy").title=`Readiness ${sc} von 100 (Stand ${dmy(r.date)})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (HFV, Ruhepuls, Schlaf, Form).`;
  showFatigue(data.fatigue||(r.erholung!=null?{score:100-r.erholung,date:r.date}:null));
 }
 function showFatigue(f){if(!f||f.score==null)return;const v=Math.round(f.score),c=lvl(v,false);
  document.getElementById("fs").textContent=v;setBar("fbar",v,c);
  const t=document.getElementById("ftag");t.textContent=v<=30?"frisch":v<=60?"spürbar":"hoch";t.className="tag "+c;
- const parts=[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
- document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus Garmin-Werten")+` · ${dmy(f.date)}`;
- document.getElementById("fat").title=`Fatigue ${v} von 100 (0 = ausgeruht, 100 = sehr ermüdet). Gegenstück zu „Erholung & Ermüdung“: 40 % Trainingsbereitschaft, je 20 % Body Battery am Morgen, Erholungszeit und Belastungsverhältnis akut/chronisch (Garmin), jeweils umgekehrt.`;
+ const parts=f.hfv!=null||f.schlaf!=null||f.form!=null?[f.hfv!=null&&`HFV ${f.hfv} ms${f.hfv_status?" "+f.hfv_status:""}`,f.ruhepuls_diff!=null&&`Ruhepuls ${f.ruhepuls_diff>0?"+":""}${String(f.ruhepuls_diff).replace(".",",")}`,f.schlaf!=null&&`Schlaf ${f.schlaf}`,f.form!=null&&`Form ${f.form} %`].filter(Boolean):[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
+ document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus intervals.icu-Werten")+` · ${dmy(f.date)}`;
+ document.getElementById("fat").title=`Fatigue ${v} von 100 (0 = ausgeruht, 100 = sehr ermüdet). Gegenstück zu „Erholung & Ermüdung“ aus intervals.icu: 30 % HFV gegen deinen 60-Tage-Schnitt, 15 % Ruhepuls, 20 % Sleep Score, 20 % Form (CTL − ATL), 15 % frische Belastung der letzten 24–48 h, jeweils umgekehrt.`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
 }
 function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lvl(v,true);
  document.getElementById("as").textContent=v;setBar("abar",v,c);
