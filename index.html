@@ -67,6 +67,41 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </section>
 
 <style>
+.wt{margin:10px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px 14px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 20px}
+.wt .lab{font-size:13px;font-weight:600;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.wt .now{display:flex;align-items:baseline;gap:6px}
+.wt .now .num{font-size:56px;font-variant-numeric:tabular-nums;color:var(--red)}
+.wt .now .of{font-size:17px;color:var(--mut)}
+.wt .dl{font-size:13px;font-weight:600}
+.wt .dl.dn{color:var(--teal)}.wt .dl.upw{color:var(--orange)}.wt .dl.eq{color:var(--mut)}
+.wt .comp{display:flex;gap:16px;margin-top:6px}
+.wt .comp div{display:flex;flex-direction:column}
+.wt .comp b{font-family:"Barlow Condensed",Inter,sans-serif;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+.wt .comp span{font-size:12px;color:var(--mut)}
+.wt small{font-size:12px;color:var(--mut);line-height:1.3}
+.wt .tabs{display:flex;gap:4px;flex-wrap:wrap}
+.wt .tabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--mut)}
+.wt .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.wt .ch{position:relative;height:150px;margin-top:6px}
+.wt .ch svg{display:block;width:100%;height:100%;overflow:visible}
+.wt .ch .ax{font-size:11px;fill:var(--mut);font-family:Inter,sans-serif}
+.wt .empty{font-size:14px;color:var(--mut);align-self:center}
+@media(max-width:760px){.wt{grid-template-columns:minmax(0,1fr)}.wt .now .num{font-size:48px}}
+</style>
+<section class="wt" id="wt" aria-label="Gewicht und Körperzusammensetzung">
+ <div>
+  <div class="lab"><span>Gewicht aktuell</span><span class="dl eq" id="wd"></span></div>
+  <div class="now"><span class="num" id="wk">–</span><span class="of">kg</span></div>
+  <div class="comp"><div><b id="wf">–</b><span>Fettanteil</span></div><div><b id="wm">–</b><span>Muskelanteil</span></div></div>
+  <small id="wp">noch keine Werte aus Health</small>
+ </div>
+ <div>
+  <div class="lab"><span>Verlauf</span><div class="tabs" role="group" aria-label="Kennzahl im Verlauf"><button data-w="1" aria-pressed="true">kg</button><button data-w="2" aria-pressed="false">Fett %</button><button data-w="3" aria-pressed="false">Muskel %</button></div></div>
+  <div class="ch" id="wch"><p class="empty">Sobald Gewichtsdaten da sind, erscheint hier der Verlauf.</p></div>
+ </div>
+</section>
+
+<style>
 .rib{margin:20px 0 14px}
 .ribbar{display:flex;height:34px;border-radius:8px;overflow:hidden;position:relative}
 .ribbar div{flex:1;border-right:1px solid var(--bg);display:flex;align-items:flex-end;justify-content:center;font-size:11px;color:#fff;padding-bottom:2px;cursor:pointer}
@@ -284,6 +319,39 @@ function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lv
  document.getElementById("ap").textContent=`Letztes Workout: ${a.name||"Workout"} · ${dmy(a.date)} · ${a.ist_min??"?"} von ${a.soll_min??"?"} min`;
  document.getElementById("acc").title=`Genauigkeit ${v} % = 25 % Dauer (${a.dauer} %) + 75 % Zielbereich (${a.zielbereich} %). Zielbereich: Ø Leistung je geplantem Abschnitt gegen den Zielbereich in % FTP; Intervalle zählen doppelt und dürfen sich um bis zu 3 min verschieben.`+(a.hinweis?" "+a.hinweis:"");
 }
+
+/* weight: data.weight = [["JJJJ-MM-TT", kg, fett %, muskel %], …] from the "Gewicht" tab (Health) */
+let wSel=1;
+const nf=(v,d=1)=>v==null||v===""||isNaN(v)?"–":Number(v).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+function wRows(){return(Array.isArray(data.weight)?data.weight:[]).filter(r=>r&&r[0]).slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0])))}
+function lastOf(L,i){for(let j=L.length-1;j>=0;j--)if(L[j][i]!=null&&L[j][i]!==""&&!isNaN(L[j][i]))return L[j];return null}
+function showWeight(){const L=wRows(),last=lastOf(L,1);if(!last){drawWeight(L);return}
+ document.getElementById("wk").textContent=nf(last[1]);
+ const lf=lastOf(L,2),lm=lastOf(L,3);
+ document.getElementById("wf").textContent=lf?nf(lf[2])+" %":"–";document.getElementById("wm").textContent=lm?nf(lm[3])+" %":"–";
+ const t=pd(String(last[0]).slice(0,10));t.setDate(t.getDate()-7);let ref=null;for(const r of L)if(r[1]!=null&&!isNaN(r[1])&&pd(String(r[0]).slice(0,10))<=t)ref=r;
+ const w=document.getElementById("wd");
+ if(ref){const d=Math.round((last[1]-ref[1])*10)/10;w.textContent=(d>0?"▲ +":d<0?"▼ ":"→ ")+nf(d)+" kg / 7 T";w.className="dl "+(d<0?"dn":d>0?"upw":"eq")}else{w.textContent="";}
+ const first=L.find(r=>r[1]!=null&&!isNaN(r[1]));
+ document.getElementById("wp").textContent=`Stand ${dmy(last[0])} · Health`+(first&&first!==last?` · seit ${dmy(first[0])}: ${last[1]-first[1]>0?"+":""}${nf(last[1]-first[1])} kg`:"");
+ drawWeight(L);
+}
+function drawWeight(L){const box=document.getElementById("wch"),i=wSel,P=L.filter(r=>r[i]!=null&&r[i]!==""&&!isNaN(r[i]));
+ if(!P.length){box.innerHTML=`<p class="empty">${L.length?"Für diese Kennzahl gibt es noch keine Werte.":"Sobald Gewichtsdaten da sind, erscheint hier der Verlauf."}</p>`;return}
+ const W=Math.max(240,box.clientWidth||600),H=150,l=34,r=8,tp=10,bt=20;
+ const ts=P.map(p=>pd(String(p[0]).slice(0,10)).getTime()),vs=P.map(p=>Number(p[i]));
+ let t0=Math.min(...ts),t1=Math.max(...ts);if(t1===t0){t0-=864e5*3;t1+=864e5*3}
+ let v0=Math.min(...vs),v1=Math.max(...vs),pad=Math.max((v1-v0)*.15,i===1?.5:.3);v0-=pad;v1+=pad;
+ const X=t=>l+(t-t0)/(t1-t0)*(W-l-r),Y=v=>tp+(1-(v-v0)/(v1-v0))*(H-tp-bt);
+ const col=["","var(--red)","var(--orange)","var(--teal)"][i],u=i===1?" kg":" %";
+ const path=P.map((p,k)=>(k?"L":"M")+X(ts[k]).toFixed(1)+" "+Y(vs[k]).toFixed(1)).join(" ");
+ const gl=[v1-pad,(v0+v1)/2,v0+pad].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text class="ax" x="${l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${nf(v)}</text>`).join("");
+ const lab=[[t0,"start"],[t1,"end"]].map(([t,a])=>{const d=new Date(t);return`<text class="ax" x="${X(t).toFixed(1)}" y="${H-4}" text-anchor="${a}">${d.getDate()}.${d.getMonth()+1}.</text>`}).join("");
+ const dots=P.length<=60?P.map((p,k)=>`<circle cx="${X(ts[k]).toFixed(1)}" cy="${Y(vs[k]).toFixed(1)}" r="${k===P.length-1?4.5:2.5}" fill="${col}"><title>${dmy(p[0])}: ${nf(vs[k])}${u}</title></circle>`).join(""):"";
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${["","Gewicht","Fettanteil","Muskelanteil"][i]}, ${P.length} Werte">${gl}${lab}<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+}
+document.querySelectorAll("#wt .tabs button").forEach(b=>b.addEventListener("click",()=>{wSel=+b.dataset.w;document.querySelectorAll("#wt .tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawWeight(wRows())}));
+let wRz;addEventListener("resize",()=>{clearTimeout(wRz);wRz=setTimeout(()=>drawWeight(wRows()),150)});
 const cell=v=>v&&typeof v==="object"?(v.date??v.value?.number??v.value??v.number??""):v;
 function readyFromRows(rows){
  const L=Object.values(rows||{}).filter(r=>r&&r[1]!=null&&r[1]!==""&&!isNaN(Number(cell(r[1])))).map(r=>({d:String(cell(r[0])),s:Number(cell(r[1])),f:Number(cell(r[2])),fi:Number(cell(r[3])),e:Number(cell(r[4]))}));
@@ -639,10 +707,10 @@ document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl"
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
-build();ribbon();render();showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
+build();ribbon();render();showReady(SNAP.readiness);showAcc(SNAP.accuracy);showWeight();status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
-function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
+function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);showWeight();
  const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
 try{const c=localStorage.getItem("rtpData");if(c)apply(JSON.parse(c)," (gespeichert)")}catch(e){}
 fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(apply(d,"")){try{localStorage.setItem("rtpData",JSON.stringify(d))}catch(e){}}}).catch(()=>status("Offline – zuletzt gespeicherter Plan.","Plan:"));
