@@ -50,8 +50,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .num{font-size:38px}}
 .status{font-size:13px;color:var(--mut);margin-top:6px}
 .status b{font-weight:600;color:var(--ink)}
+.wrap{position:relative}
+.top>div:first-child{padding-right:56px}
+.sync{position:absolute;top:14px;right:max(16px,4vw);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:2}
+.sync:hover{background:var(--soft)}
+.sync svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="wrap">
+<a class="sync" href="https://claude.ai/artifact/EBmqFYQU7pCgxqFTK3Kpwu" target="_blank" rel="noopener" aria-label="Abgleich starten: öffnet den Trainingskalender in Claude" title="Abgleich starten: öffnet den Trainingskalender in Claude, dort oben rechts tippen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></a>
 <header class="top">
  <div>
   <h1>Trainingskalender</h1>
