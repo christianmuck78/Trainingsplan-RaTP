@@ -1,1 +1,597 @@
-{"stand":"2026-12-11T10:06","ftp":300,"plan":[[1,"2026-12-07","Grundlage 1",10,"Vom Herbst erholen, Krafttraining starten (2×/Woche)",["Kettlebell A 40' (siehe Tab „Kettlebell“)","Pendeln Z2","Rolle 1,25 h 3×10' SST (wetterbedingt)","Rolle 1 h Z2 + abends Kettlebell B 30' (wetterbedingt)","Ruhe","4,5 h Z2 hügelig","Ruhe"]],[2,"2026-12-14","Grundlage 1",10,"SST-Umfang steigern, Trittfrequenz",["Kraft A","Pendeln Z2 + abends Kettlebell B 30'","Pendeln, Heimweg 3×12' SST","Pendeln Z2 + 6×1' hohe TF (110+ rpm)","Ruhe","4 h Z2, 2×20' Tempo am Berg","Ruhe"]],[3,"2026-12-21","Weihnachtsblock",13.5,"Freie Tage für Umfang nutzen",["3 h Z2 + Kraft A","2,5 h mit 2×15' SST","4 h Z2 hügelig","Heiligabend: Ruhe","1. Feiertag: Ruhe","2. Feiertag: Kettlebell B 30' (kein Rad)","6 h Z2 hügelig"]],[4,"2026-12-28","Entlastung + Test",6,"Regeneration, FTP-Test, Zonen anpassen",["Ruhe","1,5 h Z2 + Kraft A leicht","1,5 h Z2 mit 3×30'' Antritten","Silvester: 1 h locker","Neujahr: Ruhe","FTP-Test 20' auf der Rolle (1,5 h gesamt)","Ruhe"]],[5,"2027-01-04","Grundlage 2",13.25,"Längere SST-Blöcke, Kraftausdauer mit niedriger Trittfrequenz (K3)",["Kraft A","Pendeln Z2","Pendeln Z2 + abends Kettlebell B 30'","Pendeln, 4×8' Tempo bei 60–65 rpm","Ruhe","6 h Z2 hügelig","Rolle 1,25 h: 2×20' SST (5' Pause)"]],[6,"2027-01-11","Grundlage 2",12.5,"SST + K3 ausbauen",["Kraft A","Pendeln Z2","Pendeln Z2 + abends Kettlebell B 30'","Pendeln, 5×8' K3-Tempo","Ruhe","5 h Z2 mit 3×20' Tempo","Rolle 1,5 h: 3×15' SST (5' Pause)"]],[7,"2027-01-18","Grundlage 2",14.5,"Erster sehr langer Tag (7 h), Verpflegung üben",["Kraft A","Pendeln Z2","Pendeln Z2 + abends Kettlebell B 30' (kurz)","Pendeln, 4×10' K3-Tempo","Ruhe","7 h Z2 hügelig","Rolle 1,5 h: 2×25' SST (5' Pause)"]],[8,"2027-01-25","Entlastung",7,"Regeneration",["Ruhe","Pendeln Z2 locker","Pendeln, 3×3' VO2","Ruhe oder Pendeln locker","Ruhe","3 h Z2","Kettlebell A leicht"]],[9,"2027-02-01","Aufbau 1",14,"VO2 + Schwelle dazu, Kraft nur noch 1× (Erhalt). Falls Skiurlaub: in diese Woche legen",["Kraft (Erhalt)","Pendeln, 4×5' VO2","Pendeln Z2","Pendeln Z2","Ruhe","6,5 h hügelig, alle Anstiege Tempo","Rolle 1,5 h: 3×15' SST (5' Pause)"]],[10,"2027-02-08","Aufbau 1",11.5,"Schwelle verlängern. Ab Samstag 13.02. Skiurlaub",["Kraft (Erhalt)","Pendeln, 5×5' VO2","Pendeln Z2","Pendeln Z2","Rolle 1,5 h: 2×20' Schwelle (10' Pause)","Skiurlaub (Anreise)","Skiurlaub"]],[11,"2027-02-15","Skiurlaub",1,"Skiurlaub 13.–20.02.: kein Radtraining. Skifahren zählt als aktive Erholung, viel schlafen, Beine nicht überfordern",["Skiurlaub","Skiurlaub","Skiurlaub","Skiurlaub","Skiurlaub","Skiurlaub (Rückreise)","Wenn Lust: 1 h Rolle locker, sonst Ruhe"]],[12,"2027-02-22","Aufbau 1 + Test",12,"Nach dem Skiurlaub: FTP-Test ausgeruht am Montag, Zonen anpassen. Danach Aufbau mit langem Samstag, Verpflegung trainieren (80–90 g KH/h)",["FTP-Test 20' auf der Rolle (1,5 h gesamt)","Pendeln Z2","Pendeln, Heimweg 4×6' VO2","Pendeln Z2","Ruhe","7 h / ~200 km / 2.000 hm","Ruhe"]],[13,"2027-03-01","Aufbau 2",14,"Berg: lange Tempo- und SST-Anstiege",["Kraft (Erhalt)","Pendeln Z2","Pendeln Z2","Pendeln, 5×5' VO2","Ruhe","7,5 h / 3.000 hm, Anstiege Tempo; letzte 60': 2×20' 215–230 W","Rolle 1,5 h: 3×18' SST (4' Pause, Rolle mit 4–6 % Steigung)"]],[14,"2027-03-08","Aufbau 2",20.5,"300 km mit Partner, Start in der Nacht (Licht, Kleidung, Pacing zu zweit)",["Rolle 1,5 h: 2×30' K3-Tempo bei 45–55 rpm (5' Pause, Rennübersetzung) + Kraft (Erhalt)","Pendeln Z2","Pendeln Z2","Pendeln locker","Ruhe","300 km / ~3.500 hm mit Partner, Anstiege max. 230 W (Leistungsalarm)","Ruhe"]],[15,"2027-03-15","Entlastung",6.5,"Erholung nach 300 km",["Ruhe","Pendeln locker","Pendeln, 4×4' VO2","Ruhe","Ruhe","3 h Z2","Kettlebell (Erhalt) 25'"]],[16,"2027-03-22","Eifel-Bergblock",22,"3 Tage Eifel (Karfreitag–Ostersonntag) mit Partner und Rennausrüstung. Steilste Anstiege 2–3× wiederholen, 45–55 rpm, max. 230 W: Vorbereitung auf den Alpenblock (km 800–1.000) mit Kitzbüheler Horn und Rossfeld",["Kraft (Erhalt)","Pendeln Z2","Pendeln Z2","Ruhe, Anreise Eifel","Karfreitag: 180 km / 3.000 hm, Anstiege max. 230 W","170 km / 2.800 hm, Anstiege max. 230 W","Ostersonntag: 140 km / 2.400 hm, Anstiege max. 230 W, Heimreise"]],[17,"2027-03-29","Erholung",6,"Erholung nach dem Eifel-Block",["Ostermontag: Ruhe oder 1 h locker","Ruhe","Pendeln locker","Pendeln Z2","Ruhe","3 h Z2 mit 4×4' VO2","Ruhe"]],[18,"2027-04-05","Spezifisch 1",13.75,"Tempo bei Ermüdung: 230 W auch nach vielen Stunden halten",["Kraft (Erhalt)","Pendeln Z2","Pendeln Z2","Pendeln Z2","Ruhe","7 h / 2.800 hm, letzte 90': 3×20' 215–230 W","Rolle 1,75 h: 2×30' bei 215–230 W und 45–55 rpm (10' Pause, simuliert Kitzbüheler Horn)"]],[19,"2027-04-12","Generalprobe",35,"600 km / ~8.000 hm mit Partner, volles Renn-Setup, eine Nacht durchfahren (höchstens 90' Schlaf). Route mit möglichst vielen steilen, langen Anstiegen wählen",["Kraft leicht","Pendeln Z2","Pendeln Z2","Ruhe, packen","Abends Start","Durchfahren, Anstiege max. 230 W, flach 180–205 W","Ankunft ca. mittags (30–36 h gesamt)"]],[20,"2027-04-19","Entlastung",5,"Erholen, Generalprobe auswerten (Ausrüstung, Verpflegung, Sitzposition)",["Ruhe","Ruhe","Pendeln locker","Pendeln locker","Ruhe","2,5 h Z2 mit 3×3' VO2","Ruhe"]],[21,"2027-04-26","Spezifisch 2",12.5,"Letzter harter Block: ein sehr langer Bergtag",["Kraft (letzte Einheit)","Pendeln, 3×10' Schwelle","Pendeln Z2","Pendeln, 5×4' VO2","Ruhe","1. Mai: 8,5 h / 3.600 hm, Anstiege max. 230 W, letzte 90': 3×20' 215–230 W","Ruhe"]],[22,"2027-05-03","Taper 1",10,"Umfang −25 %, Intensität halten",["Ruhe","Pendeln, 3×12' SST","Pendeln Z2","Christi Himmelfahrt: 5 h hügelig, ruhig","Ruhe","4 h Z2 mit 3×10' Tempo","Ruhe"]],[23,"2027-05-10","Taper 2",6.5,"Umfang −45 %, kurze Schärfe, Rad fertig machen",["Ruhe","Pendeln locker + 4×3' Schwelle","1 h Z2","1 h mit 3×5' SST","Ruhe","3 h Z2 mit komplett gepacktem Rad","Pfingsten: Ruhe"]],[24,"2027-05-17","Rennwoche",4,"Frisch an den Start, Schlaf auftanken",["Pfingstmontag: 1,5 h mit 3×2' Tempo","Ruhe, Rad-Check","1 h locker mit 3 Antritten","Anreise","45' Aktivierung, Registrierung","22.05. START Race Through Poland","Rennen"]]],"zones":{"Z1":[0,165],"Z2":[168,225],"Tempo":[228,261],"SST":[264,282],"Schwelle":[285,315],"VO2":[318,360],"Flach":[180,204],"Berg":[210,230]},"kb":[["Aufwärmen (alle)","Halo + Hüftkreisen + 10 leichte Swings","8 kg","5 Minuten","Schultern und Hüfte mobilisieren"],["A: Beine & Hüfte (40')","Swing beidhändig","20 kg","5 × 15","Hüfte schiebt nach vorn, keine Kniebeuge. Die Glocke schwebt, die Arme ziehen nicht. Pause = Atmen"],["A: Beine & Hüfte (40')","Goblet Squat","20 kg","4 × 10","3 Sekunden runter, unten 1 Sekunde halten, Knie über die Zehen"],["A: Beine & Hüfte (40')","Bulgarian Split Squat (hinterer Fuß auf Bank)","2 × 12 kg oder 20 kg goblet","3 × 8 je Bein","Wichtigste Übung fürs Treten im Sitzen am Berg"],["A: Beine & Hüfte (40')","Einbeiniges rumänisches Kreuzheben","20 kg","3 × 8 je Bein","Rücken gerade, Hüfte nicht aufdrehen. Stabilisiert Knie und Hüfte"],["A: Beine & Hüfte (40')","Einarmiges Rudern (vorgebeugt)","20 kg","3 × 10 je Seite","Gegen den Rundrücken nach vielen Stunden auf dem Rad"],["A: Beine & Hüfte (40')","Suitcase Carry (einseitig tragen)","20 kg","3 × 40 m je Seite","Aufrecht bleiben, nicht zur Glocke kippen"],["B: Rumpf & Oberkörper (30')","Turkish Get-up","8 kg, später 12 kg","3 × 2 je Seite","Langsam und sauber, erst ohne Gewicht lernen, dann 8 kg. Auf 12 kg erst, wenn alle Wiederholungen sauber gehen"],["B: Rumpf & Oberkörper (30')","Hip Thrust / Glute Bridge","20 kg auf der Hüfte","3 × 12","Oben 2 Sekunden halten"],["B: Rumpf & Oberkörper (30')","Dead Bug mit Kettlebell","8 kg","3 × 8 je Seite","Unterer Rücken bleibt am Boden"],["B: Rumpf & Oberkörper (30')","Windmill","8 kg","2 × 5 je Seite","Glocke über Kopf, Blick zur Glocke, Hüfte nach hinten schieben. Seitlicher Rumpf, Hüfte und Schulterstabilität für lange Stunden im Unterlenker"],["B: Rumpf & Oberkörper (30')","Seitstütz","–","3 × 30–45 s je Seite","Gegen Rückenschmerzen nach langen Tagen"],["B: Rumpf & Oberkörper (30')","Liegestütz an den Kettlebell-Griffen","–","3 × so viele wie sauber gehen, minus 2","Für Schultern und Arme in Unterlenkerhaltung"],["B: Rumpf & Oberkörper (30')","Farmer's Carry (beide Glocken)","20 kg + 12 kg","3 × 40 m, Seiten tauschen","Ungleiches Gewicht trainiert den Rumpf zusätzlich"],["Erhalt ab Februar (25')","Swing","20 kg","5 × 15","Oder als EMOM: 10 Minuten lang jede Minute 10 Swings"],["Erhalt ab Februar (25')","Goblet Squat","20 kg","3 × 8","Etwas schwerer gefühlt als im Winter, nicht bis zum Versagen"],["Erhalt ab Februar (25')","Bulgarian Split Squat","20 kg goblet","2 × 8 je Bein",""],["Erhalt ab Februar (25')","Turkish Get-up","12 kg (8 kg, solange die Technik nicht sitzt)","2 × 2 je Seite",""],["Erhalt ab Februar (25')","Suitcase Carry","20 kg","2 × 40 m je Seite",""]],"readiness":{"score":46,"fortschritt":2.1,"fitness":51.2,"erholung":99.6,"date":"2026-12-11","delta":10,"trend":"up"},"fatigue":{"score":0,"date":"2026-12-11","hfv":62.0,"hfv_status":"ausgeglichen","ruhepuls_diff":-2.0,"schlaf":98.0,"form":0,"kurzfristig":0.6,"signale":[]},"accuracy":{"score":100,"name":"Rolle 1 h Z2","date":"2026-12-10","dauer":100,"zielbereich":100,"soll_min":60,"ist_min":60},"rides_done":["2026-12-08","2026-12-09","2026-12-10"],"done":["2026-12-08","2026-12-09"]}
+{
+ "stand": "2026-12-11T21:01",
+ "ftp": 300,
+ "plan": [
+  [
+   1,
+   "2026-12-07",
+   "Grundlage 1",
+   10,
+   "Vom Herbst erholen, Krafttraining starten (2×/Woche)",
+   [
+    "Kettlebell A 40' (siehe Tab „Kettlebell“)",
+    "Pendeln Z2",
+    "Rolle 1,25 h 3×10' SST (wetterbedingt)",
+    "Rolle 1 h Z2 + abends Kettlebell B 30' (wetterbedingt)",
+    "Ruhe",
+    "4,5 h Z2 hügelig",
+    "Ruhe"
+   ]
+  ],
+  [
+   2,
+   "2026-12-14",
+   "Grundlage 1",
+   10,
+   "SST-Umfang steigern, Trittfrequenz",
+   [
+    "Kraft A",
+    "Pendeln Z2 + abends Kettlebell B 30'",
+    "Pendeln, Heimweg 3×12' SST",
+    "Pendeln Z2 + 6×1' hohe TF (110+ rpm)",
+    "Ruhe",
+    "4 h Z2, 2×20' Tempo am Berg",
+    "Ruhe"
+   ]
+  ],
+  [
+   3,
+   "2026-12-21",
+   "Weihnachtsblock",
+   13.5,
+   "Freie Tage für Umfang nutzen",
+   [
+    "3 h Z2 + Kraft A",
+    "2,5 h mit 2×15' SST",
+    "4 h Z2 hügelig",
+    "Heiligabend: Ruhe",
+    "1. Feiertag: Ruhe",
+    "2. Feiertag: Kettlebell B 30' (kein Rad)",
+    "6 h Z2 hügelig"
+   ]
+  ],
+  [
+   4,
+   "2026-12-28",
+   "Entlastung + Test",
+   6,
+   "Regeneration, FTP-Test, Zonen anpassen",
+   [
+    "Ruhe",
+    "1,5 h Z2 + Kraft A leicht",
+    "1,5 h Z2 mit 3×30'' Antritten",
+    "Silvester: 1 h locker",
+    "Neujahr: Ruhe",
+    "FTP-Test 20' auf der Rolle (1,5 h gesamt)",
+    "Ruhe"
+   ]
+  ],
+  [
+   5,
+   "2027-01-04",
+   "Grundlage 2",
+   13.25,
+   "Längere SST-Blöcke, Kraftausdauer mit niedriger Trittfrequenz (K3)",
+   [
+    "Kraft A",
+    "Pendeln Z2",
+    "Pendeln Z2 + abends Kettlebell B 30'",
+    "Pendeln, 4×8' Tempo bei 60–65 rpm",
+    "Ruhe",
+    "6 h Z2 hügelig",
+    "Rolle 1,25 h: 2×20' SST (5' Pause)"
+   ]
+  ],
+  [
+   6,
+   "2027-01-11",
+   "Grundlage 2",
+   12.5,
+   "SST + K3 ausbauen",
+   [
+    "Kraft A",
+    "Pendeln Z2",
+    "Pendeln Z2 + abends Kettlebell B 30'",
+    "Pendeln, 5×8' K3-Tempo",
+    "Ruhe",
+    "5 h Z2 mit 3×20' Tempo",
+    "Rolle 1,5 h: 3×15' SST (5' Pause)"
+   ]
+  ],
+  [
+   7,
+   "2027-01-18",
+   "Grundlage 2",
+   14.5,
+   "Erster sehr langer Tag (7 h), Verpflegung üben",
+   [
+    "Kraft A",
+    "Pendeln Z2",
+    "Pendeln Z2 + abends Kettlebell B 30' (kurz)",
+    "Pendeln, 4×10' K3-Tempo",
+    "Ruhe",
+    "7 h Z2 hügelig",
+    "Rolle 1,5 h: 2×25' SST (5' Pause)"
+   ]
+  ],
+  [
+   8,
+   "2027-01-25",
+   "Entlastung",
+   7,
+   "Regeneration",
+   [
+    "Ruhe",
+    "Pendeln Z2 locker",
+    "Pendeln, 3×3' VO2",
+    "Ruhe oder Pendeln locker",
+    "Ruhe",
+    "3 h Z2",
+    "Kettlebell A leicht"
+   ]
+  ],
+  [
+   9,
+   "2027-02-01",
+   "Aufbau 1",
+   14,
+   "VO2 + Schwelle dazu, Kraft nur noch 1× (Erhalt). Falls Skiurlaub: in diese Woche legen",
+   [
+    "Kraft (Erhalt)",
+    "Pendeln, 4×5' VO2",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Ruhe",
+    "6,5 h hügelig, alle Anstiege Tempo",
+    "Rolle 1,5 h: 3×15' SST (5' Pause)"
+   ]
+  ],
+  [
+   10,
+   "2027-02-08",
+   "Aufbau 1",
+   11.5,
+   "Schwelle verlängern. Ab Samstag 13.02. Skiurlaub",
+   [
+    "Kraft (Erhalt)",
+    "Pendeln, 5×5' VO2",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Rolle 1,5 h: 2×20' Schwelle (10' Pause)",
+    "Skiurlaub (Anreise)",
+    "Skiurlaub"
+   ]
+  ],
+  [
+   11,
+   "2027-02-15",
+   "Skiurlaub",
+   1,
+   "Skiurlaub 13.–20.02.: kein Radtraining. Skifahren zählt als aktive Erholung, viel schlafen, Beine nicht überfordern",
+   [
+    "Skiurlaub",
+    "Skiurlaub",
+    "Skiurlaub",
+    "Skiurlaub",
+    "Skiurlaub",
+    "Skiurlaub (Rückreise)",
+    "Wenn Lust: 1 h Rolle locker, sonst Ruhe"
+   ]
+  ],
+  [
+   12,
+   "2027-02-22",
+   "Aufbau 1 + Test",
+   12,
+   "Nach dem Skiurlaub: FTP-Test ausgeruht am Montag, Zonen anpassen. Danach Aufbau mit langem Samstag, Verpflegung trainieren (80–90 g KH/h)",
+   [
+    "FTP-Test 20' auf der Rolle (1,5 h gesamt)",
+    "Pendeln Z2",
+    "Pendeln, Heimweg 4×6' VO2",
+    "Pendeln Z2",
+    "Ruhe",
+    "7 h / ~200 km / 2.000 hm",
+    "Ruhe"
+   ]
+  ],
+  [
+   13,
+   "2027-03-01",
+   "Aufbau 2",
+   14,
+   "Berg: lange Tempo- und SST-Anstiege",
+   [
+    "Kraft (Erhalt)",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Pendeln, 5×5' VO2",
+    "Ruhe",
+    "7,5 h / 3.000 hm, Anstiege Tempo; letzte 60': 2×20' 215–230 W",
+    "Rolle 1,5 h: 3×18' SST (4' Pause, Rolle mit 4–6 % Steigung)"
+   ]
+  ],
+  [
+   14,
+   "2027-03-08",
+   "Aufbau 2",
+   20.5,
+   "300 km mit Partner, Start in der Nacht (Licht, Kleidung, Pacing zu zweit)",
+   [
+    "Rolle 1,5 h: 2×30' K3-Tempo bei 45–55 rpm (5' Pause, Rennübersetzung) + Kraft (Erhalt)",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Pendeln locker",
+    "Ruhe",
+    "300 km / ~3.500 hm mit Partner, Anstiege max. 230 W (Leistungsalarm)",
+    "Ruhe"
+   ]
+  ],
+  [
+   15,
+   "2027-03-15",
+   "Entlastung",
+   6.5,
+   "Erholung nach 300 km",
+   [
+    "Ruhe",
+    "Pendeln locker",
+    "Pendeln, 4×4' VO2",
+    "Ruhe",
+    "Ruhe",
+    "3 h Z2",
+    "Kettlebell (Erhalt) 25'"
+   ]
+  ],
+  [
+   16,
+   "2027-03-22",
+   "Eifel-Bergblock",
+   22,
+   "3 Tage Eifel (Karfreitag–Ostersonntag) mit Partner und Rennausrüstung. Steilste Anstiege 2–3× wiederholen, 45–55 rpm, max. 230 W: Vorbereitung auf den Alpenblock (km 800–1.000) mit Kitzbüheler Horn und Rossfeld",
+   [
+    "Kraft (Erhalt)",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Ruhe, Anreise Eifel",
+    "Karfreitag: 180 km / 3.000 hm, Anstiege max. 230 W",
+    "170 km / 2.800 hm, Anstiege max. 230 W",
+    "Ostersonntag: 140 km / 2.400 hm, Anstiege max. 230 W, Heimreise"
+   ]
+  ],
+  [
+   17,
+   "2027-03-29",
+   "Erholung",
+   6,
+   "Erholung nach dem Eifel-Block",
+   [
+    "Ostermontag: Ruhe oder 1 h locker",
+    "Ruhe",
+    "Pendeln locker",
+    "Pendeln Z2",
+    "Ruhe",
+    "3 h Z2 mit 4×4' VO2",
+    "Ruhe"
+   ]
+  ],
+  [
+   18,
+   "2027-04-05",
+   "Spezifisch 1",
+   13.75,
+   "Tempo bei Ermüdung: 230 W auch nach vielen Stunden halten",
+   [
+    "Kraft (Erhalt)",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Ruhe",
+    "7 h / 2.800 hm, letzte 90': 3×20' 215–230 W",
+    "Rolle 1,75 h: 2×30' bei 215–230 W und 45–55 rpm (10' Pause, simuliert Kitzbüheler Horn)"
+   ]
+  ],
+  [
+   19,
+   "2027-04-12",
+   "Generalprobe",
+   35,
+   "600 km / ~8.000 hm mit Partner, volles Renn-Setup, eine Nacht durchfahren (höchstens 90' Schlaf). Route mit möglichst vielen steilen, langen Anstiegen wählen",
+   [
+    "Kraft leicht",
+    "Pendeln Z2",
+    "Pendeln Z2",
+    "Ruhe, packen",
+    "Abends Start",
+    "Durchfahren, Anstiege max. 230 W, flach 180–205 W",
+    "Ankunft ca. mittags (30–36 h gesamt)"
+   ]
+  ],
+  [
+   20,
+   "2027-04-19",
+   "Entlastung",
+   5,
+   "Erholen, Generalprobe auswerten (Ausrüstung, Verpflegung, Sitzposition)",
+   [
+    "Ruhe",
+    "Ruhe",
+    "Pendeln locker",
+    "Pendeln locker",
+    "Ruhe",
+    "2,5 h Z2 mit 3×3' VO2",
+    "Ruhe"
+   ]
+  ],
+  [
+   21,
+   "2027-04-26",
+   "Spezifisch 2",
+   12.5,
+   "Letzter harter Block: ein sehr langer Bergtag",
+   [
+    "Kraft (letzte Einheit)",
+    "Pendeln, 3×10' Schwelle",
+    "Pendeln Z2",
+    "Pendeln, 5×4' VO2",
+    "Ruhe",
+    "1. Mai: 8,5 h / 3.600 hm, Anstiege max. 230 W, letzte 90': 3×20' 215–230 W",
+    "Ruhe"
+   ]
+  ],
+  [
+   22,
+   "2027-05-03",
+   "Taper 1",
+   10,
+   "Umfang −25 %, Intensität halten",
+   [
+    "Ruhe",
+    "Pendeln, 3×12' SST",
+    "Pendeln Z2",
+    "Christi Himmelfahrt: 5 h hügelig, ruhig",
+    "Ruhe",
+    "4 h Z2 mit 3×10' Tempo",
+    "Ruhe"
+   ]
+  ],
+  [
+   23,
+   "2027-05-10",
+   "Taper 2",
+   6.5,
+   "Umfang −45 %, kurze Schärfe, Rad fertig machen",
+   [
+    "Ruhe",
+    "Pendeln locker + 4×3' Schwelle",
+    "1 h Z2",
+    "1 h mit 3×5' SST",
+    "Ruhe",
+    "3 h Z2 mit komplett gepacktem Rad",
+    "Pfingsten: Ruhe"
+   ]
+  ],
+  [
+   24,
+   "2027-05-17",
+   "Rennwoche",
+   4,
+   "Frisch an den Start, Schlaf auftanken",
+   [
+    "Pfingstmontag: 1,5 h mit 3×2' Tempo",
+    "Ruhe, Rad-Check",
+    "1 h locker mit 3 Antritten",
+    "Anreise",
+    "45' Aktivierung, Registrierung",
+    "22.05. START Race Through Poland",
+    "Rennen"
+   ]
+  ]
+ ],
+ "zones": {
+  "Z1": [
+   0,
+   165
+  ],
+  "Z2": [
+   168,
+   225
+  ],
+  "Tempo": [
+   228,
+   261
+  ],
+  "SST": [
+   264,
+   282
+  ],
+  "Schwelle": [
+   285,
+   315
+  ],
+  "VO2": [
+   318,
+   360
+  ],
+  "Flach": [
+   180,
+   204
+  ],
+  "Berg": [
+   210,
+   230
+  ]
+ },
+ "kb": [
+  [
+   "Aufwärmen (alle)",
+   "Halo + Hüftkreisen + 10 leichte Swings",
+   "8 kg",
+   "5 Minuten",
+   "Schultern und Hüfte mobilisieren"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Swing beidhändig",
+   "20 kg",
+   "5 × 15",
+   "Hüfte schiebt nach vorn, keine Kniebeuge. Die Glocke schwebt, die Arme ziehen nicht. Pause = Atmen"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Goblet Squat",
+   "20 kg",
+   "4 × 10",
+   "3 Sekunden runter, unten 1 Sekunde halten, Knie über die Zehen"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Bulgarian Split Squat (hinterer Fuß auf Bank)",
+   "2 × 12 kg oder 20 kg goblet",
+   "3 × 8 je Bein",
+   "Wichtigste Übung fürs Treten im Sitzen am Berg"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Einbeiniges rumänisches Kreuzheben",
+   "20 kg",
+   "3 × 8 je Bein",
+   "Rücken gerade, Hüfte nicht aufdrehen. Stabilisiert Knie und Hüfte"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Einarmiges Rudern (vorgebeugt)",
+   "20 kg",
+   "3 × 10 je Seite",
+   "Gegen den Rundrücken nach vielen Stunden auf dem Rad"
+  ],
+  [
+   "A: Beine & Hüfte (40')",
+   "Suitcase Carry (einseitig tragen)",
+   "20 kg",
+   "3 × 40 m je Seite",
+   "Aufrecht bleiben, nicht zur Glocke kippen"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Turkish Get-up",
+   "8 kg, später 12 kg",
+   "3 × 2 je Seite",
+   "Langsam und sauber, erst ohne Gewicht lernen, dann 8 kg. Auf 12 kg erst, wenn alle Wiederholungen sauber gehen"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Hip Thrust / Glute Bridge",
+   "20 kg auf der Hüfte",
+   "3 × 12",
+   "Oben 2 Sekunden halten"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Dead Bug mit Kettlebell",
+   "8 kg",
+   "3 × 8 je Seite",
+   "Unterer Rücken bleibt am Boden"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Windmill",
+   "8 kg",
+   "2 × 5 je Seite",
+   "Glocke über Kopf, Blick zur Glocke, Hüfte nach hinten schieben. Seitlicher Rumpf, Hüfte und Schulterstabilität für lange Stunden im Unterlenker"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Seitstütz",
+   "–",
+   "3 × 30–45 s je Seite",
+   "Gegen Rückenschmerzen nach langen Tagen"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Liegestütz an den Kettlebell-Griffen",
+   "–",
+   "3 × so viele wie sauber gehen, minus 2",
+   "Für Schultern und Arme in Unterlenkerhaltung"
+  ],
+  [
+   "B: Rumpf & Oberkörper (30')",
+   "Farmer's Carry (beide Glocken)",
+   "20 kg + 12 kg",
+   "3 × 40 m, Seiten tauschen",
+   "Ungleiches Gewicht trainiert den Rumpf zusätzlich"
+  ],
+  [
+   "Erhalt ab Februar (25')",
+   "Swing",
+   "20 kg",
+   "5 × 15",
+   "Oder als EMOM: 10 Minuten lang jede Minute 10 Swings"
+  ],
+  [
+   "Erhalt ab Februar (25')",
+   "Goblet Squat",
+   "20 kg",
+   "3 × 8",
+   "Etwas schwerer gefühlt als im Winter, nicht bis zum Versagen"
+  ],
+  [
+   "Erhalt ab Februar (25')",
+   "Bulgarian Split Squat",
+   "20 kg goblet",
+   "2 × 8 je Bein",
+   ""
+  ],
+  [
+   "Erhalt ab Februar (25')",
+   "Turkish Get-up",
+   "12 kg (8 kg, solange die Technik nicht sitzt)",
+   "2 × 2 je Seite",
+   ""
+  ],
+  [
+   "Erhalt ab Februar (25')",
+   "Suitcase Carry",
+   "20 kg",
+   "2 × 40 m je Seite",
+   ""
+  ]
+ ],
+ "readiness": {
+  "score": 46,
+  "fortschritt": 2.1,
+  "fitness": 51.2,
+  "erholung": 99.6,
+  "date": "2026-12-11",
+  "delta": 10,
+  "trend": "up"
+ },
+ "fatigue": {
+  "score": 0,
+  "date": "2026-12-11",
+  "hfv": 62.0,
+  "hfv_status": "ausgeglichen",
+  "ruhepuls_diff": -2,
+  "schlaf": 98.0,
+  "form": 0,
+  "kurzfristig": 0.21,
+  "signale": []
+ },
+ "accuracy": {
+  "score": 100,
+  "name": "Rolle 1 h Z2",
+  "date": "2026-12-10",
+  "dauer": 100,
+  "zielbereich": 100,
+  "soll_min": 60,
+  "ist_min": 60
+ },
+ "rides_done": [
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10"
+ ],
+ "done": [
+  "2026-12-08",
+  "2026-12-09"
+ ]
+}
