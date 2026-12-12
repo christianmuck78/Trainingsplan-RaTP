@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-12T13:16",
+ "stand": "2026-12-12T15:48",
  "ftp": 300,
  "plan": [
   [
@@ -557,41 +557,45 @@
   ]
  ],
  "readiness": {
-  "score": 46,
-  "fortschritt": 2.1,
-  "fitness": 53.3,
-  "erholung": 96.3,
+  "score": 43,
+  "fortschritt": 3.2,
+  "fitness": 53.2,
+  "erholung": 81.1,
   "date": "2026-12-12",
-  "delta": 10,
+  "delta": 7,
   "trend": "up"
  },
  "fatigue": {
-  "score": 4,
   "date": "2026-12-12",
   "hfv": 66.0,
   "hfv_status": "ausgeglichen",
   "ruhepuls_diff": -2.9,
   "schlaf": 92.0,
-  "form": -18,
-  "kurzfristig": 0.08,
-  "signale": []
+  "form": -17,
+  "kurzfristig": 2.58,
+  "signale": [
+   "kurz_hart"
+  ],
+  "score": 19
  },
  "accuracy": {
   "score": 100,
-  "name": "Rolle 1 h Z2",
-  "date": "2026-12-10",
+  "name": "Rolle 3 h 6×5' 215–230 W",
+  "date": "2026-12-12",
   "dauer": 100,
   "zielbereich": 100,
-  "soll_min": 60,
-  "ist_min": 60
+  "soll_min": 180,
+  "ist_min": 180
  },
  "rides_done": [
   "2026-12-08",
   "2026-12-09",
-  "2026-12-10"
+  "2026-12-10",
+  "2026-12-12"
  ],
  "done": [
   "2026-12-08",
-  "2026-12-09"
+  "2026-12-09",
+  "2026-12-12"
  ]
 }
