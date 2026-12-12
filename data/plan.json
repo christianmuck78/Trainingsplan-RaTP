@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-12T15:48",
+ "stand": "2026-12-12T22:09",
  "ftp": 300,
  "plan": [
   [
@@ -557,12 +557,12 @@
   ]
  ],
  "readiness": {
-  "score": 43,
+  "score": 45,
   "fortschritt": 3.2,
   "fitness": 53.2,
-  "erholung": 81.1,
+  "erholung": 89.0,
   "date": "2026-12-12",
-  "delta": 7,
+  "delta": 9,
   "trend": "up"
  },
  "fatigue": {
@@ -572,11 +572,9 @@
   "ruhepuls_diff": -2.9,
   "schlaf": 92.0,
   "form": -17,
-  "kurzfristig": 2.58,
-  "signale": [
-   "kurz_hart"
-  ],
-  "score": 19
+  "kurzfristig": 1.77,
+  "signale": [],
+  "score": 11
  },
  "accuracy": {
   "score": 100,
