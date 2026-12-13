@@ -456,6 +456,7 @@ function playAnim(key,name,sets){
   svg.innerHTML=drawPose(Object.fromEntries(Object.keys(p).map(k=>[k,lerp(p[k],q[k],f)])),an);raf=requestAnimationFrame(tick)};
  raf=requestAnimationFrame(tick);
  document.getElementById("ov2").classList.add("on");document.getElementById("ax").focus();
+ hpush(3);
 }
 const closeAnim=()=>{cancelAnimationFrame(raf);document.getElementById("ov2").classList.remove("on")};
 
@@ -581,7 +582,7 @@ function startPts(t){
  return out;
 }
 
-function open(k){
+function open(k,fromHist){
  const e=days[k];if(!e)return;const t=e.t,kd=kind(t);
  document.getElementById("dt").textContent=fmt(e.date);
  document.getElementById("dm").textContent=`Woche ${e.w} · ${e.phase} · Wochenziel ${e.soll} h`;
@@ -613,11 +614,26 @@ function open(k){
  h+=`<div class="blk" style="font-size:14px;color:var(--mut)">Wochenfokus: ${esc(e.fokus)}</div>`;
  document.getElementById("db").innerHTML=h;
  document.getElementById("ov").classList.add("on");document.getElementById("dx").focus();
+ if(!fromHist)hpush(2,{k});
 }
 const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on")};
-document.getElementById("dx").onclick=close;
-document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")close();const tb=e.target.closest(".tb");if(tb){tmrAct(tb.closest(".tmr"),tb.dataset.act);return}const b=e.target.closest(".vid[data-a]");if(b)playAnim(b.dataset.a,b.dataset.n,b.dataset.s)};
-document.getElementById("ax").onclick=closeAnim;
+/* phone back button: windows and month navigation live in the browser history */
+const isOn=id=>document.getElementById(id).classList.contains("on");
+const hs=()=>history.state||{};
+const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,...(x||{})},"")}catch(e){}};
+const hpush=(lvl,x)=>hset(lvl,x,true);
+const navSave=()=>hset(1,{},(hs().rtp??0)===0);
+const uiClose=()=>{if(hs().rtp===2)history.back();else close()};
+const uiCloseAnim=()=>{if(hs().rtp===3)history.back();else closeAnim()};
+addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
+ if(l<3&&isOn("ov2"))closeAnim();
+ if(l<2&&isOn("ov"))close();
+ if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render()}}
+ if(l===2&&s.k&&!isOn("ov"))open(s.k,true);
+});
+document.getElementById("dx").onclick=uiClose;
+document.getElementById("ov").onclick=e=>{if(e.target.id==="ov")uiClose();const tb=e.target.closest(".tb");if(tb){tmrAct(tb.closest(".tmr"),tb.dataset.act);return}const b=e.target.closest(".vid[data-a]");if(b)playAnim(b.dataset.a,b.dataset.n,b.dataset.s)};
+document.getElementById("ax").onclick=uiCloseAnim;
 document.getElementById("ov").addEventListener("change",e=>{const c=e.target.closest("input[data-key]");if(!c)return;ls.set(c.dataset.key,c.checked?"1":"");render();
  if(c.checked){const b=c.closest(".kbblk"),all=b?[...b.querySelectorAll("input[data-key]")]:[];if(all.length&&all.every(x=>x.checked))confetti()}});
 function confetti(){
@@ -633,19 +649,19 @@ function confetti(){
   if(t<2600)requestAnimationFrame(step);else{cv.remove();msg.remove()}};
  requestAnimationFrame(step);beep(880,.12);setTimeout(()=>beep(1175,.2),140);
 }
-document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")closeAnim()};
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("ov2").classList.contains("on"))closeAnim();else close()}});
+document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")uiCloseAnim()};
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov"))uiClose()}});
 document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det")||e.target.closest(".day[data-k]");if(b)open(b.dataset.k)};
-document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render()}};
-document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render()};
-document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render()};
-document.getElementById("tod").onclick=()=>{cur=new Date(Math.max(today,pd("2026-12-07")));cur.setDate(1);render()};
-const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render()};
+document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render();navSave()}};
+document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render();navSave()};
+document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render();navSave()};
+document.getElementById("tod").onclick=()=>{cur=new Date(Math.max(today,pd("2026-12-07")));cur.setDate(1);render();navSave()};
+const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render();navSave()};
 document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl").onclick=()=>setV("l");
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
-build();ribbon();render();showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
+build();ribbon();render();hset(0);showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
 function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
