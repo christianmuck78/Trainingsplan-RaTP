@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-12T22:09",
+ "stand": "2026-12-13T12:06",
  "ftp": 300,
  "plan": [
   [
@@ -557,24 +557,26 @@
   ]
  ],
  "readiness": {
-  "score": 45,
+  "score": 38,
   "fortschritt": 3.2,
-  "fitness": 53.2,
-  "erholung": 89.0,
-  "date": "2026-12-12",
-  "delta": 9,
-  "trend": "up"
+  "fitness": 51.9,
+  "erholung": 62.6,
+  "date": "2026-12-13",
+  "delta": 2,
+  "trend": "flat"
  },
  "fatigue": {
-  "date": "2026-12-12",
-  "hfv": 66.0,
+  "date": "2026-12-13",
+  "hfv": 42.0,
   "hfv_status": "ausgeglichen",
-  "ruhepuls_diff": -2.9,
-  "schlaf": 92.0,
-  "form": -17,
-  "kurzfristig": 1.77,
-  "signale": [],
-  "score": 11
+  "ruhepuls_diff": 2.1,
+  "schlaf": 70.0,
+  "form": -4,
+  "kurzfristig": 0.83,
+  "signale": [
+   "hfv_niedrig"
+  ],
+  "score": 37
  },
  "accuracy": {
   "score": 100,
