@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-14T22:09",
+ "stand": "2026-12-15T06:52",
  "ftp": 300,
  "plan": [
   [
@@ -30,8 +30,8 @@
     "Pendeln, Heimweg 3×12' SST",
     "Pendeln Z2 + 6×1' hohe TF (110+ rpm)",
     "Ruhe",
-    "4 h Z2, 2×20' Tempo am Berg",
-    "Ruhe"
+    "Ruhe, unterwegs",
+    "Rolle 2,5 h Z2, 2×20' Tempo"
    ]
   ],
   [
@@ -559,21 +559,21 @@
  "readiness": {
   "score": 46,
   "fortschritt": 3.2,
-  "fitness": 51.1,
-  "erholung": 99.1,
-  "date": "2026-12-14",
-  "delta": 10,
-  "trend": "up"
+  "fitness": 53.4,
+  "erholung": 94.9,
+  "date": "2026-12-15",
+  "delta": 2,
+  "trend": "flat"
  },
  "fatigue": {
-  "score": 1,
-  "date": "2026-12-14",
-  "hfv": 81.0,
+  "score": 5,
+  "date": "2026-12-15",
+  "hfv": 66.0,
   "hfv_status": "ausgeglichen",
-  "ruhepuls_diff": -4.9,
-  "schlaf": 95.0,
-  "form": 7,
-  "kurzfristig": 0.12,
+  "ruhepuls_diff": -2.8,
+  "schlaf": 78.0,
+  "form": -14,
+  "kurzfristig": 0.07,
   "signale": []
  },
  "accuracy": {
