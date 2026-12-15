@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15T09:01",
+ "stand": "2026-12-15T12:48",
  "ftp": 300,
  "plan": [
   [
@@ -560,20 +560,20 @@
   "score": 46,
   "fortschritt": 3.9,
   "fitness": 53.0,
-  "erholung": 94.1,
+  "erholung": 95.7,
   "date": "2026-12-15",
   "delta": 2,
   "trend": "flat"
  },
  "fatigue": {
-  "score": 6,
+  "score": 4,
   "date": "2026-12-15",
   "hfv": 66.0,
   "hfv_status": "ausgeglichen",
   "ruhepuls_diff": -2.8,
   "schlaf": 78.0,
   "form": -11,
-  "kurzfristig": 1.17,
+  "kurzfristig": 0.95,
   "signale": []
  },
  "accuracy": {
