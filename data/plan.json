@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15T06:52",
+ "stand": "2026-12-15T09:01",
  "ftp": 300,
  "plan": [
   [
@@ -558,32 +558,32 @@
  ],
  "readiness": {
   "score": 46,
-  "fortschritt": 3.2,
-  "fitness": 53.4,
-  "erholung": 94.9,
+  "fortschritt": 3.9,
+  "fitness": 53.0,
+  "erholung": 94.1,
   "date": "2026-12-15",
   "delta": 2,
   "trend": "flat"
  },
  "fatigue": {
-  "score": 5,
+  "score": 6,
   "date": "2026-12-15",
   "hfv": 66.0,
   "hfv_status": "ausgeglichen",
   "ruhepuls_diff": -2.8,
   "schlaf": 78.0,
-  "form": -14,
-  "kurzfristig": 0.07,
+  "form": -11,
+  "kurzfristig": 1.17,
   "signale": []
  },
  "accuracy": {
-  "score": 100,
-  "name": "Rolle 3 h 6×5' 215–230 W",
-  "date": "2026-12-12",
-  "dauer": 100,
+  "score": 99,
+  "name": "Pendeln Hinweg Z2",
+  "date": "2026-12-15",
+  "dauer": 95,
   "zielbereich": 100,
-  "soll_min": 180,
-  "ist_min": 180
+  "soll_min": 105,
+  "ist_min": 100
  },
  "rides_done": [
   "2026-12-08",
