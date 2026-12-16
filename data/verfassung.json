@@ -1,0 +1,178 @@
+{
+ "stand": "2026-12-16T11:30",
+ "naechste": "2026-12-20",
+ "verlauf": [
+  [
+   "2026-12-16",
+   70
+  ]
+ ],
+ "fazit": "Auf Kurs, aber noch am Anfang",
+ "fazit_text": "Nach gut einer Woche Plan bist du solide gestartet: fast alle Einheiten gefahren, die Intervalle sehr genau getroffen und gut erholt. Deine Fitness (CTL ≈ 50) ist aber seit Anfang November praktisch nicht gestiegen. Das ist für die Grundlagenphase normal, heißt aber: Der eigentliche Aufbau kommt erst noch – ab dem Weihnachtsblock.",
+ "chance": 70,
+ "chance_text": "Chance, optimal vorbereitet an der Startlinie zu stehen",
+ "ampel": [
+  [
+   "Fitness",
+   "mittel",
+   "CTL 50, seit 6 Wochen flach"
+  ],
+  [
+   "Plantreue",
+   "gut",
+   "Woche 1: 8,4 h Rad + Mobilität bei 10 h Soll"
+  ],
+  [
+   "Qualität",
+   "gut",
+   "Genauigkeit 91–100 %"
+  ],
+  [
+   "Erholung",
+   "gut",
+   "HFV 59–66 ms, Fatigue 15"
+  ]
+ ],
+ "ctl": {
+  "ist": [
+   [
+    "02.11.",
+    52.6
+   ],
+   [
+    "09.11.",
+    50.6
+   ],
+   [
+    "16.11.",
+    51.3
+   ],
+   [
+    "23.11.",
+    47.1
+   ],
+   [
+    "30.11.",
+    47.4
+   ],
+   [
+    "07.12.",
+    48.5
+   ],
+   [
+    "14.12.",
+    48.6
+   ],
+   [
+    "16.12.",
+    50.1
+   ]
+  ],
+  "prognose": [
+   [
+    "27.12.",
+    56,
+    58
+   ],
+   [
+    "03.01.",
+    53,
+    55
+   ],
+   [
+    "24.01.",
+    64,
+    70
+   ],
+   [
+    "14.02.",
+    65,
+    72
+   ],
+   [
+    "28.02.",
+    58,
+    65
+   ],
+   [
+    "14.03.",
+    72,
+    81
+   ],
+   [
+    "28.03.",
+    77,
+    87
+   ],
+   [
+    "18.04.",
+    94,
+    107
+   ],
+   [
+    "02.05.",
+    82,
+    94
+   ],
+   [
+    "22.05.",
+    65,
+    74
+   ]
+  ],
+  "hinweis": "Prognose: CTL, wenn du den Plan wie geplant fährst. Unterer Wert mit deinen bisherigen 42 TSS pro Stunde, oberer mit 48 TSS pro Stunde (mehr Berg und Intervalle). Skifahren ist nicht eingerechnet."
+ },
+ "abschnitte": [
+  {
+   "frage": "Wie gut bin ich auf das Rennen vorbereitet?",
+   "titel": "Fundament ja, rennfertig noch lange nicht – und das ist im Dezember richtig so",
+   "text": [
+    "Deine Ausgangslage ist ordentlich: Mit einer CTL um 50 und Pendelstrecken von gut 43 km, die du zweimal am Tag locker wegfährst, hast du eine belastbare Grundausdauer. Die Readiness steht bei 46 von 100 – sie misst den Weg zum Renntag, nicht deine Form heute, und liegt damit genau dort, wo sie nach Woche 2 von 24 stehen sollte.",
+    "Was für ein Ultra-Rennen noch fehlt, ist klar: sehr lange Tage (7 h und mehr), Fahren durch die Nacht, Verpflegung über viele Stunden und 230 W am Berg auch nach vielen Stunden im Sattel. Das alles ist im Plan erst ab Januar dran. Wer heute schon rennfertig wäre, hätte im Mai ein Problem."
+   ]
+  },
+  {
+   "frage": "Worauf kommt es gerade an?",
+   "titel": "Regelmäßigkeit und die langen Tage über Weihnachten",
+   "text": [
+    "In der Grundlagenphase gewinnt nicht die einzelne harte Einheit, sondern die Summe der Stunden. Deine Ist-Stunden liegen leicht unter Soll (Woche 1 rund 8,4 h Rad bei 10 h Soll), vor allem weil die langen Samstage wetterbedingt auf die Rolle gewandert und dabei kürzer geworden sind: am 12.12. 3 h statt 4,5 h, und für den 20.12. sind 2,5 h statt 4 h geplant. Einzeln ist das kein Problem, als Muster über den Winter würde es den Aufbau bremsen.",
+    "Drei Dinge haben jetzt Vorrang: erstens die SST-Intervalle sauber treffen (das klappt schon sehr gut), zweitens die beiden Kettlebell-Einheiten pro Woche durchziehen, solange sie noch im Plan stehen – bis Februar, danach nur noch Erhalt – und drittens Schlaf. Die niedrigste HFV der letzten Wochen (42 ms am 13.12.) kam nach der 3-h-Rolle und einer kürzeren Nacht; nach 8 h Schlaf und mehr liegt sie bei 60 bis 80 ms."
+   ]
+  },
+  {
+   "frage": "Was habe ich in den letzten Tagen und Wochen erreicht?",
+   "titel": "Sauberer Start in den Plan",
+   "text": [
+    "Woche 1 (7.–13.12.): Alle Radeinheiten gefahren – Pendeln, 3×10' SST, 1 h Z2 und die 3-h-Rolle mit 6×5' bei 215–230 W. Die beiden Intervall-Einheiten hast du mit 100 % Genauigkeit getroffen, die 3-h-Rolle mit NP 196 W und TSS 128. Dazu zweimal Mobilität.",
+    "Woche 2 bis heute: Kettlebell A am Montag, Dienstag zweimal gependelt (Hinweg NP 174 W, Heimweg 169 W, Genauigkeit 91 %), heute Morgen der Hinweg. Deine Erholungswerte sind trotz der Belastung gut: Ruhepuls im Normalbereich, HFV ausgeglichen, Fatigue 15 von 100.",
+    "Über die sechs Wochen vor dem Plan war die Fitness stabil, aber nicht steigend (CTL zwischen 47 und 53). Den Herbst hast du also ohne Formverlust abgeschlossen – ein guter Startpunkt."
+   ]
+  },
+  {
+   "frage": "Um was geht es in den nächsten Tagen und Wochen?",
+   "titel": "Erst der Weihnachtsblock, dann Test und Grundlage 2",
+   "text": [
+    "Diese Woche: heute auf dem Heimweg 3×12' SST, morgen Pendeln mit 6×1' hoher Trittfrequenz, Freitag Kettlebell B, Samstag Ruhe, Sonntag 2,5 h Rolle mit 2×20' Tempo.",
+    "21.–27.12., Weihnachtsblock (13,5 h): der erste echte Umfangsblock mit 3 h, 2,5 h mit SST, 4 h hügelig und am 27.12. 6 h. Das ist die wichtigste Woche des Jahres – hier steigt die CTL zum ersten Mal deutlich. Der 6-Stunden-Tag ist auch die erste Gelegenheit, Verpflegung zu üben.",
+    "28.12.–3.1., Entlastung und FTP-Test am 2.1.: ausgeruht testen, danach rechnen sich alle Zonen neu. Ab 4.1. dann Grundlage 2 mit längeren SST-Blöcken, Kraftausdauer bei niedriger Trittfrequenz und dem ersten 7-Stunden-Tag am 23.1."
+   ]
+  },
+  {
+   "frage": "Wie entwickelt sich meine Fitness?",
+   "titel": "Aktuell flach, im Plan steil nach oben",
+   "text": [
+    "Seit Anfang November pendelt deine CTL zwischen 47 und 53. Wenn du den Plan wie geplant fährst, steigt sie nach meiner Rechnung auf etwa 64 bis 70 Ende Januar, 77 bis 87 nach dem Eifel-Block Ende März und kurz auf 94 bis 107 nach der Generalprobe Mitte April. Danach fällt sie im Taper bewusst auf 65 bis 74 zum Start – bei deutlich positiver Form (TSB um +35), also frisch.",
+    "Für ein Rennen dieser Länge ist weniger die Spitzen-CTL entscheidend als die Haltbarkeit: ob du nach 10, 20 und 30 Stunden noch 180–205 W in der Ebene und 210–230 W am Berg treten kannst. Das testen die 300 km im März, der Eifel-Block und die 600-km-Generalprobe. Die CTL-Kurve ist der Wegweiser, die Generalprobe der eigentliche Beweis."
+   ]
+  },
+  {
+   "frage": "Wie hoch sind die Chancen, optimal vorbereitet an der Startlinie zu stehen?",
+   "titel": "Rund 70 % – wenn die Schlüsseltage stattfinden",
+   "text": [
+    "Für die Chancen spricht: ein sinnvoll periodisierter Plan mit Entlastungswochen, sehr genaue Umsetzung der Intervalle, gute Erholungswerte und das Pendeln als Grundumfang, der fast von allein läuft.",
+    "Die Risiken: Winterwetter verkürzt die langen Tage (bisher zweimal), Infekte im Januar/Februar, kurze Nächte, und die Skiwoche im Februar mitten im Aufbau. Am schwersten wiegt, wenn einer der Schlüsseltage ausfällt – 300 km am 13.03., der Eifel-Block an Ostern oder die Generalprobe am 16.–18.04. Diese drei lassen sich kaum nachholen.",
+    "Meine Einschätzung: etwa 70 %, dass du optimal vorbereitet startest, und über 90 %, dass du gut genug vorbereitet bist, um das Rennen durchzufahren. Am stärksten verbessern kannst du die Quote, indem du die langen Samstage bei schlechtem Wetter nicht kürzt, sondern auf Sonntag schiebst oder auf der Rolle die volle Zeit fährst, und die drei Schlüsseltermine jetzt schon fest blockst."
+   ]
+  }
+ ]
+}

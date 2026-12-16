@@ -139,10 +139,40 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </section>
 <p class="status">Übungsvideos: eigene, schematische Animationen direkt in der App, ohne Werbung. Wo es ein werbefreies Demo-Video bei Sweat gibt, ist es zusätzlich verlinkt.</p>
 </section>
+<style>
+.vf{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.vfh{border-radius:22px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,#0d0f14),color-mix(in srgb,var(--red) 16%,#0d0f14));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.vfh h2{margin:0;font-size:30px}.vfh p{margin:6px 0 0;font-size:14px;color:#c7ccd6}
+.gau{position:relative;width:108px;height:108px;flex:none}.gau svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gau b{position:absolute;inset:0;display:grid;place-items:center;font:700 34px/1 "Barlow Condensed",sans-serif}
+.gcap{display:block;text-align:center;font-size:11px;color:#c7ccd6;max-width:120px;margin:4px auto 0;line-height:1.25}
+.amp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.amp div{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mut);line-height:1.3}
+.amp b{display:block;font-size:15px;color:var(--ink);margin:2px 0}
+.amp .gut b{color:var(--teal)}.amp .mittel b{color:var(--orange)}.amp .schwach b{color:var(--red)}
+.ctlc{background:var(--soft);border-radius:16px;padding:12px 14px}
+.ctlc h3{margin:0;font-size:20px}.ctlc p{font-size:12px;color:var(--mut);margin:6px 0 0}
+.cb{display:flex;align-items:flex-end;gap:3px;height:130px;margin:10px 0 4px}
+.cb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px}
+.cb i{width:100%;border-radius:4px 4px 2px 2px;display:block;position:relative}
+.cb .ist i{background:var(--blue)}.cb .pro i{background:color-mix(in srgb,var(--orange) 45%,transparent);border:1px dashed var(--orange)}
+.cb .pro i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--lo);background:var(--orange);border-radius:3px 3px 1px 1px}
+.cb span{font-size:10px;color:var(--mut);white-space:nowrap}.cb em{font-style:normal;font-size:11px;font-weight:600}
+.cleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut)}.cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.qa{background:var(--card);border-radius:16px;padding:14px 16px}
+.qa .q{font-size:13px;color:var(--mut);font-weight:600}
+.qa h3{margin:4px 0 6px;font-size:22px}
+.qa p{margin:8px 0 0;font-size:15px;line-height:1.55}
+@media(max-width:600px){.amp{grid-template-columns:repeat(2,minmax(0,1fr))}.vfh{grid-template-columns:minmax(0,1fr)}.gau{margin:0 auto}.cb span{font-size:9px}.cb em{font-size:9px}.cb div:nth-child(even) span,.cb div:nth-child(even) em{visibility:hidden}}
+</style>
+<section id="vForm" aria-label="Verfassung" hidden>
+ <div class="vf" id="vf"><p class="status">Lade Einschätzung …</p></div>
+</section>
 </div>
 <nav class="tabs" aria-label="Bereiche">
  <button id="tbT" data-tab="t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
  <button id="tbC" data-tab="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+ <button id="tbF" data-tab="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Verfassung</button>
  <button id="tbW" data-tab="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Training</button>
 </nav>
 <style>
@@ -199,7 +229,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .day .chip{border:0;background:var(--c);color:#0d0f14;font-weight:600;border-radius:6px}
 .day .det{border:0;background:#222733;color:var(--ink)}
 @media(max-width:600px){.day{min-height:74px;padding:5px}.day .chip{font-size:11px;padding:3px 4px}}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#12151c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#12151c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{min-height:64px;border:0;background:none;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs [aria-current=page]{color:var(--red);font-weight:600}
@@ -751,10 +781,10 @@ const hs=()=>history.state||{};
 let tab="t";
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
 function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;
- document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";
+ document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";document.getElementById("tbF").toggleAttribute("aria-current",t==="f");if(t==="f"){document.getElementById("tbF").setAttribute("aria-current","page");loadForm()}
  document.getElementById("tbT").toggleAttribute("aria-current",t==="t");document.getElementById("tbC").toggleAttribute("aria-current",t==="c");
  if(t==="t")document.getElementById("tbT").setAttribute("aria-current","page");if(t==="c")document.getElementById("tbC").setAttribute("aria-current","page");
- const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][L.getDay()]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":"Kalender";
+ const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][L.getDay()]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
  scrollTo(0,0);if(!fromHist)navSave()}
 const hpush=(lvl,x)=>hset(lvl,x,true);
 const navSave=()=>hset(1,{},(hs().rtp??0)===0);
@@ -799,6 +829,23 @@ document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl"
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
+/* Verfassung: data/verfassung.json, Einschätzung von Claude */
+let formP=null;
+function loadForm(){if(formP)return;formP=fetch("data/verfassung.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(renderForm).catch(()=>{formP=null;document.getElementById("vf").innerHTML=`<p class="status">Einschätzung konnte nicht geladen werden. Bitte später erneut öffnen.</p>`})}
+function trendC(v){const L=Array.isArray(v.verlauf)?v.verlauf:[];if(L.length<2)return"";const p=L[L.length-2],d=Math.round((+v.chance)-(+p[1]));
+ return`<small class="gcap" style="margin-top:6px">${d>0?"▲ +"+d:d<0?"▼ "+d:"→ ±0"} Punkte zur Vorwoche (${esc(dmy(p[0]))}: ${esc(p[1])} %)</small>`}
+function renderForm(v){
+ const st=v.stand?new Date(v.stand):null,c=Math.max(0,Math.min(100,+v.chance||0)),R=46,U=2*Math.PI*R;
+ const r=data.readiness||{},f=data.fatigue||{};
+ let h=`<div class="vfh"><div><h2>${esc(v.fazit)}</h2><p>${esc(v.fazit_text)}</p><p>Einschätzung vom ${st&&!isNaN(st)?st.getDate()+"."+(st.getMonth()+1)+"."+st.getFullYear():"–"}${r.score!=null?` · Readiness heute ${Math.round(r.score)}/100`:""}${f.score!=null?` · Fatigue ${Math.round(f.score)}/100`:""}</p>${v.naechste?`<p>Wird jeden Sonntagabend neu bewertet · nächste Einschätzung ${esc(dmy(v.naechste))}</p>`:""}</div>
+ <div><div class="gau" role="img" aria-label="${c} Prozent"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="#262b36" stroke-width="10"/><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(U*c/100).toFixed(1)} ${U.toFixed(1)}"/></svg><b>${c}%</b></div><small class="gcap">${esc(v.chance_text)}</small>${trendC(v)}</div></div>`;
+ if(Array.isArray(v.ampel))h+=`<div class="amp">${v.ampel.map(([n,s,t])=>`<div class="${esc(s)}">${esc(n)}<b>${esc(s)}</b>${esc(t)}</div>`).join("")}</div>`;
+ const ct=v.ctl;if(ct&&ct.ist){const all=[...ct.ist.map(x=>x[1]),...(ct.prognose||[]).map(x=>x[2])],mx=Math.max(...all)*1.08;
+  h+=`<div class="ctlc"><h3>Fitness (CTL): bisher und Prognose bis zum Start</h3><div class="cb">${ct.ist.map(([d,x])=>`<div class="ist"><em>${Math.round(x)}</em><i style="height:${(x/mx*100).toFixed(1)}%"></i><span>${esc(d.slice(0,6))}</span></div>`).join("")}${(ct.prognose||[]).map(([d,lo,hi])=>`<div class="pro"><em>${lo}–${hi}</em><i style="height:${(hi/mx*100).toFixed(1)}%;--lo:${(lo/hi*100).toFixed(1)}%"></i><span>${esc(d.slice(0,6))}</span></div>`).join("")}</div>
+  <div class="cleg"><span><i style="background:var(--blue)"></i>gemessen (intervals.icu)</span><span><i style="background:var(--orange)"></i>Prognose, Spanne gestrichelt</span></div><p>${esc(ct.hinweis||"")}</p></div>`}
+ h+=(v.abschnitte||[]).map(a=>`<article class="qa"><div class="q">${esc(a.frage)}</div><h3>${esc(a.titel)}</h3>${(a.text||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</article>`).join("");
+ document.getElementById("vf").innerHTML=h;
+}
 build();ribbon();render();setTab("t",true);hset(0);showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
