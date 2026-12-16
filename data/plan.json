@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15T22:09",
+ "stand": "2026-12-16T10:08",
  "ftp": 300,
  "plan": [
   [
@@ -558,32 +558,34 @@
  ],
  "readiness": {
   "score": 46,
-  "fortschritt": 4.5,
-  "fitness": 52.3,
-  "erholung": 92.8,
-  "date": "2026-12-15",
-  "delta": 2,
+  "fortschritt": 5.2,
+  "fitness": 56.7,
+  "erholung": 85.0,
+  "date": "2026-12-16",
+  "delta": 1,
   "trend": "flat"
  },
  "fatigue": {
-  "score": 7,
-  "date": "2026-12-15",
-  "hfv": 66.0,
+  "score": 15,
+  "date": "2026-12-16",
+  "hfv": 59.0,
   "hfv_status": "ausgeglichen",
-  "ruhepuls_diff": -2.8,
-  "schlaf": 78.0,
-  "form": -5,
-  "kurzfristig": 1.34,
-  "signale": []
+  "ruhepuls_diff": 0.4,
+  "schlaf": 86.0,
+  "form": -40,
+  "kurzfristig": 1.39,
+  "signale": [
+   "form_tief"
+  ]
  },
  "accuracy": {
-  "score": 99,
-  "name": "Pendeln Hinweg Z2",
+  "score": 91,
+  "name": "Pendeln Heimweg Z2",
   "date": "2026-12-15",
-  "dauer": 95,
-  "zielbereich": 100,
+  "dauer": 100,
+  "zielbereich": 88,
   "soll_min": 105,
-  "ist_min": 100
+  "ist_min": 105
  },
  "rides_done": [
   "2026-12-08",
