@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-22T22:10",
+ "stand": "2026-12-22T22:47",
  "ftp": 300,
  "plan": [
   [
@@ -573,7 +573,7 @@
   "ruhepuls_diff": 2.5,
   "schlaf": 69.0,
   "form": -14,
-  "kurzfristig": 0.81,
+  "kurzfristig": 0.78,
   "signale": []
  },
  "accuracy": {
