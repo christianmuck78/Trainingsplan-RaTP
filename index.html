@@ -69,7 +69,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div id="hero"></div>
 <section class="kpis" aria-label="Kernkennzahlen">
  <div class="kpi" id="rdy"><div class="lab"><span>Readiness</span><b id="ra" class="ra">→</b></div><div class="val"><span class="num" id="rs">–</span><span class="of">/100</span></div><div class="bar2" id="rbar"><i></i></div><small id="rp">noch kein Wert</small></div>
- <div class="kpi" id="fat"><div class="lab"><span>Fatigue</span><span class="tag" id="ftag"></span></div><div class="val"><span class="num" id="fs">–</span><span class="of">/100</span></div><div class="bar2" id="fbar"><i></i></div><small id="fp">noch kein Wert</small></div>
+ <div class="kpi" id="fat"><div class="lab"><span>Freshness</span><span class="tag" id="ftag"></span></div><div class="val"><span class="num" id="fs">–</span><span class="of">/100</span></div><div class="bar2" id="fbar"><i></i></div><small id="fp">noch kein Wert</small></div>
  <div class="kpi" id="acc"><div class="lab"><span>Genauigkeit</span><span class="tag" id="atag"></span></div><div class="val"><span class="num" id="as">–</span><span class="of">%</span></div><div class="bar2" id="abar"><i></i></div><small id="ap">noch keine Fahrt ausgewertet</small></div>
 </section>
 <div class="wkhead"><h2>Diese Woche</h2><span id="wsoll"></span></div>
@@ -397,14 +397,16 @@ function showReady(r){if(!r||r.score==null)return;
  setBar("rbar",sc,"lv-"+(sc>=70?"good":sc>=40?"mid":"bad"));
  document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
  document.getElementById("rdy").title=`Readiness ${sc} von 100 (Stand ${dmy(r.date)})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (HFV, Ruhepuls, Schlaf, Form).`;
- showFatigue(data.fatigue||(r.erholung!=null?{score:100-r.erholung,date:r.date}:null));
+ showFreshness(data.fatigue||(r.erholung!=null?{score:100-r.erholung,date:r.date}:null));
 }
-function showFatigue(f){if(!f||f.score==null)return;const v=Math.round(f.score),c=lvl(v,false);
+/* data.fatigue.score bleibt 0 = ausgeruht; angezeigt wird Freshness = 100 - Fatigue */
+const fresh=f=>100-Math.round(f.score);
+function showFreshness(f){if(!f||f.score==null)return;const v=fresh(f),c=v>=70?"lv-good":v>=40?"lv-mid":"lv-bad";
  document.getElementById("fs").textContent=v;setBar("fbar",v,c);
- const t=document.getElementById("ftag");t.textContent=v<=30?"frisch":v<=60?"spürbar":"hoch";t.className="tag "+c;
+ const t=document.getElementById("ftag");t.textContent=v>=70?"frisch":v>=40?"etwas müde":"müde";t.className="tag "+c;
  const parts=f.hfv!=null||f.schlaf!=null||f.form!=null?[f.hfv!=null&&`HFV ${f.hfv} ms${f.hfv_status?" "+f.hfv_status:""}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ruhepuls_diff!=null&&`Ruhepuls ${f.ruhepuls_diff>0?"+":""}${String(f.ruhepuls_diff).replace(".",",")}`,f.schlaf!=null&&`Schlaf ${f.schlaf}`,f.form!=null&&`Form ${f.form} %`,f.kurzfristig!=null&&`kurzfristig ${String(f.kurzfristig).replace(".",",")}× CTL`].filter(Boolean):[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
  document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus intervals.icu-Werten")+` · ${dmy(f.date)}`;
- document.getElementById("fat").title=`Fatigue ${v} von 100 (0 = ausgeruht, 100 = sehr ermüdet). Gegenstück zu „Erholung & Ermüdung“ aus intervals.icu und Garmin: 25 % HFV gegen Garmins Basislinie, 10 % Ruhepuls, 15 % Sleep Score, 15 % Body Battery am Morgen, 10 % Form (CTL − ATL), 25 % kurzfristige Belastung (Aktivitäten der letzten 48 h nach Abstand und Intensität), jeweils umgekehrt.`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
+ document.getElementById("fat").title=`Freshness ${v} von 100 (100 = ausgeruht, 0 = sehr ermüdet). Entspricht „Erholung & Ermüdung“ aus intervals.icu und Garmin: 25 % HFV gegen Garmins Basislinie, 10 % Ruhepuls, 15 % Sleep Score, 15 % Body Battery am Morgen, 10 % Form (CTL − ATL), 25 % kurzfristige Belastung (Aktivitäten der letzten 48 h nach Abstand und Intensität).`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
 }
 function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lvl(v,true);
  document.getElementById("as").textContent=v;setBar("abar",v,c);
@@ -831,13 +833,13 @@ const status=(s,b)=>{const el=document.getElementById("status");el.textContent="
 
 /* Verfassung: data/verfassung.json, Einschätzung von Claude */
 let formP=null;
-function loadForm(){if(formP)return;formP=fetch("data/verfassung.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(renderForm).catch(()=>{formP=null;document.getElementById("vf").innerHTML=`<p class="status">Einschätzung konnte nicht geladen werden. Bitte später erneut öffnen.</p>`})}
+function loadForm(){if(formP)return;formP=fetch("data/verfassung.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>JSON.parse(t.replace(/\bFatigue (\d{1,3})\b/g,(_,n)=>"Freshness "+(100-n)))).then(renderForm).catch(()=>{formP=null;document.getElementById("vf").innerHTML=`<p class="status">Einschätzung konnte nicht geladen werden. Bitte später erneut öffnen.</p>`})}
 function trendC(v){const L=Array.isArray(v.verlauf)?v.verlauf:[];if(L.length<2)return"";const p=L[L.length-2],d=Math.round((+v.chance)-(+p[1]));
  return`<small class="gcap" style="margin-top:6px">${d>0?"▲ +"+d:d<0?"▼ "+d:"→ ±0"} Punkte zur Vorwoche (${esc(dmy(p[0]))}: ${esc(p[1])} %)</small>`}
 function renderForm(v){
  const st=v.stand?new Date(v.stand):null,c=Math.max(0,Math.min(100,+v.chance||0)),R=46,U=2*Math.PI*R;
  const r=data.readiness||{},f=data.fatigue||{};
- let h=`<div class="vfh"><div><h2>${esc(v.fazit)}</h2><p>${esc(v.fazit_text)}</p><p>Einschätzung vom ${st&&!isNaN(st)?st.getDate()+"."+(st.getMonth()+1)+"."+st.getFullYear():"–"}${r.score!=null?` · Readiness heute ${Math.round(r.score)}/100`:""}${f.score!=null?` · Fatigue ${Math.round(f.score)}/100`:""}</p>${v.naechste?`<p>Wird jeden Sonntagabend neu bewertet · nächste Einschätzung ${esc(dmy(v.naechste))}</p>`:""}</div>
+ let h=`<div class="vfh"><div><h2>${esc(v.fazit)}</h2><p>${esc(v.fazit_text)}</p><p>Einschätzung vom ${st&&!isNaN(st)?st.getDate()+"."+(st.getMonth()+1)+"."+st.getFullYear():"–"}${r.score!=null?` · Readiness heute ${Math.round(r.score)}/100`:""}${f.score!=null?` · Freshness ${fresh(f)}/100`:""}</p>${v.naechste?`<p>Wird jeden Sonntagabend neu bewertet · nächste Einschätzung ${esc(dmy(v.naechste))}</p>`:""}</div>
  <div><div class="gau" role="img" aria-label="${c} Prozent"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="#262b36" stroke-width="10"/><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(U*c/100).toFixed(1)} ${U.toFixed(1)}"/></svg><b>${c}%</b></div><small class="gcap">${esc(v.chance_text)}</small>${trendC(v)}</div></div>`;
  if(Array.isArray(v.ampel))h+=`<div class="amp">${v.ampel.map(([n,s,t])=>`<div class="${esc(s)}">${esc(n)}<b>${esc(s)}</b>${esc(t)}</div>`).join("")}</div>`;
  const ct=v.ctl;if(ct&&ct.ist){const all=[...ct.ist.map(x=>x[1]),...(ct.prognose||[]).map(x=>x[2])],mx=Math.max(...all)*1.08;
