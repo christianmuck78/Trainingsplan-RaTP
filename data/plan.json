@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-23T15:36",
+ "stand": "2026-12-23T16:39",
  "ftp": 300,
  "plan": [
   [
@@ -557,33 +557,36 @@
   ]
  ],
  "readiness": {
-  "score": 47,
-  "fortschritt": 8.5,
-  "fitness": 54.9,
-  "erholung": 89.8,
-  "date": "2026-12-22",
+  "score": 44,
+  "fortschritt": 10.0,
+  "fitness": 57.7,
+  "erholung": 70.2,
+  "date": "2026-12-23",
   "delta": 1,
   "trend": "flat"
  },
  "fatigue": {
-  "score": 10,
-  "date": "2026-12-22",
-  "hfv": 64.0,
+  "score": 30,
+  "date": "2026-12-23",
+  "hfv": 72.0,
   "hfv_status": "ausgeglichen",
-  "ruhepuls_diff": 2.5,
-  "schlaf": 69.0,
-  "form": -14,
-  "kurzfristig": 0.78,
-  "signale": []
+  "ruhepuls_diff": -2.4,
+  "schlaf": 92.0,
+  "form": -36,
+  "kurzfristig": 3.11,
+  "signale": [
+   "form_tief",
+   "kurz_hart"
+  ]
  },
  "accuracy": {
-  "score": 100,
-  "name": "Rolle 3,5 h 1×15' SST",
-  "date": "2026-12-21",
-  "dauer": 100,
+  "score": 99,
+  "name": "4 h Z2 draußen",
+  "date": "2026-12-23",
+  "dauer": 98,
   "zielbereich": 100,
-  "soll_min": 210,
-  "ist_min": 210
+  "soll_min": 240,
+  "ist_min": 235
  },
  "rides_done": [
   "2026-12-08",
