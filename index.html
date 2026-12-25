@@ -429,6 +429,7 @@ body.home .kdel{display:none}
 /* Untere Leiste immer sichtbar: liegt über allen Fenstern, Fenster enden an ihrer Oberkante (--tab) */
 :root{--tab:calc(65px + env(safe-area-inset-bottom))}
 .tabs{z-index:20}
+html,body,.ov{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}
 .ov,.ov2{bottom:var(--tab)}.ov2{overflow:auto;align-items:safe center}
 @media(max-width:600px){#ov .dlg{padding-bottom:24px}}
 @media(max-height:740px){:root{--tab:calc(51px + env(safe-area-inset-bottom))}.tabs button{min-height:50px;gap:2px}}
@@ -1059,6 +1060,17 @@ function confetti(){
 }
 document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")uiCloseAnim()};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov"))uiClose()}});
+/* Wischen wechselt den Reiter (Reihenfolge der Leiste). Nicht vom Bildschirmrand (Zurück-Geste des Handys), nicht bei offenem Video, Schlüsselfeld oder Wochenwerten */
+{const T=["t","c","f","w"];let s=null;
+ const slide=(t,d)=>{const el=t==="w"?document.querySelector("#ov .dlg"):document.getElementById({t:"vToday",c:"vCal",f:"vForm"}[t]);el.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180,easing:"ease-out"})};
+ addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||document.getElementById("ov3")?.classList.contains("on")||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
+ /* waagerecht: Browser-Geste abschalten, sonst verschluckt Chrome den nächsten Tipp */
+ addEventListener("touchmove",e=>{if(!s||!e.cancelable)return;const p=e.touches[0],dx=Math.abs(p.clientX-s.x);if(dx>6&&dx>1.8*Math.abs(p.clientY-s.y))e.preventDefault()},{passive:false});
+ addEventListener("touchcancel",()=>{s=null});
+ addEventListener("touchend",e=>{if(!s)return;const p=e.changedTouches[0],dx=p.clientX-s.x,dy=p.clientY-s.y,dt=e.timeStamp-s.t;s=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<1.8*Math.abs(dy)||dt>700)return;
+  const d=dx<0?1:-1,t=T[T.indexOf(isOn("ov")?"w":tab)+d];if(!t)return;
+  const l=hs().rtp??0;if(l>1)addEventListener("popstate",()=>slide(t,d),{once:true});tapTab(t);if(l<=1&&(t!=="w"||isOn("ov")))slide(t,d)},{passive:true})}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)tapTab(b.dataset.tab)};
 document.getElementById("vToday").onclick=e=>{const b=e.target.closest("[data-k]");if(b)open(b.dataset.k)};
 document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det")||e.target.closest(".day[data-k]");if(b)open(b.dataset.k)};
