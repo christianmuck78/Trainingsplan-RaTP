@@ -440,7 +440,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
   <div class="dh"><h3 id="nt">Notiz an Claude</h3><button type="button" class="x" id="nx" aria-label="Schließen">×</button></div>
   <form class="fm" id="nf"><textarea id="ni" maxlength="2000" aria-label="Deine Notiz" placeholder="Zum Beispiel: Knie zwickt seit Dienstag. Donnerstag bis Samstag Dienstreise ohne Rad."></textarea>
   <p class="er" id="ne" role="alert" hidden></p><button class="go" type="submit" id="ns">Senden</button>
-  <p>Claude liest Notizen einmal pro Stunde und passt die nächsten 7 Tage an. Größere Änderungen bekommst du hier als Vorschlag.</p></form>
+  <p>Claude liest Notizen dreimal am Tag, gegen 6:40, 12:40 und 18:40 Uhr, und passt die nächsten 7 Tage an. Größere Änderungen bekommst du hier als Vorschlag.</p></form>
   <div class="nl" id="nl" aria-live="polite"></div>
  </div>
 </div>
@@ -1197,7 +1197,7 @@ function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);if(r.ziele){zl=r.ziele;jse
 function zeigN(){
  const S={offen:["wartet auf Claude","var(--mut)"],erledigt:["Plan angepasst","var(--teal)"],unveraendert:["Plan bleibt","var(--blue)"],rueckfrage:["Rückfrage","var(--orange)"],vorschlag:["Vorschlag","var(--orange)"]};
  $("nl").innerHTML=nz.slice(0,10).map((n,i)=>{let[t,c]=S[n.status]||S.erledigt;const v=n.vorschlag;
-  if(v&&n.umgesetzt){t="umgesetzt";c="var(--teal)"}else if(v&&n.entscheidung==="ja")t="zugestimmt, wird in der nächsten Stunde umgesetzt";else if(v&&n.entscheidung==="nein"){t="abgelehnt";c="var(--mut)"}
+  if(v&&n.umgesetzt){t="umgesetzt";c="var(--teal)"}else if(v&&n.entscheidung==="ja")t="zugestimmt, wird beim nächsten Lauf umgesetzt";else if(v&&n.entscheidung==="nein"){t="abgelehnt";c="var(--mut)"}
   return`<div class="nk" style="--c:${c}"><div class="nz"><span>${esc(dt(n.datum))}</span><b>${esc(t)}</b></div><p class="nt">${esc(n.text)}</p>${n.antwort?`<p>${esc(n.antwort)}</p>`:""}${v?`<ul>${Object.entries(v).map(([d,x])=>`<li>${esc(dt(d))} ${esc(x)}</li>`).join("")}</ul>`:""}${v&&!n.entscheidung?`<div class="nb"><button type="button" class="btn ja" data-n="${i}" data-a="ja">Übernehmen</button><button type="button" class="btn" data-n="${i}" data-a="nein">Ablehnen</button></div>`:`<button type="button" class="lk" data-n="${i}" data-a="weg">Löschen</button>`}</div>`}).join("")}
 const auf=(id,k)=>{if(!isOn(id)){$(id).classList.add("on");$(id).scrollTop=0;hpush(2,{[k]:1})}};
 async function holen(){if(!ls.get("rtpKey"))return;try{const alt=nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt).map(n=>n.id);nehmen(await RTPZiele.laden(api()));
