@@ -85,12 +85,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .kd{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0 0;font-size:13px;color:var(--mut)}
 .wb{margin-top:26px}.wb summary::after{content:"▾";margin-left:6px}.wb details[open] summary::after{content:"▴"}.wb details>div,.wb details>p{margin-bottom:10px}
 </style>
-<section class="krs" id="krs" aria-label="Kernwerte">
+<div class="krw"><section class="krs" id="krs" aria-label="Kernwerte">
 <button type="button" class="kr" id="rdy" aria-expanded="false" aria-controls="rp"><span class="ring" id="rbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="rs">–</span></span></span><b>Readiness</b><span id="ra" class="ra">→</span></button>
 <button type="button" class="kr" id="fat" aria-expanded="false" aria-controls="fp"><span class="ring" id="fbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="fs">–</span></span></span><b>Freshness</b><span class="tag" id="ftag"></span></button>
 <button type="button" class="kr" id="acc" aria-expanded="false" aria-controls="ap"><span class="ring" id="abar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="as">–</span>%</span></span><b>Genauigkeit</b><span class="tag" id="atag"></span></button>
 </section>
-<p class="kd" id="rp" hidden>noch kein Wert</p><p class="kd" id="fp" hidden>noch kein Wert</p><p class="kd" id="ap" hidden>noch keine Fahrt ausgewertet</p>
+<p class="kd" id="rp" hidden>noch kein Wert</p><p class="kd" id="fp" hidden>noch kein Wert</p><p class="kd" id="ap" hidden>noch keine Fahrt ausgewertet</p></div>
 <style>
 .wb{margin:18px 0 0;display:grid;gap:8px}
 .wb-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}
@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <section class="wb" id="wb" aria-label="Woche im Blick">
 <div class="wb-h"><button type="button" class="wb-n" id="wbP" aria-label="Vorherige Woche">‹</button><div><h2 id="wbT"></h2><p id="wbS"></p></div><button type="button" class="wb-n" id="wbN" aria-label="Nächste Woche">›</button></div>
 <div class="wb-w" id="wbW"></div><div class="wb-t" id="wbD" aria-live="polite"></div>
-<details><summary>Wochenwerte und 24 Wochen</summary><p id="wbO"></p><div class="wb-f" id="wbF"></div><div class="wb-y" id="wbY"></div><p>Balken = Sollstunden der Woche, antippen zum Springen. Im Tagesprofil ist die Höhe die Leistung und die Breite der Zeitanteil. „Hart“ zählt Tage mit Intervallen ab Tempo (mindestens 8 min) und Fahrten ab 5 h oder nach km. „Locker“ ist der Zeitanteil in Z1 und Z2, ohne Anstiege und ohne Fahrten, für die keine Stunden geplant sind. Optionale Einheiten (blass) zählen nicht mit.</p></details>
+<details id="wbX"><summary>Wochenwerte und 24 Wochen</summary><p id="wbO"></p><div class="wb-f" id="wbF"></div><div class="wb-y" id="wbY"></div><p>Balken = Sollstunden der Woche, antippen zum Springen. Im Tagesprofil ist die Höhe die Leistung und die Breite der Zeitanteil. „Hart“ zählt Tage mit Intervallen ab Tempo (mindestens 8 min) und Fahrten ab 5 h oder nach km. „Locker“ ist der Zeitanteil in Z1 und Z2, ohne Anstiege und ohne Fahrten, für die keine Stunden geplant sind. Optionale Einheiten (blass) zählen nicht mit.</p></details>
 </section>
 </section>
 <section id="vCal" aria-label="Kalender" hidden>
@@ -215,6 +215,43 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <p class="status" id="stand">Lade Trainingsplan …</p>
 <button type="button" class="kdel" id="kdel" hidden>intervals.icu-Schlüssel von diesem Gerät entfernen</button>
 </div>
+<style>
+/* Heute: alles auf einen Bildschirm; das Wochenprofil nimmt den freien Platz. Aufklapper liegen darüber, statt die Seite zu verlängern */
+@media(min-height:480px){
+body.home .wrap{--g:clamp(6px,1.5dvh,16px);height:100dvh;display:flex;flex-direction:column;padding-top:max(var(--g),env(safe-area-inset-top));padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+body.home .sync{top:max(var(--g),env(safe-area-inset-top))}
+body.home .top{flex:none}body.home .top h1{font-size:clamp(26px,4.4dvh,40px)}
+body.home #vToday{flex:1;min-height:0;display:flex;flex-direction:column}
+body.home #hero,body.home .krw{flex:none}
+body.home .hero,body.home .rest{margin-top:var(--g)}body.home .hero{padding:clamp(8px,1.6dvh,14px) 16px}
+body.home .hero h2{font-size:clamp(19px,2.9dvh,24px);margin-top:clamp(4px,.9dvh,8px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.home .krs{margin-top:var(--g)}body.home .kr{padding:2px 0}body.home .kr b{margin-top:clamp(2px,.7dvh,8px)}
+body.home .ring{width:min(92px,25vw,10.6dvh)}body.home .rv .num{font-size:clamp(22px,3.8dvh,32px)}
+body.home .wb{flex:1;min-height:0;margin-top:var(--g);display:flex;flex-direction:column;gap:clamp(4px,.9dvh,8px)}
+body.home .wb>*{flex:none}body.home .wb-h h2{font-size:clamp(20px,3.3dvh,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.home .wb-h p{margin:0}
+body.home .wb .wb-w{flex:1 1 0;min-height:0;max-height:340px;padding:clamp(4px,1dvh,12px) 6px clamp(2px,.7dvh,8px)}
+body.home .wb-d{height:100%;min-height:0;padding:clamp(2px,.6dvh,6px) 0}body.home .wb-d>*{flex:none}
+body.home .wb .wb-d .pic{flex:1 1 0;min-height:0;height:auto}body.home .wb .wb-d .pic .p{height:100%}
+body.home .wb-t{padding:clamp(6px,1.2dvh,12px) 14px}body.home .wb-t h3{font-size:clamp(17px,2.6dvh,22px);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.home .wb summary{min-height:clamp(32px,5dvh,44px)}
+body.home #stand{flex:none;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+body.home .wb-d em{white-space:nowrap}
+@media(min-height:480px) and (max-height:740px){ /* kleine Handys: Titel einzeilig, Leiste flacher, Stand neben den Wochenwerten */
+body.home .wrap{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body.home .tabs button{min-height:50px;gap:2px}
+body.home .top h1{font-size:26px}body.home .sub{margin:0;font-size:12px}body.home .hero h2,body.home .wb-t h3{-webkit-line-clamp:1}
+body.home .hero{padding:8px 14px}body.home .kr .ra,body.home .kr .tag{line-height:1.1}
+body.home .wb-n{height:36px}body.home .wb-h h2{font-size:20px}body.home .wb-h p{font-size:12px;white-space:nowrap}body.home .wb-d{gap:1px;font-size:11.5px}
+body.home .wb-t{padding:5px 12px}body.home .wb-t button{height:36px}
+body.home .wb summary{min-height:28px}body.home #stand{height:28px;line-height:28px;margin-top:-28px;font-size:11px;align-self:flex-end;max-width:calc(100% - 200px)}body.home #stand b{display:none}
+}
+@media(min-height:480px) and (max-height:600px){body.home .kr .ra,body.home .kr .tag,body.home .wb-d span,body.home .wb-t p{display:none}body.home .hero .pill{padding:1px 8px}}
+body.home .krw{position:relative}
+body.home .kd{position:absolute;left:0;right:0;top:100%;z-index:4;margin:6px 0 0;background:#262c38;color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.5)}
+body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
+body.home .wb details[open] summary{min-height:48px;font-size:15px;font-weight:600;color:var(--ink);justify-content:space-between}
+body.home .kdel{display:none}
+</style>
 <nav class="tabs" aria-label="Bereiche">
  <button id="tbT" data-tab="t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
  <button id="tbC" data-tab="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
@@ -965,9 +1002,15 @@ const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on
 const isOn=id=>document.getElementById(id).classList.contains("on");
 const hs=()=>history.state||{};
 let tab="t";
+/* Wochenwerte als Fenster von unten: Tipp daneben, Escape oder Zurück-Taste schließt; Kernwert-Erklärung schließt beim Tipp daneben */
+const wbX=document.getElementById("wbX"),closeX=()=>{if(hs().sheet)history.back();else wbX.open=false};
+wbX.querySelector("summary").onclick=e=>{if(tab!=="t")return;e.preventDefault();if(wbX.open)closeX();else{wbX.open=true;hpush(2,{sheet:1})}};
+addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)){e.preventDefault();e.stopPropagation();closeX();return}
+ if(!e.target.closest(".kr"))for(const x of document.querySelectorAll('.kr[aria-expanded=true]')){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true}},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&wbX.open)closeX()});
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
 function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;
- document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";document.getElementById("tbF").toggleAttribute("aria-current",t==="f");if(t==="f"){document.getElementById("tbF").setAttribute("aria-current","page");loadForm()}
+ document.body.classList.toggle("home",t==="t");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";document.getElementById("tbF").toggleAttribute("aria-current",t==="f");if(t==="f"){document.getElementById("tbF").setAttribute("aria-current","page");loadForm()}
  document.getElementById("tbT").toggleAttribute("aria-current",t==="t");document.getElementById("tbC").toggleAttribute("aria-current",t==="c");
  if(t==="t")document.getElementById("tbT").setAttribute("aria-current","page");if(t==="c")document.getElementById("tbC").setAttribute("aria-current","page");
  const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?DOW[(L.getDay()+6)%7]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
@@ -979,6 +1022,7 @@ const uiCloseAnim=()=>{if(hs().rtp===3)history.back();else closeAnim()};
 addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
  if(l<3&&isOn("ov2"))closeAnim();
  if(l<2&&isOn("ov"))close();
+ if(!s.sheet)wbX.open=false;
  if((s.t||"t")!==tab)setTab(s.t||"t",true);
  if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render()}}
  if(l===2&&s.k&&!isOn("ov"))open(s.k,true);
