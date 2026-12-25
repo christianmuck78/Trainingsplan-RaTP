@@ -60,18 +60,37 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <header class="top">
  <div>
   <h1 id="ttl">Trainingskalender</h1>
-  <p class="sub" id="weekline">Race Through Poland 2027 · 24 Wochen Vorbereitung</p>
-  <div class="status" id="status">Lade Trainingsplan …</div>
+  <p class="sub" id="weekline">24 Wochen Vorbereitung</p>
+  <div class="status" id="status" role="status"></div>
  </div>
- <div class="cnt" title="Start des Race Through Poland am 22.05.2027"><span class="num" id="days">–</span><small>Tage bis Start</small><small id="dsub" hidden></small></div>
+ <div class="cnt" title="Start des Race Through Poland am 22.05.2027"><span class="num" id="days">–</span><small>Tage</small><small id="dsub" hidden></small></div>
  </header>
 <section id="vToday" aria-label="Heute">
 <div id="hero"></div>
-<section class="kpis" aria-label="Kernkennzahlen">
- <div class="kpi" id="rdy"><div class="lab"><span>Readiness</span><b id="ra" class="ra">→</b></div><div class="val"><span class="num" id="rs">–</span><span class="of">/100</span></div><div class="bar2" id="rbar"><i></i></div><small id="rp">noch kein Wert</small></div>
- <div class="kpi" id="fat"><div class="lab"><span>Freshness</span><span class="tag" id="ftag"></span></div><div class="val"><span class="num" id="fs">–</span><span class="of">/100</span></div><div class="bar2" id="fbar"><i></i></div><small id="fp">noch kein Wert</small></div>
- <div class="kpi" id="acc"><div class="lab"><span>Genauigkeit</span><span class="tag" id="atag"></span></div><div class="val"><span class="num" id="as">–</span><span class="of">%</span></div><div class="bar2" id="abar"><i></i></div><small id="ap">noch keine Fahrt ausgewertet</small></div>
+<style>
+.wrap .top{align-items:center}.wrap .top h1{font-size:clamp(28px,8vw,40px);white-space:nowrap}
+.wrap .cnt{flex-direction:row;align-items:baseline;gap:5px;padding:5px 11px;border-radius:99px}.wrap .cnt .num{font-size:20px}.wrap .cnt small{font-size:12px}
+.status:empty{display:none}#stand{margin:20px 0 0}
+.wrap .hero{display:grid;width:100%;text-align:left;border:0;padding:14px 16px;border-radius:18px;cursor:pointer}
+.wrap .hero h2{font-size:24px;margin-top:8px}.wrap .hero .pill{display:inline-block}.wrap .hero:active{filter:brightness(1.25)}
+.krs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
+.kr{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;border-radius:14px}
+.kr b{font-weight:600;font-size:14px;margin-top:8px}.kr[aria-expanded=true]{background:var(--soft)}
+.ring{position:relative;width:min(92px,25vw);aspect-ratio:1;color:var(--grey)}
+.ring.lv-good{color:var(--teal)}.ring.lv-mid{color:var(--orange)}.ring.lv-bad{color:var(--red)}
+.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:#232833;stroke-width:8}
+.ring .v{stroke:currentColor;stroke-linecap:round;stroke-dasharray:var(--v,0) 100;transition:stroke-dasharray .4s}
+.rv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:13px}.rv .num{font-size:32px}
+.kr .ra{font-size:12px;font-weight:600;line-height:1.3}.kr .tag{font-weight:600}
+.kd{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0 0;font-size:13px;color:var(--mut)}
+.wb{margin-top:26px}.wb summary::after{content:"▾";margin-left:6px}.wb details[open] summary::after{content:"▴"}.wb details>div,.wb details>p{margin-bottom:10px}
+</style>
+<section class="krs" id="krs" aria-label="Kernwerte">
+<button type="button" class="kr" id="rdy" aria-expanded="false" aria-controls="rp"><span class="ring" id="rbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="rs">–</span></span></span><b>Readiness</b><span id="ra" class="ra">→</span></button>
+<button type="button" class="kr" id="fat" aria-expanded="false" aria-controls="fp"><span class="ring" id="fbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="fs">–</span></span></span><b>Freshness</b><span class="tag" id="ftag"></span></button>
+<button type="button" class="kr" id="acc" aria-expanded="false" aria-controls="ap"><span class="ring" id="abar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="as">–</span>%</span></span><b>Genauigkeit</b><span class="tag" id="atag"></span></button>
 </section>
+<p class="kd" id="rp" hidden>noch kein Wert</p><p class="kd" id="fp" hidden>noch kein Wert</p><p class="kd" id="ap" hidden>noch keine Fahrt ausgewertet</p>
 <style>
 .wb{margin:18px 0 0;display:grid;gap:8px}
 .wb-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}
@@ -96,12 +115,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </style>
 <section class="wb" id="wb" aria-label="Woche im Blick">
 <div class="wb-h"><button type="button" class="wb-n" id="wbP" aria-label="Vorherige Woche">‹</button><div><h2 id="wbT"></h2><p id="wbS"></p></div><button type="button" class="wb-n" id="wbN" aria-label="Nächste Woche">›</button></div>
-<div class="wb-w" id="wbW"></div><div class="wb-t" id="wbD" aria-live="polite"></div><div class="wb-f" id="wbF"></div>
-<div class="wb-y" id="wbY"></div>
-<details><summary>24 Wochen nach Sollstunden · So wird gerechnet</summary><p>Balken = Sollstunden der Woche, antippen zum Springen. Im Tagesprofil ist die Höhe die Leistung und die Breite der Zeitanteil. „Hart“ zählt Tage mit Intervallen ab Tempo (mindestens 8 min) und Fahrten ab 5 h oder nach km. „Locker“ ist der Zeitanteil in Z1 und Z2, ohne Anstiege und ohne Fahrten, für die keine Stunden geplant sind. Optionale Einheiten (blass) zählen nicht mit.</p></details>
+<div class="wb-w" id="wbW"></div><div class="wb-t" id="wbD" aria-live="polite"></div>
+<details><summary>Wochenwerte und 24 Wochen</summary><p id="wbO"></p><div class="wb-f" id="wbF"></div><div class="wb-y" id="wbY"></div><p>Balken = Sollstunden der Woche, antippen zum Springen. Im Tagesprofil ist die Höhe die Leistung und die Breite der Zeitanteil. „Hart“ zählt Tage mit Intervallen ab Tempo (mindestens 8 min) und Fahrten ab 5 h oder nach km. „Locker“ ist der Zeitanteil in Z1 und Z2, ohne Anstiege und ohne Fahrten, für die keine Stunden geplant sind. Optionale Einheiten (blass) zählen nicht mit.</p></details>
 </section>
-<div class="wkhead"><h2>Diese Woche</h2><span id="wsoll"></span></div>
-<div class="list" id="weekList"></div>
 </section>
 <section id="vCal" aria-label="Kalender" hidden>
 
@@ -196,6 +212,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <section id="vForm" aria-label="Verfassung" hidden>
  <div class="vf" id="vf"><p class="status">Lade Einschätzung …</p></div>
 </section>
+<p class="status" id="stand">Lade Trainingsplan …</p>
 </div>
 <nav class="tabs" aria-label="Bereiche">
  <button id="tbT" data-tab="t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
@@ -415,7 +432,8 @@ let view=(()=>{try{return localStorage.getItem("rtpView")}catch(e){return null}}
 
 
 /* readiness score */
-function setBar(id,v,cls){const b=document.getElementById(id);b.className="bar2 "+(cls||"");b.firstElementChild.style.width=Math.max(0,Math.min(100,v))+"%"}
+function setBar(id,v,cls){const b=document.getElementById(id);b.className="ring "+(cls||"");b.style.setProperty("--v",Math.max(0,Math.min(100,v)))}
+document.getElementById("krs").onclick=e=>{const b=e.target.closest(".kr");if(!b)return;const on=b.getAttribute("aria-expanded")!=="true";for(const x of document.querySelectorAll(".kr")){const o=on&&x===b;x.setAttribute("aria-expanded",o);document.getElementById(x.getAttribute("aria-controls")).hidden=!o}};
 function lvl(v,goodHigh){const g=goodHigh?v>=85:v<=30,m=goodHigh?v>=70:v<=60;return g?"lv-good":m?"lv-mid":"lv-bad"}
 const dmy=d=>String(d||"").slice(0,10).split("-").reverse().join(".");
 function showReady(r){if(!r||r.score==null)return;
@@ -480,7 +498,7 @@ function ribbon(){
  const nowW=days[key(today)]?.w;
  document.getElementById("ribbar").innerHTML=data.plan.map(w=>`<div style="background:${pc(w[2])}" class="${w[0]===nowW?"now":""}" title="Woche ${w[0]}: ${esc(w[2])}" data-d="${esc(w[1])}">${w[0]}</div>`).join("");
  const d=days[key(today)];
- document.getElementById("weekline").textContent=d?`Woche ${d.w} von 24 · ${d.phase}`:"Race Through Poland 2027 · 24 Wochen Vorbereitung";
+ document.getElementById("weekline").textContent=d?`Woche ${d.w} von 24`:"24 Wochen Vorbereitung";
  const left=Math.round((pd("2027-05-22")-today)/864e5);document.getElementById("days").textContent=left>0?left:"0";document.getElementById("dsub").textContent=`Start 22.05.2027 · ${Math.max(0,Math.ceil(left/7))} Wochen`;
 }
 function short(t,k){if(k==="race")return"Rennen";if(k==="rest")return/Ski/.test(t)?"Ski":"Ruhe";if(k==="str")return"KB";
@@ -541,7 +559,8 @@ function draw(){
  $("wbP").disabled=!wi;$("wbN").disabled=wi===data.plan.length-1;
  $("wbW").innerHTML=R.map((r,i)=>{const k=key(day(w,i)),ok=isDone(k);return`<button type="button" class="wb-d${k===key(today)?" now":""}${r.opt?" opt":""}" style="--c:${r.c}" data-i="${i}" aria-pressed="${i===sel}" aria-label="${DOW[i]}: ${esc(w[5][i])}${ok?", erledigt":""}"><div class="pic">${pic(r)}</div><b>${DOW[i]}</b><em>${esc(r.ty)}</em><span>${r.h?de(r.h)+" h":r.kb?"&nbsp;":"–"}</span><div class="st">${ok?"✓":""}${r.kb&&r.segs.length?KB:""}</div></button>`}).join("");
  const d=day(w,sel),k=key(d),r=R[sel],rest=kind(w[5][sel]||"")==="rest";
- $("wbD").innerHTML=`<div><p>${DOW[sel]}, ${f(d)}${r.opt?" · optional":""}${isDone(k)?" · erledigt":""}</p><h3>${esc(w[5][sel])}</h3><p>Wochenfokus: ${esc(w[4])}</p></div>${rest?"":`<button type="button" data-k="${k}" aria-label="Training öffnen">›</button>`}`;
+ $("wbD").innerHTML=`<div><p>${DOW[sel]}, ${f(d)}${r.opt?" · optional":""}${isDone(k)?" · erledigt":""}</p><h3>${esc(w[5][sel])}</h3></div>${rest?"":`<button type="button" data-k="${k}" aria-label="Training öffnen">›</button>`}`;
+ $("wbO").textContent="Wochenfokus: "+w[4];
  let ez=0,al=0;for(const x of R)if(!x.opt)for(const [z,m] of x.segs)if(z!=="gap"){al+=m;if(z==="Z1"||z==="Z2")ez+=m}
  const pct=al?Math.round(ez/al*100):null,hard=R.filter(x=>x.hard&&!x.opt).length,kb=R.filter(x=>x.kb&&!x.opt).length;
  $("wbF").innerHTML=`<div>Umfang<span class="num">${de(w[3])} h</span>${kb}× Kraft</div><div>Locker<span class="num">${pct===null?"–":pct+" %"}</span>${pct===null?"":`<u><i style="width:${pct}%;background:var(--blue)"></i><i style="flex:1;background:var(--orange)"></i></u>`}</div><div>Hart<span class="num">${hard}</span>${hard===1?"Tag":"Tage"}</div>`;
@@ -554,15 +573,11 @@ return draw})();
 function renderToday(){
  wb();
  const k0=key(today),e0=days[k0],nk=nextTrain(),hero=document.getElementById("hero");let h="";
- if(e0&&kind(e0.t)==="rest")h+=`<p class="rest">Heute ist Ruhetag. Schlafen, essen, Rad pflegen.</p>`;
  if(nk){const e=days[nk],kd=kind(e.t),isT=nk===k0,dn=isDone(nk);
-  h+=`<div class="hero" style="--c:${COL[kd]}"><div class="hp"><span class="pill">${isT?"Heute":esc(fmt(e.date))} · ${KL[kd]}</span>${dn?`<span class="pill ok2">Erledigt</span>`:""}</div><h2>${esc(e.t)}</h2><p>Woche ${e.w} · ${esc(e.phase)} · ${esc(e.fokus)}</p><button class="go" data-k="${nk}">Training öffnen <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
+  const lab=isT?"Heute · "+KL[kd]:(e0&&kind(e0.t)==="rest"?"Heute Ruhetag · ":"")+"Nächstes: "+DOW[(e.date.getDay()+6)%7]+", "+e.date.getDate()+"."+(e.date.getMonth()+1)+".";
+  h+=`<button type="button" class="hero" style="--c:${COL[kd]}" data-k="${nk}"><span><span class="pill${dn?" ok2":""}">${esc(lab)}${dn?" · erledigt":""}</span><h2>${esc(e.t)}</h2></span></button>`}
  else if(!e0)h+=`<p class="rest">Der Plan läuft vom 7. Dezember 2026 bis zum Rennen am 22. Mai 2027.</p>`;
  hero.innerHTML=h;
- const ref=e0?today:pd(data.plan[0][1]),mo=new Date(ref);mo.setDate(ref.getDate()-((ref.getDay()+6)%7));let w="";
- for(let i=0;i<7;i++){const d=new Date(mo);d.setDate(mo.getDate()+i);const k=key(d),e=days[k];if(e)w+=rowH(d,k,e)}
- document.getElementById("weekList").innerHTML=w;
- const we=days[key(mo)];document.getElementById("wsoll").textContent=we?`Soll ${String(we.soll).replace(".",",")} h`:"";
 }
 function render(){
  document.getElementById("mtitle").textContent=MON[cur.getMonth()]+" "+cur.getFullYear();
@@ -874,7 +889,7 @@ function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);retu
  document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";document.getElementById("tbF").toggleAttribute("aria-current",t==="f");if(t==="f"){document.getElementById("tbF").setAttribute("aria-current","page");loadForm()}
  document.getElementById("tbT").toggleAttribute("aria-current",t==="t");document.getElementById("tbC").toggleAttribute("aria-current",t==="c");
  if(t==="t")document.getElementById("tbT").setAttribute("aria-current","page");if(t==="c")document.getElementById("tbC").setAttribute("aria-current","page");
- const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][L.getDay()]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
+ const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?DOW[(L.getDay()+6)%7]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
  scrollTo(0,0);if(!fromHist)navSave()}
 const hpush=(lvl,x)=>hset(lvl,x,true);
 const navSave=()=>hset(1,{},(hs().rtp??0)===0);
@@ -917,7 +932,7 @@ document.getElementById("tod").onclick=()=>{cur=new Date(Math.max(today,pd("2026
 const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render();navSave()};
 document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl").onclick=()=>setV("l");
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
-const status=(s,b)=>{const el=document.getElementById("status");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
+const status=(s,b)=>{const el=document.getElementById(b==="Abgleich:"?"status":"stand");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
 
 /* Verfassung: data/verfassung.json, Einschätzung von Claude */
 let formP=null;
