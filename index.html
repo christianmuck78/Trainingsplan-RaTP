@@ -458,7 +458,7 @@ function showFreshness(f){if(!f||f.score==null)return;const v=fresh(f),c=v>=70?"
  const t=document.getElementById("ftag");t.textContent=v>=70?"frisch":v>=40?"etwas müde":"müde";t.className="tag "+c;
  const parts=f.hfv!=null||f.schlaf!=null||f.form!=null?[f.hfv!=null&&`HFV ${f.hfv} ms${f.hfv_status?" "+f.hfv_status:""}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ruhepuls_diff!=null&&`Ruhepuls ${f.ruhepuls_diff>0?"+":""}${String(f.ruhepuls_diff).replace(".",",")}`,f.schlaf!=null&&`Schlaf ${f.schlaf}`,f.form!=null&&`Form ${f.form} %`,f.kurzfristig!=null&&`kurzfristig ${String(f.kurzfristig).replace(".",",")}× CTL`].filter(Boolean):[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
  document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus intervals.icu-Werten")+` · ${dmy(f.date)}`;
- document.getElementById("fat").title=`Freshness ${v} von 100 (100 = ausgeruht, 0 = sehr ermüdet). Entspricht „Erholung & Ermüdung“ aus intervals.icu und Garmin: 25 % HFV gegen Garmins Basislinie, 10 % Ruhepuls, 15 % Sleep Score, 15 % Body Battery am Morgen, 10 % Form (CTL − ATL), 25 % kurzfristige Belastung (Aktivitäten der letzten 48 h nach Abstand und Intensität).`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
+ document.getElementById("fat").title=`Freshness ${v} von 100 (100 = ausgeruht, 0 = sehr ermüdet). Entspricht „Erholung & Ermüdung“ aus intervals.icu: 29 % HFV gegen das Mittel der letzten 60 Tage, 12 % Ruhepuls, 18 % Schlaf, 12 % Form (CTL − ATL), 29 % kurzfristige Belastung (Aktivitäten der letzten 48 h nach Abstand und Intensität). Fehlt ein Wert, zählen die übrigen entsprechend mehr.`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
 }
 function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lvl(v,true);
  document.getElementById("as").textContent=v;setBar("abar",v,c);
@@ -866,7 +866,7 @@ function startPts(t){
  if(!/Pendeln/.test(t))return null;
  const re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;const ivs=[];
  while((m=re.exec(t))){const sec=m[3]==="''";const len=sec?+m[2]/60:+m[2];const d=m[4]+" "+t;
-  let rec=/VO2/.test(d)?Math.min(len,5):/Schwelle/.test(d)?Math.max(4,Math.round(len/2)):/hohe TF/.test(d)?2:/215–230|240–260/.test(d)?5:/SST/.test(d)&&len<=10?4:5;
+  let rec=/VO2/.test(d)?Math.min(len,5):/Schwelle/.test(d)?Math.max(4,Math.round(len/2)):/hohe TF/.test(d)?2:/215–230|240–260/.test(d)?10:/SST/.test(d)&&len<=10?4:5;
   const ov=t.match(/(\d+)' Pause/);if(ov)rec=+ov[1];
   for(let i=0;i<+m[1];i++)ivs.push({len,rec,lab:`${m[2]}${sec?" s":"'"}`})}
  if(!ivs.length)return null;
@@ -895,7 +895,7 @@ function profile(t){
  const total=pend?105:Math.round(hrs*60);if(!total)return"";
  const re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;const blk=[];
  while((m=re.exec(t))){const len=m[3]==="''"?+m[2]/60:+m[2],ty=ivType(m[4],t),n=+m[1];
-  let rec={SST:len>=15?5:4,Schwelle:Math.max(4,Math.round(len/2)),VO2:Math.min(len,5),race:pend?5:10,sprint:5,tf:2}[ty]??5;const ov=t.match(/(\d+)' Pause/);if(ov)rec=+ov[1];
+  let rec={SST:len>=15?5:4,Schwelle:Math.max(4,Math.round(len/2)),VO2:Math.min(len,5),race:10,sprint:5,tf:2}[ty]??5;const ov=t.match(/(\d+)' Pause/);if(ov)rec=+ov[1];
   const on={SST:"SST",Schwelle:"Schwelle",VO2:"VO2",race:"Berg",sprint:"VO2",tf:"Tempo"}[ty]||"Tempo",off=/VO2|sprint/.test(ty)?"Z1":"Z2";
   for(let i=0;i<n;i++){blk.push([on,len]);if(i<n-1)blk.push([off,rec])}}
  const used=blk.reduce((a,b)=>a+b[1],0),seg=[];
