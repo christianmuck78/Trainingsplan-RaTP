@@ -1,0 +1,58 @@
+== OPTIONS /wellness?oldest=2026-12-24&newest=2026-12-25
+HTTP/2 200 
+date: Fri, 25 Dec 2026 22:10:08 GMT
+content-length: 0
+access-control-allow-headers: origin, authorization, accept, content-type, x-requested-with
+access-control-allow-methods: GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS
+access-control-allow-origin: https://christianmuck78.github.io
+access-control-max-age: 3600
+via: 1.1 Caddy
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=0Y%2FQWouP1TujvWI3qk4EHkMKl3lsHn4mrWo8xYyxWz8uuSrRXJDRlAmGy9Mpo5ajCMJ%2FkHDTGwXWM7%2B5L%2FxqO3726MchnlF%2BBnuc8NkMVziprec7HlepnScxo7YPf%2FI%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6fb2c9169c7dacc-ORD
+
+== GET /wellness?oldest=2026-12-24&newest=2026-12-25
+HTTP/2 401 
+date: Fri, 25 Dec 2026 22:10:08 GMT
+content-type: application/json;charset=utf-8
+content-length: 36
+access-control-allow-origin: https://christianmuck78.github.io
+via: 1.1 Caddy
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ej%2BXiPzt%2B1jGRzOLsJn5YoVZ0UkAvn1BWiLegCOwl5b95ZnyvH6vEr5HeGYpDox0%2F15mesSnvOfLEP42Khzymh%2FA0xFska3rlIYp1pKh0qMyFHSNrXR2GxsyHh4cfBM%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6fb2c928ebf54af-ORD
+
+{"status":401,"error":"Auth failed"}
+== OPTIONS /events?oldest=2026-12-24&newest=2026-12-25
+HTTP/2 200 
+date: Fri, 25 Dec 2026 22:10:08 GMT
+content-length: 0
+access-control-allow-headers: origin, authorization, accept, content-type, x-requested-with
+access-control-allow-methods: GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS
+access-control-allow-origin: https://christianmuck78.github.io
+access-control-max-age: 3600
+via: 1.1 Caddy
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=tdy1B6%2FuEDQ84zfFdPjviOlH9P8J8V8t2uw8sS4BM4WXMxSHWfuOMLScguPa%2BLvXqXgnF5rcPNN6kQCzNsxbVNpP%2BoUyGhGzCPR9%2B8JYfboiW3ctBWya4QTfAbr%2Fh0M%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6fb2c937eb97d78-ORD
+
+== GET /events?oldest=2026-12-24&newest=2026-12-25
+HTTP/2 401 
+date: Fri, 25 Dec 2026 22:10:08 GMT
+content-type: application/json;charset=utf-8
+content-length: 36
+access-control-allow-origin: https://christianmuck78.github.io
+via: 1.1 Caddy
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=lhZ8x2a47wdkrteaSnJEFJ3EUqDWrmthdmq79M6bDW%2BZRHHITizGYPmAbKWqapUWrHlf4s44b3WpyB4lLIrVYdabFrXqzVsZxykPlxIAq2u%2F4B7p9NleeomCTqiQ3nw%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6fb2c948d54113b-ORD
+
+{"status":401,"error":"Auth failed"}
