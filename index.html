@@ -72,6 +72,34 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
  <div class="kpi" id="fat"><div class="lab"><span>Freshness</span><span class="tag" id="ftag"></span></div><div class="val"><span class="num" id="fs">–</span><span class="of">/100</span></div><div class="bar2" id="fbar"><i></i></div><small id="fp">noch kein Wert</small></div>
  <div class="kpi" id="acc"><div class="lab"><span>Genauigkeit</span><span class="tag" id="atag"></span></div><div class="val"><span class="num" id="as">–</span><span class="of">%</span></div><div class="bar2" id="abar"><i></i></div><small id="ap">noch keine Fahrt ausgewertet</small></div>
 </section>
+<style>
+.wb{margin:18px 0 0;display:grid;gap:8px}
+.wb-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}
+.wb-h h2{margin:0;font-size:clamp(24px,7vw,30px)}.wb-h p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.wb-n{height:44px;border:0;border-radius:12px;background:var(--soft);font-size:24px}.wb-n:disabled{opacity:.3}
+.wb-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:16px;padding:12px 6px 8px}
+.wb-d{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;font-size:13px;line-height:1.2}
+.wb-d[aria-pressed=true]{background:#262c38}.wb-d.now b{color:var(--red)}.wb-d b{font-weight:600}.wb-d em{font-style:normal;font-weight:600;color:var(--c)}.wb-d span{color:var(--mut)}
+.wb .pic{height:112px;width:100%;padding:0 3px;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #2a303c}
+.wb .p{width:100%;height:100%;display:block}.wb .opt .pic{opacity:.45}
+.wb .kb{width:26px;height:26px;fill:var(--teal);margin-bottom:6px}.wb .st{display:flex;gap:2px;height:16px;color:var(--teal)}.wb .st .kb{width:14px;height:14px;margin:0}
+@media(max-width:480px){.wb-d{font-size:12px}}
+.wb-t{background:var(--soft);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.wb-t h3{margin:2px 0 4px;font-size:22px}.wb-t p{margin:0;font-size:13px;color:var(--mut)}
+.wb-t button{width:44px;height:44px;border:0;border-radius:10px;background:#262c38;font-size:20px}
+.wb-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wb-f div{background:var(--soft);border-radius:16px;padding:10px 12px;font-size:12px;color:var(--mut)}
+.wb-f .num{display:block;color:var(--ink);font-size:clamp(22px,6.6vw,30px);white-space:nowrap}
+.wb-f u{display:flex;height:5px;border-radius:3px;overflow:hidden;margin:6px 0;background:var(--line)}
+.wb-y{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:6px}.wb-y button{flex:1;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end}
+.wb-y i{display:block;width:100%;border-radius:3px 3px 0 0;opacity:.45}.wb-y [aria-pressed=true] i{opacity:1}
+.wb details{font-size:13px;color:var(--mut)}.wb summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.wb details p{margin:0}
+</style>
+<section class="wb" id="wb" aria-label="Woche im Blick">
+<div class="wb-h"><button type="button" class="wb-n" id="wbP" aria-label="Vorherige Woche">‹</button><div><h2 id="wbT"></h2><p id="wbS"></p></div><button type="button" class="wb-n" id="wbN" aria-label="Nächste Woche">›</button></div>
+<div class="wb-w" id="wbW"></div><div class="wb-t" id="wbD" aria-live="polite"></div><div class="wb-f" id="wbF"></div>
+<div class="wb-y" id="wbY"></div>
+<details><summary>24 Wochen nach Sollstunden · So wird gerechnet</summary><p>Balken = Sollstunden der Woche, antippen zum Springen. Im Tagesprofil ist die Höhe die Leistung und die Breite der Zeitanteil. „Hart“ zählt Tage mit Intervallen ab Tempo (mindestens 8 min) und Fahrten ab 5 h oder nach km. „Locker“ ist der Zeitanteil in Z1 und Z2, ohne Anstiege und ohne Fahrten, für die keine Stunden geplant sind. Optionale Einheiten (blass) zählen nicht mit.</p></details>
+</section>
 <div class="wkhead"><h2>Diese Woche</h2><span id="wsoll"></span></div>
 <div class="list" id="weekList"></div>
 </section>
@@ -464,7 +492,67 @@ function chip(d){if(!d)return"";const k=kind(d.t),s=/Kraft|Kettlebell/.test(d.t)
 function rowH(d,k,e){const r=kind(e.t)==="rest";return`<div class="row${+d===+today?" today":""}${r?" r0":""}"><div class="d">${DOW[(d.getDay()+6)%7]}<b>${d.getDate()}</b>${isDone(k)?OK:""}</div>${chip(e)}${!r?`<button class="det" data-k="${k}" aria-label="Details zu ${esc(fmt(d))}">›</button>`:"<span></span>"}</div>`}
 const KL={str:"Kettlebell",end:"Grundlage",int:"Intervalle",long:"Lange Fahrt",race:"Rennen",rest:"Ruhe"};
 function nextTrain(){const d=new Date(today);for(let i=0;i<14;i++){const e=days[key(d)];if(e&&kind(e.t)!=="rest")return key(d);d.setDate(d.getDate()+1)}return null}
+/* Woche im Blick: Leistungsprofile je Tag, aus den Tagestexten */
+const wb=(()=>{
+const de=x=>String(Math.round(x*100)/100).replace(".",","),$=i=>document.getElementById(i);
+const P={Z1:.5,Z2:.65,Tempo:.82,Berg:.83,SST:.91,Schwelle:1,VO2:1.13,Test:1.05};
+const C={Z1:"var(--grey)",Z2:"var(--blue)",Tempo:"var(--orange)",SST:"var(--orange)",Schwelle:"var(--orange)",VO2:"var(--red)",Berg:"var(--red)",Test:"var(--red)"};
+function parse(t){
+ const r={segs:[],h:0,kb:/Kraft|Kettlebell/.test(t),opt:/Ruhe oder|oder Ruhe|Wenn Lust/.test(t),hard:false,ty:"Ruhe",c:"var(--mut)",big:false};
+ if(/START|^Rennen/.test(t))return{...r,big:true,hard:true,ty:"Rennen",c:"var(--red)"};
+ if(/Durchfahren|Ankunft|Abends Start/.test(t)||/\d{3} km/.test(t)&&!/\d\s*h\b/.test(t))return{...r,big:true,hard:true,ty:(t.match(/\d{3} km/)||["Lang"])[0],c:"var(--red)"};
+ const pend=/Pendeln/.test(t),h=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0),akt=/45' Aktivierung/.test(t);
+ if(!pend&&!h&&!akt){if(r.kb){r.ty="Kraft";r.c="var(--teal)"}else if(/Ski/.test(t))r.ty="Ski";return r}
+ const tot=pend?105:akt?45:h*60;r.h=pend?3.5:tot/60;
+ let blk=[],top="",work=0;
+ if(/FTP-Test/.test(t)){blk=[["Test",20]];top="Test";work=20}
+ for(const m of t.matchAll(/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g)){
+  const s=m[3]==="''",len=s?m[2]/60:+m[2],x=/hohe TF/.test(m[4])?"Z2":/Antritt/.test(m[4])?"VO2":/215–230|240–260/.test(m[4])?"Berg":/SST/.test(m[4])?"SST":/VO2/.test(m[4])?"VO2":/Schwelle/.test(m[4])?"Schwelle":"Tempo";
+  const ov=t.match(/(\d+)' Pause/),rec=ov?+ov[1]:x==="VO2"?Math.max(2,Math.min(5,len)):x==="Schwelle"?Math.max(4,Math.round(len/2)):x==="Berg"?10:5;
+  if(blk.length)blk.push(["Z2",rec]);
+  for(let i=0;i<+m[1];i++){if(i)blk.push([x==="VO2"?"Z1":"Z2",rec]);blk.push([x,len])}
+  if(x!=="Z2"&&!s){work+=m[1]*len;top=x}}
+ const used=blk.reduce((a,b)=>a+b[1],0),easy=/locker/.test(t)&&!blk.length;
+ if(pend)r.segs.push(["Z1",10],[easy?"Z1":"Z2",95],["gap",12]);
+ if(!blk.length)r.segs.push(["Z1",10],[easy?"Z1":"Z2",Math.max(5,tot-20)],["Z1",10]);
+ else{const late=/letzte \d+'/.test(t),wu=pend?20:15,rest=Math.max(0,tot-wu-10-used),pre=late?rest:pend?0:rest/2;
+  r.segs.push(["Z2",wu+pre],...blk);if(rest-pre)r.segs.push(["Z2",rest-pre]);r.segs.push(["Z1",10])}
+ r.hill=/hügelig|\bhm\b/.test(t);r.hard=work>=8||r.h>=5&&!pend;
+ r.ty=top?({Berg:"Berg",Test:"FTP-Test",VO2:"VO2max"}[top]||top):r.hard?"Lang":easy?"Locker":"Z2";
+ r.c=top?C[top]:r.hard?"var(--red)":easy?"var(--mut)":"var(--blue)";
+ return r}
+const KB='<svg class="kb" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 10 6.8 5.2A2.6 2.6 0 0 1 9.3 2h5.4a2.6 2.6 0 0 1 2.5 3.2L16 10a7 7 0 0 1 2 11H6a7 7 0 0 1 2-11Zm2-1h4l1-4.2H9L10 9Z"/></svg>';
+function pic(r){
+ if(r.big)return '<svg class="p" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--red)" d="M0 100V55L16 38 28 52 46 14 60 44 74 24 88 50 100 40V100Z"/></svg>';
+ if(!r.segs.length)return r.kb?KB:"";
+ const T=r.segs.reduce((a,b)=>a+Math.max(b[1],2),0);let x=0,o="";
+ for(const [z,m] of r.segs){const w=Math.max(m,2)/T*100;if(z!=="gap"){const y=100-(P[z]-.2)/.95*100;
+  if(r.hill&&z==="Z2"&&w>20){let p=`M${x} 100`;for(let i=0;i<=12;i++)p+=`L${x+w*i/12} ${y+Math.sin(i*1.4)*5}`;o+=`<path fill="${C[z]}" d="${p}L${x+w} 100Z"/>`}
+  else o+=`<rect x="${x}" y="${y}" width="${w+.2}" height="${100-y}" fill="${C[z]}"/>`}
+  x+=w}
+ return `<svg class="p" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`}
+const pc=p=>/Entlast|Erholung|Taper|Ski/.test(p)?"var(--grey)":/Grundlage|Weihnacht/.test(p)?"var(--blue)":/Rennwoche|Eifel|Generalprobe|Spezifisch/.test(p)?"var(--red)":"var(--orange)";
+const day=(w,i)=>{const d=pd(w[1]);d.setDate(d.getDate()+i);return d},f=d=>d.getDate()+"."+(d.getMonth()+1)+".";
+let wi=null,sel=0;
+function draw(){
+ if(wi===null){const e=days[key(today)];wi=e?data.plan.findIndex(w=>w[0]===e.w):0;sel=e?(today.getDay()+6)%7:0}
+ const w=data.plan[wi],R=w[5].map(t=>parse(t||""));
+ $("wbT").textContent=w[2];$("wbS").textContent=`Woche ${w[0]} von 24 · ${f(day(w,0))} bis ${f(day(w,6))}`;
+ $("wbP").disabled=!wi;$("wbN").disabled=wi===data.plan.length-1;
+ $("wbW").innerHTML=R.map((r,i)=>{const k=key(day(w,i)),ok=isDone(k);return`<button type="button" class="wb-d${k===key(today)?" now":""}${r.opt?" opt":""}" style="--c:${r.c}" data-i="${i}" aria-pressed="${i===sel}" aria-label="${DOW[i]}: ${esc(w[5][i])}${ok?", erledigt":""}"><div class="pic">${pic(r)}</div><b>${DOW[i]}</b><em>${esc(r.ty)}</em><span>${r.h?de(r.h)+" h":r.kb?"&nbsp;":"–"}</span><div class="st">${ok?"✓":""}${r.kb&&r.segs.length?KB:""}</div></button>`}).join("");
+ const d=day(w,sel),k=key(d),r=R[sel],rest=kind(w[5][sel]||"")==="rest";
+ $("wbD").innerHTML=`<div><p>${DOW[sel]}, ${f(d)}${r.opt?" · optional":""}${isDone(k)?" · erledigt":""}</p><h3>${esc(w[5][sel])}</h3><p>Wochenfokus: ${esc(w[4])}</p></div>${rest?"":`<button type="button" data-k="${k}" aria-label="Training öffnen">›</button>`}`;
+ let ez=0,al=0;for(const x of R)if(!x.opt)for(const [z,m] of x.segs)if(z!=="gap"){al+=m;if(z==="Z1"||z==="Z2")ez+=m}
+ const pct=al?Math.round(ez/al*100):null,hard=R.filter(x=>x.hard&&!x.opt).length,kb=R.filter(x=>x.kb&&!x.opt).length;
+ $("wbF").innerHTML=`<div>Umfang<span class="num">${de(w[3])} h</span>${kb}× Kraft</div><div>Locker<span class="num">${pct===null?"–":pct+" %"}</span>${pct===null?"":`<u><i style="width:${pct}%;background:var(--blue)"></i><i style="flex:1;background:var(--orange)"></i></u>`}</div><div>Hart<span class="num">${hard}</span>${hard===1?"Tag":"Tage"}</div>`;
+ const mx=Math.max(...data.plan.map(x=>+x[3]||0),1);
+ $("wbY").innerHTML=data.plan.map((x,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===wi}" aria-label="Woche ${x[0]}, ${esc(x[2])}, ${de(x[3])} Stunden"><i style="height:${Math.max(6,x[3]/mx*100)}%;background:${pc(x[2])}"></i></button>`).join("")}
+$("wbW").onclick=e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;draw()}};
+$("wbY").onclick=e=>{const b=e.target.closest("[data-w]");if(b){wi=+b.dataset.w;draw()}};
+$("wbP").onclick=()=>{wi--;draw()};$("wbN").onclick=()=>{wi++;draw()};
+return draw})();
 function renderToday(){
+ wb();
  const k0=key(today),e0=days[k0],nk=nextTrain(),hero=document.getElementById("hero");let h="";
  if(e0&&kind(e0.t)==="rest")h+=`<p class="rest">Heute ist Ruhetag. Schlafen, essen, Rad pflegen.</p>`;
  if(nk){const e=days[nk],kd=kind(e.t),isT=nk===k0,dn=isDone(nk);
