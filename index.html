@@ -424,7 +424,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
 .fm input,.fm textarea{width:100%;min-height:48px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color-scheme:dark}
 .fm textarea{min-height:112px;resize:none;display:block}.fm input[type=file]{font-size:14px}
 .fm :is(input,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.fm p,.fh{margin:0;font-size:13px;color:var(--mut)}.fm .er{color:var(--red);font-weight:600}.fm .go{--c:var(--teal);width:100%;justify-content:center}.fm .go:disabled{opacity:.5}
+.fm[hidden]{display:none}.fm p,.fh{margin:0;font-size:13px;color:var(--mut)}.fm .er{color:var(--red);font-weight:600}.fm .go{--c:var(--teal);width:100%;justify-content:center}.fm .go:disabled{opacity:.5}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nl{display:grid;gap:8px;margin-top:14px}.nk{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
 .nk p{margin:0;white-space:pre-wrap}.nk p+p{margin-top:8px}.nk .nt{color:var(--mut)}.nk .nz{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:6px}.nk .nz b{color:var(--c)}
@@ -440,7 +440,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
   <div class="dh"><h3 id="nt">Notiz an Claude</h3><button type="button" class="x" id="nx" aria-label="Schließen">×</button></div>
   <form class="fm" id="nf"><textarea id="ni" maxlength="2000" aria-label="Deine Notiz" placeholder="Zum Beispiel: Morgen kein Pendeln, lieber Rolle. Oder: Donnerstag bis Samstag Dienstreise ohne Rad."></textarea>
   <p class="er" id="ne" role="alert" hidden></p><button class="go" type="submit" id="ns">Senden</button>
-  <p>Claude liest Notizen dreimal am Tag, gegen 6:40, 12:40 und 20:40 Uhr, und passt die nächsten 7 Tage an. Größere Änderungen bekommst du hier als Vorschlag.</p></form>
+  <p id="nw"></p></form>
   <div class="nl" id="nl" aria-live="polite"></div>
  </div>
 </div>
@@ -455,6 +455,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
    <div class="f2"><label>Von<input type="date" id="zv" required></label><label>Bis<input type="date" id="zb" required></label></div>
    <p class="er" id="ze" role="alert" hidden></p><button class="go" type="submit" id="zs">Ziel speichern</button><button type="button" class="lk" id="zc" hidden>Abbrechen</button></form></section>
   <section class="blk"><h4>intervals.icu</h4><p class="fh" id="kst" style="margin-top:8px"></p><button type="button" class="lk" id="kdel"></button></section>
+  <section class="blk"><h4>Notizen sofort bearbeiten</h4><p class="fh" id="gst" style="margin-top:8px"></p><form class="fm" id="gf" style="margin-top:10px"><label>GitHub-Schlüssel<input type="password" id="gi" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="er" id="ge" role="alert" hidden></p><button class="go" type="submit" id="gs">Prüfen und speichern</button></form><button type="button" class="lk" id="gdel" hidden>Schlüssel von diesem Gerät entfernen</button></section>
  </div>
 </div>
 <div class="ov2" id="ov3" role="dialog" aria-modal="true" aria-labelledby="kt">
@@ -1177,7 +1178,7 @@ async function refresh(){
  const key=ls.get("rtpKey");if(!key){askKey();return}if(busy)return;busy=true;clearTimeout(noteT);sb.disabled=true;sb.classList.add("spin");note("Lade aus intervals.icu …");
  try{await loadPlan();const src=server||SNAP,c=RTPLive.client(key),d=await RTPLive.live(src,async p=>{const r=await c(p);if(p.includes("/events?")&&Array.isArray(r))nehmen(RTPZiele.ausEvents(r.filter(e=>(e.external_id||"").startsWith("app-"))));return r});
   liveD={base:RTPLive.base(src),data:d};jset("rtpLive",liveD);if(!server)server=src;today=new Date();today.setHours(0,0,0,0);show("");
-  note("Aktualisiert.");noteT=setTimeout(()=>note(""),8000)}
+  note("Aktualisiert.");noteT=setTimeout(()=>note(""),8000);if(wartet().length&&ls.get("rtpGh")&&Date.now()-(+ls.get("rtpGhAt")||0)>5*6e4)sofort()}
  catch(e){const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");note("");askKey("intervals.icu hat den Schlüssel nicht angenommen. Bitte prüfen und neu eingeben.")}
   else note(c==="netz"?"intervals.icu nicht erreichbar. Der bisherige Stand bleibt.":c===429?"Zu viele Abrufe. Bitte in ein paar Minuten erneut tippen.":"Laden fehlgeschlagen"+(c?" ("+c+")":"")+". Der bisherige Stand bleibt.")}
  finally{keyUI();busy=false;sb.disabled=false;sb.classList.remove("spin")}}
@@ -1204,9 +1205,9 @@ async function holen(){if(!ls.get("rtpKey"))return;try{const alt=nz.filter(n=>n.
  if(alt.some(id=>{const n=nz.find(x=>x.id===id);return n&&(n.umgesetzt||n.status!=="offen"&&!n.entscheidung)}))refresh()}catch(e){}}
 $("kNote").onclick=()=>{const los=()=>{$("ne").hidden=true;zeigN();gesehen();auf("ov5","nz");$("ni").focus();holen()};if(ls.get("rtpKey"))los();else{askKey();afterKey=los}};
 $("nf").onsubmit=async e=>{e.preventDefault();const t=$("ni").value.trim(),er=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};if(!t){er("Bitte schreib zuerst etwas.");return}
- $("ns").disabled=true;$("ns").textContent="Wird gesendet …";er("");try{await RTPZiele.senden(api(),t);$("ni").value="";$("ni").blur();nehmen(await RTPZiele.laden(api()))}catch(x){er(fehl(x))}finally{$("ns").disabled=false;$("ns").textContent="Senden"}};
+ $("ns").disabled=true;$("ns").textContent="Wird gesendet …";er("");try{await RTPZiele.senden(api(),t);$("ni").value="";$("ni").blur();nehmen(await RTPZiele.laden(api()));sofort()}catch(x){er(fehl(x))}finally{$("ns").disabled=false;$("ns").textContent="Senden"}};
 $("nl").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const n=nz[+b.dataset.n],a=b.dataset.a;if(a==="weg"&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}
- for(const x of $("nl").querySelectorAll("button"))x.disabled=true;$("ne").hidden=true;try{if(a==="weg")await RTPZiele.loeschen(api(),n);else await RTPZiele.entscheiden(api(),n.id,a==="ja");nehmen(await RTPZiele.laden(api()))}catch(x){$("ne").hidden=false;$("ne").textContent=fehl(x);zeigN()}};
+ for(const x of $("nl").querySelectorAll("button"))x.disabled=true;$("ne").hidden=true;try{if(a==="weg")await RTPZiele.loeschen(api(),n);else await RTPZiele.entscheiden(api(),n.id,a==="ja");nehmen(await RTPZiele.laden(api()));if(a==="ja")sofort()}catch(x){$("ne").hidden=false;$("ne").textContent=fehl(x);zeigN()}};
 /* Ziele */
 let zneu=null,zed=null;
 const zahl=x=>(+x).toLocaleString("de-DE"),jt=x=>String(x).split("-").reverse().map(Number).join(".");
@@ -1227,6 +1228,17 @@ $("zl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const s=zs
 $("zc").onclick=()=>form();
 $("kSet").onclick=$("kZiel").onclick=()=>{form();zeigZ();keyUI();auf("ov4","set");holen()};
 $("nx").onclick=$("sx").onclick=()=>history.back();$("ov5").onclick=e=>{if(e.target===$("ov5"))history.back()};
+/* Sofortstart: GitHub-Workflow notizen.yml in rtp-sync startet die Claude-Aufgabe; danach alle 15 s nach der Antwort sehen */
+const GH="https://api.github.com/repos/christianmuck78/rtp-sync/actions/workflows/notizen.yml",wartet=()=>nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt);
+const gh=async(k,o)=>{let r;try{r=await fetch(GH+(o?"/dispatches":""),{method:o?"POST":"GET",body:o?JSON.stringify({ref:"main"}):undefined,headers:{Authorization:"Bearer "+k,Accept:"application/vnd.github+json",...(o?{"Content-Type":"application/json"}:{})},cache:"no-store",signal:AbortSignal.timeout(20000)})}catch(e){throw{code:"netz"}}if(!r.ok)throw{code:r.status}};
+function ghUI(){const k=ls.get("rtpGh");$("gst").textContent=k?"Eingerichtet. Claude startet, sobald du eine Notiz sendest oder einen Vorschlag übernimmst.":"Ohne diesen Schlüssel liest Claude Notizen gegen 6:40, 12:40 und 20:40 Uhr.";$("gf").hidden=!!k;$("gdel").hidden=!k;
+ $("nw").textContent=(k?"Claude bearbeitet deine Notiz sofort":"Claude liest Notizen gegen 6:40, 12:40 und 20:40 Uhr")+" und passt die nächsten 7 Tage an. Größere Änderungen bekommst du hier als Vorschlag."}
+let pollT=0;function warten(bis){clearTimeout(pollT);pollT=setTimeout(async()=>{await holen();if(!wartet().length)return;if(Date.now()<bis)warten(bis);else meld("Noch keine Antwort. Claude liest die Notiz spätestens beim nächsten festen Lauf.")},15000)}
+const meld=t=>{note(t);if(isOn("ov5")){$("ne").hidden=!t;$("ne").textContent=t}};
+async function sofort(){const k=ls.get("rtpGh");if(!k)return;ls.set("rtpGhAt",String(Date.now()));try{await gh(k,true);warten(Date.now()+5*6e4)}
+ catch(e){ls.set("rtpGhAt","");if(e.code===401){ls.set("rtpGh","");ghUI()}meld(e.code===401?"Gespeichert, aber der GitHub-Schlüssel gilt nicht mehr. Bitte in den Einstellungen neu eingeben.":"Gespeichert, aber der Sofortstart hat nicht geklappt"+(e.code?" ("+e.code+")":"")+". Claude liest die Notiz beim nächsten festen Lauf.")}}
+$("gf").onsubmit=async e=>{e.preventDefault();const v=$("gi").value.trim();if(!v)return;const f=x=>{$("ge").hidden=!x;$("ge").textContent=x||""};f("");$("gs").disabled=true;try{await gh(v);ls.set("rtpGh",v);$("gi").value="";ghUI();if(wartet().length)sofort()}catch(x){f(x.code===401?"GitHub hat den Schlüssel nicht angenommen.":x.code===404||x.code===403?"Der Schlüssel hat keinen Zugriff auf rtp-sync. Bitte Repository und Recht „Actions: Read and write“ prüfen.":"GitHub nicht erreichbar. Bitte später noch einmal versuchen.")}finally{$("gs").disabled=false}};
+$("gdel").onclick=()=>{ls.set("rtpGh","");ghUI()};ghUI();
 keyUI();dot();if(nz.some(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt))holen();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nz.some(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt))holen()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
