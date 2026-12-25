@@ -349,11 +349,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .ov2.on{display:flex}
 .anim{background:var(--bg);border-radius:14px;max-width:560px;width:100%;padding:16px 18px 18px;box-shadow:0 10px 40px rgb(0 0 0/.35)}
 .anim svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px;margin:10px 0}
-.anim .st{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.anim .hd{fill:var(--ink)}
-.anim .kb{fill:var(--red)}.anim .kbh{stroke:var(--red);stroke-width:4;fill:none}
-.anim .gr{stroke:var(--mut);stroke-width:2}.anim .bn{fill:var(--line)}
-.anim .ph{font:600 13px Inter,sans-serif;fill:var(--mut)}
+.anim .st{stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;fill:none}
+.anim .ha{stroke:var(--soft);stroke-linecap:round;stroke-linejoin:round;fill:none}
+.anim .hd{fill:var(--ink)}.anim .hc{fill:var(--ink);stroke:var(--soft);stroke-width:2.5}
+.anim .st.far{stroke:#7b8494}.anim .hd.far{fill:#7b8494}.anim .st.mu{stroke:var(--teal)}.anim .hd.mu{fill:var(--teal)}.anim .st.fm{stroke:#1f8279}
+.anim .kbell path{stroke:var(--red);stroke-width:3.6;fill:none;stroke-linejoin:round}.anim .kbell circle,.anim .kbell rect{fill:var(--red)}
+.anim .kbell.far path{stroke:#a12a37}.anim .kbell.far circle,.anim .kbell.far rect{fill:#a12a37}
+.anim .gr{stroke:#4a5160;stroke-width:2}.anim .bn{stroke:#4a5160;stroke-width:5;stroke-linecap:round}.anim .bt{fill:#5d6470}
+.anim .gd{stroke:var(--orange);stroke-width:2;stroke-dasharray:5 5;fill:none}
+.anim .ph{font:600 11.5px Inter,sans-serif;fill:var(--ink)}
+.actl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)}.actl .btn{min-width:88px}.actl i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--teal);margin-right:6px}
 .cues{margin:0;padding-left:18px;font-size:15px}
 .ext{font-size:13px;color:var(--mut);margin-top:8px}
 .ext a{color:inherit}
@@ -361,7 +366,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <div class="ov2" id="ov2" role="dialog" aria-modal="true" aria-labelledby="at">
  <div class="anim">
   <div class="dh"><div><h3 id="at">Übung</h3><div class="meta" id="am"></div></div><button class="x" id="ax" aria-label="Animation schließen">×</button></div>
-  <svg id="asvg" viewBox="0 -30 320 250" role="img" aria-label="Bewegungsablauf als Animation"></svg>
+  <svg id="asvg" viewBox="30 8 260 222" role="img" aria-label="Bewegungsablauf als Animation"></svg>
+  <div class="actl"><button type="button" class="btn" id="apl">Pause</button><button type="button" class="btn" id="asp" aria-pressed="false">½ Tempo</button><span id="amu"><i></i>arbeitet vor allem</span></div>
   <ul class="cues" id="ac"></ul>
   <div class="ext" id="ae"></div>
  </div>
@@ -628,75 +634,133 @@ function kbFor(t,w){
 }
 function vidFor(n){for(const [re,u,src,isV] of VIDEOS)if(re.test(n))return{u,src,isV};return null}
 
-/* own exercise animations: poses with IK limbs, side view facing right, ground y=200 */
-const ST=[[150,200,"f"],[156,200,"f"]];
-const P=(hip,sh,feet,hands,kb,kb2)=>({hip,sh,feet,hands,kb,kb2});
+/* own exercise animations: side view facing right, ground y=200, fixed bone lengths; checked for reach and floor contact.
+   Pose: r=[x,y] root (an.root: hip|sh|an), a=torso angle hip→shoulder, hd=head tilt, ln/lf=near/far leg, hn/hf=near/far arm, q/q2=kettlebell angle, g=guide line.
+   Limb: ["w",x,y(,foot angle)] world, ["p",angle,reach 0–1(,foot angle)] from joint, ["e",ex,ey,x,y] explicit. Angles in degrees, 0=right, 90=down.
+   k: [pose, hold s, move s, label hold, label move]; missing pose fields come from an.d */
+const BONE={tor:49,th:42,sk:42,ua:32,fa:35};
+const flat=[["w",150,193,0],["w",155,193,0]];
+const GAIT=(t,kf)=>{const T=1.15,s=23,u=(t/T)%1,leg=v=>{v=(v+1)%1;if(v<.6){const w=v/.6,l=Math.max(0,(w-.6)/.4);return["w",150+s-2*s*w,193-9*l*l,w<.12?-16*(1-w/.12):34*l*l]}
+  const w=(v-.6)/.4,e=w*w*(3-2*w);return["w",150-s+2*s*e,193-9*(1-w)**2-15*Math.sin(Math.PI*w)*(1-w*.35),34*(1-w)*(1-w)-16*w*w]};
+ const c=Math.cos(4*Math.PI*(u-.3)),sw=Math.cos(2*Math.PI*u);
+ return{r:[150,110.3+(1-c)*1.2],a:271,ln:leg(u),lf:leg(u+.5),hn:["p",91+sw*2,.99],hf:kf?["p",91-sw*2,.99]:["p",90-sw*18,.96],q:90,q2:90,walk:t*2*s/(.6*T)}};
+const FRONT={
+ halo:t=>{const T=2.6,n=t/T,dir=Math.floor(n/2)%2?-1:1,th=2*Math.PI*(n%1)*dir,x=160+21*Math.sin(th),y=47+26*Math.cos(th);
+  return{hip:[160,111],sh:[160,60],hl:[x-4,y],hr:[x+4,y],kb:[x,y,-90+th*180/Math.PI],back:Math.cos(th)<-.05,lab:dir>0?"Eng um den Kopf kreisen":"Richtung wechseln"}},
+ mill:t=>{const T=6.4;t%=T;const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x),w=e((t-.6)/2.6)-e((t-4)/1.8),q=72*w,hip=[160-11*w,112+2*w],sh=[hip[0]+51*Math.sin(q*RAD),hip[1]-51*Math.cos(q*RAD)],v=[17*Math.cos(q*RAD),17*Math.sin(q*RAD)],m=[sh[0]-3*Math.sin(q*RAD),sh[1]+3*Math.cos(q*RAD)],hl=[m[0]-v[0],m[1]-v[1]-64.9],hr=[m[0]+v[0]+4-4*w,m[1]+v[1]+64.7];
+  return{hip,sh,tilt:q,wide:26,hl,hr,kb:[...hl,128],lab:t<.6?"Glocke senkrecht über der Schulter":t<3.2?"Hüfte zur Seite schieben, einatmen":t<4?"Hand am Unterschenkel, Blick hoch":"Aufrichten, ausatmen"}},
+ hips:t=>{const th=2*Math.PI*t/2.2,hx=160+11*Math.sin(th),hy=112+2.5*Math.cos(th);
+  return{hip:[hx,hy],sh:[160-3*Math.sin(th),61],hl:[hx-14,hy-6],hr:[hx+14,hy-6],lab:"Große, lockere Kreise"}}};
 const ANIM={
- halo:{t:"Halo",c:["Glocke an den Hörnern halten, eng um den Kopf führen","Rumpf fest, Hüfte bleibt ruhig","Richtung nach der Hälfte wechseln"],k:[
-  [P([150,110],[150,52],ST,[[174,74,"d"],[172,76,"d"]],[180,78]),.1,.6],[P([150,110],[150,52],ST,[[168,20,"d"],[166,22,"d"]],[172,16]),.1,.6],
-  [P([150,110],[150,52],ST,[[138,16,"u"],[136,18,"u"]],[132,14]),.1,.6],[P([150,110],[150,52],ST,[[134,54,"u"],[132,56,"u"]],[128,60]),.1,.6]]},
- swing:{t:"Swing beidhändig",c:["Hüfte nach hinten schieben, Rücken gerade","Explosiv aus der Hüfte nach vorn strecken","Arme sind nur Seile, Glocke schwebt auf Brusthöhe"],k:[
-  [P([122,120],[172,84],ST,[[134,164,"d"],[138,166,"d"]],"h"),.15,.55],[P([150,110],[150,52],ST,[[212,56,"d"],[212,58,"d"]],"h"),.2,.55]]},
- goblet:{t:"Goblet Squat",c:["Glocke dicht an der Brust","3 Sekunden runter, unten 1 Sekunde halten","Knie zeigen über die Zehen, Fersen bleiben unten"],k:[
-  [P([150,110],[152,52],[[160,200,"f"],[166,200,"f"]],[[172,86,"fd"],[172,88,"fd"]],[180,90]),.4,1.6],[P([124,160],[152,108],[[160,200,"f"],[166,200,"f"]],[[174,134,"fd"],[174,136,"fd"]],[182,138]),.6,.9]]},
- bss:{t:"Bulgarian Split Squat",c:["Hinterer Fuß auf der Bank, vorderer Fuß weit vorn","Senkrecht nach unten, vorderes Knie stabil","Druck über die vordere Ferse nach oben"],bench:[48,150,54,50],k:[
-  [P([148,112],[150,54],[[190,200,"f"],[96,150,"d"]],[[150,168,"b"],[154,170,"b"]],"h","h1"),.3,1.3],[P([140,150],[146,92],[[190,200,"f"],[96,150,"d"]],[[146,186,"b"],[150,188,"b"]],"h","h1"),.4,.9]]},
- rdl:{t:"Einbeiniges Kreuzheben",c:["Standbein leicht gebeugt, Hüfte nach hinten","Oberkörper und freies Bein bilden eine Linie","Hüfte bleibt gerade, nicht aufdrehen"],k:[
-  [P([150,110],[150,52],[[150,200,"f"],[156,190,"b"]],[[150,170,"b"],[154,170,"b"]],"h"),.3,1.4],[P([150,114],[208,104],[[150,200,"f"],[62,108,"d"]],[[210,168,"b"],[214,168,"b"]],"h"),.5,1]]},
- row:{t:"Einarmiges Rudern",c:["Ausfallschritt, Oberkörper weit nach vorn, Rücken gerade","Ellbogen eng am Körper nach hinten ziehen","Oben kurz halten, langsam ablassen"],k:[
-  [P([140,122],[196,100],[[180,200,"f"],[108,200,"f"]],[[200,162,"b"],[180,150,"d"]],"h"),.3,.8],[P([140,122],[196,100],[[180,200,"f"],[108,200,"f"]],[[178,112,"u"],[180,150,"d"]],"h"),.4,1]]},
- suit:{t:"Suitcase Carry",c:["Eine Glocke seitlich tragen, Schultern waagerecht","Aufrecht bleiben, nicht zur Glocke kippen","Ruhige, kurze Schritte"],k:[
-  [P([150,110],[150,52],[[128,200,"f"],[172,200,"f"]],[[150,168,"b"],[152,168,"b"]],"h"),0,.5],[P([150,108],[150,50],[[150,196,"f"],[150,200,"f"]],[[150,166,"b"],[152,166,"b"]],"h"),0,.5],
-  [P([150,110],[150,52],[[172,200,"f"],[128,200,"f"]],[[150,168,"b"],[152,168,"b"]],"h"),0,.5],[P([150,108],[150,50],[[150,200,"f"],[150,196,"f"]],[[150,166,"b"],[152,166,"b"]],"h"),0,.5]]},
- tgu:{t:"Turkish Get-up",c:["Arm mit der Glocke immer senkrecht, Blick zur Glocke","Langsam Phase für Phase: Ellbogen, Hand, Brücke, Knie, Stand","Rückweg genauso kontrolliert"],k:[
-  [P([140,188],[80,190],[[196,198,"u"],[200,196,"u"]],[[82,118,"b"],[60,196,"b"]],"h"),.6,1],[P([138,190],[98,150],[[196,198,"u"],[200,196,"u"]],[[100,82,"b"],[64,196,"b"]],"h"),.6,1],
-  [P([130,140],[126,82],[[170,200,"f"],[70,198,"d"]],[[128,14,"b"],[102,150,"b"]],"h"),.6,1],[P([140,110],[140,52],[[132,200,"f"],[150,200,"f"]],[[142,-14,"b"],[140,168,"b"]],"h"),.8,1],
-  [P([130,140],[126,82],[[170,200,"f"],[70,198,"d"]],[[128,14,"b"],[102,150,"b"]],"h"),.5,1],[P([138,190],[98,150],[[196,198,"u"],[200,196,"u"]],[[100,82,"b"],[64,196,"b"]],"h"),.5,1]]},
- bridge:{t:"Hip Thrust / Glute Bridge",c:["Glocke auf der Hüfte festhalten","Hüfte hochdrücken, bis Schulter, Hüfte und Knie eine Linie bilden","Oben 2 Sekunden halten"],k:[
-  [P([150,188],[84,192],[[202,200,"u"],[206,200,"u"]],[[146,178,"d"],[148,178,"d"]],[150,174]),.3,.8],[P([150,152],[84,190],[[202,200,"u"],[206,200,"u"]],[[146,142,"d"],[148,142,"d"]],[150,138]),1.8,1]]},
- deadbug:{t:"Dead Bug mit Kettlebell",c:["Glocke mit gestreckten Armen über der Brust","Ein Bein langsam strecken, unterer Rücken bleibt am Boden","Ausatmen beim Strecken, Seiten wechseln"],k:[
-  [P([160,188],[96,190],[[200,150,"u"],[204,152,"u"]],[[100,124,"b"],[104,124,"b"]],[102,116]),.4,1.2],[P([160,188],[96,190],[[244,184,"u"],[204,152,"u"]],[[100,124,"b"],[104,124,"b"]],[102,116]),.6,1.2]]},
- side:{t:"Seitstütz",c:["Ellbogen genau unter der Schulter","Hüfte hoch, Körper eine gerade Linie","Ruhig atmen, 30–45 Sekunden halten"],k:[
-  [P([160,170],[92,150],[[236,198,"f"],[238,194,"f"]],[[124,198,"bd"],[156,168,"u"]],null),1.2,1],[P([160,176],[92,152],[[236,198,"f"],[238,194,"f"]],[[124,198,"bd"],[156,174,"u"]],null),.3,1]]},
- push:{t:"Liegestütz an den Kettlebell-Griffen",c:["Hände auf den Griffen, Handgelenke gerade","Körper als Brett, Ellbogen schräg nach hinten","Brust bis knapp über die Griffe"],k:[
-  [P([160,142],[90,116],[[236,200,"u"],[238,200,"u"]],[[86,176,"fu"],[90,176,"fu"]],[84,188],[90,188]),.3,1],[P([166,170],[98,158],[[236,200,"u"],[238,200,"u"]],[[86,176,"fu"],[90,176,"fu"]],[84,188],[90,188]),.3,.8]]},
- farmer:{t:"Farmer's Carry",c:["Je eine Glocke pro Hand, 20 kg und 12 kg","Schultern zurück, aufrecht gehen","Seiten nach jeder Strecke tauschen"],k:null}
+ warm:{t:"Aufwärmen",c:["Halo: Glocke eng um den Kopf, Rumpf fest, dann Richtung wechseln","Hüftkreisen: große, lockere Kreise in beide Richtungen","Swings: leicht, aus der Hüfte, zum Schluss 10 Stück"],seq:[["halo",10.4],["hips",6.6],["swing",6.4]]},
+ halo:{t:"Halo",c:["Glocke an den Hörnern halten, eng um den Kopf führen","Rumpf fest, Hüfte bleibt ruhig","Richtung regelmäßig wechseln"],front:"halo"},
+ hips:{t:"Hüftkreisen",c:["Große, lockere Kreise","Oberkörper bleibt ruhig"],front:"hips"},
+ mill:{t:"Windmill",c:["Arm mit der Glocke bleibt senkrecht, Blick zur Glocke","Hüfte zur Glockenseite schieben, Rücken lang, Beine fast gestreckt","Freie Hand gleitet am Bein nach unten"],front:"mill",v:[35,-32,250,262]},
+ swing:{t:"Swing beidhändig",c:["Hüfte nach hinten schieben, Rücken gerade, Knie nur leicht gebeugt","Explosiv aus der Hüfte strecken, oben Po und Bauch fest","Arme sind nur Seile, Glocke schwebt auf Brusthöhe"],m:["gl","th"],kb:[["n",1]],mid:1,d:{ln:flat[0],lf:flat[1]},k:[
+  [{r:[123,122],a:320,hd:-8,hn:["p",113,1],hf:["p",113,1],q:128},.05,.36,"Hüfte weit nach hinten","Hüfte explosiv strecken"],
+  [{r:[145,111],a:279,hn:["p",62,1],hf:["p",62,1],q:66},0,.4,"","Hüfte explosiv strecken"],
+  [{r:[149,109.5],a:269,hn:["p",6,1],hf:["p",6,1],q:4},.08,.42,"Glocke schwebt","Fallen lassen"],
+  [{r:[147,110],a:273,hn:["p",64,1],hf:["p",64,1],q:62},0,.34,"","Hüfte weit nach hinten"]]},
+ goblet:{t:"Goblet Squat",c:["Glocke dicht an der Brust, Ellbogen nach unten","3 Sekunden runter, unten 1 Sekunde halten","Knie zeigen über die Zehen, Fersen bleiben unten"],m:["th","gl"],kb:[["n",1]],d:{ln:flat[0],lf:flat[1],q:90},k:[
+  [{r:[149,110],a:272,hn:["p",48,.4],hf:["p",46,.42]},.5,3,"Aufrecht stehen","3 Sekunden runter, einatmen"],
+  [{r:[129,160],a:295,hd:-14,hn:["p",52,.4],hf:["p",50,.42]},1,1.2,"1 Sekunde halten","Hoch, ausatmen"]]},
+ bss:{t:"Bulgarian Split Squat",c:["Hinterer Fuß auf der Bank, vorderer Fuß weit vorn","Senkrecht nach unten, vorderes Knie bleibt stabil","Druck über die vordere Ferse nach oben"],m:["th","gl"],bench:[56,158,50,42],kb:[["n",.85],["f",.85]],d:{ln:["w",188,193,0],lf:["w",93,153,172],hn:["p",90,.99],hf:["p",87,.99],q:90,q2:90},k:[
+  [{r:[156,118],a:276},.4,2.2,"Gewicht auf dem vorderen Bein","Senkrecht runter, einatmen"],
+  [{r:[150,155],a:283},.4,1.2,"Hinteres Knie knapp über dem Boden","Über die Ferse hoch, ausatmen"]]},
+ rdl:{t:"Einbeiniges Kreuzheben",c:["Standbein leicht gebeugt, Hüfte nach hinten schieben","Oberkörper und freies Bein bilden eine Linie","Hüfte bleibt gerade, nicht aufdrehen"],m:["gl","thf"],kb:[["n",1]],line:["hd","ann"],d:{lf:["w",150,193,0],q:90},k:[
+  [{r:[150,110.5],a:271,ln:["p",92,.97,4],hn:["p",90,.99],hf:["p",92,.99],g:0},.4,2.4,"Aufrecht, Gewicht auf einem Bein","Hüfte zurück, Bein und Rücken kippen"],
+  [{r:[139,116],a:345,ln:["p",166,1,84],hn:["p",90,.99],hf:["p",96,.9],g:1},.7,1.5,"Eine Linie von Kopf bis Fuß","Hüfte nach vorn, aufrichten"]]},
+ row:{t:"Einarmiges Rudern",c:["Ausfallschritt, freie Hand auf dem vorderen Oberschenkel, Rücken gerade","Ellbogen eng am Körper nach hinten ziehen","Oben kurz halten, langsam ablassen"],m:["tor","ua"],kb:[["n",1]],line:["hd","hip"],d:{r:[130,124],a:335,ln:["w",110,193,0],lf:["w",168,193,0],hf:["w",168,143],q:90},k:[
+  [{hn:["w",174,167],g:1},.3,.9,"Arm lang, Rücken gerade","Ellbogen nach hinten ziehen"],
+  [{hn:["w",152,124],g:1},.5,1.6,"Kurz halten","Langsam ablassen"]]},
+ suit:{t:"Suitcase Carry",c:["Eine Glocke seitlich tragen, Schultern waagerecht","Aufrecht bleiben, nicht zur Glocke kippen","Ruhige, kurze Schritte"],m:["core"],kb:[["n",1]],fn:t=>GAIT(t,0),lab:"Aufrecht gehen, Glocke bleibt ruhig"},
+ farmer:{t:"Farmer's Carry",c:["Je eine Glocke pro Hand, 20 kg und 12 kg","Schultern zurück, aufrecht gehen","Seiten nach jeder Strecke tauschen"],m:["core","fa"],kb:[["n",1],["f",.85]],fn:t=>GAIT(t,1),lab:"Schultern zurück, Arme lang"},
+ tgu:{t:"Turkish Get-up",c:["Arm mit der Glocke immer senkrecht, Blick zur Glocke","Schritt für Schritt: Ellbogen, Hand, Hüfte hoch, Knie, Stand","Rückweg genauso kontrolliert"],m:["core","ua"],v:[50,-32,250,262],kb:[["n",.85]],rev:1,d:{hn:["p",270,1],q:128},k:[
+  [{r:[150,190],a:180,ln:["w",196,193,0],lf:["w",232,192,-78],hf:["w",167,195]},.7,1.3,"Liegen, Arm senkrecht","1. Auf den Ellbogen rollen"],
+  [{r:[150,190],a:218,ln:["w",196,193,0],lf:["w",232,192,-78],hf:["w",126,196]},.6,1.1,"Ellbogen","2. Auf die Hand stützen"],
+  [{r:[150,189],a:250,ln:["w",196,193,0],lf:["w",232,192,-78],hf:["w",100,196]},.6,1.1,"Hand","3. Hüfte hoch"],
+  [{r:[158,163],a:216,ln:["w",196,193,0],lf:["w",232,192,-70],hf:["w",100,196]},.6,.8,"Hüfte hoch","4. Bein nach hinten durchziehen"],
+  [{r:[156,159],a:212,ln:["w",195,193,0],lf:["w",168,178,20],hf:["w",100,196]},0,.5,"","4. Bein nach hinten durchziehen"],
+  [{r:[153,157],a:210,ln:["w",193,193,0],lf:["w",130,179,95],hf:["w",100,196]},0,.5,"","4. Bein nach hinten durchziehen"],
+  [{r:[151,155],a:208,ln:["w",192,193,0],lf:["w",107,193,176],hf:["w",100,196]},.5,1.2,"Knie am Boden","5. Oberkörper aufrichten"],
+  [{r:[151,154],a:270,ln:["w",192,193,0],lf:["w",107,193,176],hf:["w",135,168]},.6,1.3,"Kniestand","6. Aufstehen"],
+  [{r:[176,132],a:280,ln:["w",192,193,0],lf:["w",138,181,62],hf:["w",168,142]},0,.8,"","6. Aufstehen"],
+  [{r:[188,110.5],a:270,ln:["w",192,193,0],lf:["w",186,193,0],hf:["w",184,125]},1,1.3,"Stand, dann Rückweg","6. Aufstehen"]]},
+ bridge:{t:"Hip Thrust / Glute Bridge",c:["Glocke auf der Hüfte festhalten, Fersen unter den Knien","Hüfte hochdrücken, bis Schulter, Hüfte und Knie eine Linie bilden","Oben 2 Sekunden halten"],m:["gl","th"],kb:[["n",1]],v:[30,66,260,164],root:"sh",line:["sh","knn"],d:{r:[101,190],ln:["w",182,193,0],lf:["w",186,193,0]},k:[
+  [{a:180,hn:["e",130,192,135,169],hf:["e",132,192,135,169],q:6,g:0},.4,1.1,"Rücken und Hüfte am Boden","Hüfte hochdrücken, ausatmen"],
+  [{a:153,hd:27,hn:["e",129,190,123,156],hf:["e",131,190,123,156],q:-27,g:1},2,1.5,"2 Sekunden halten","Langsam ablassen"]]},
+ deadbug:{t:"Dead Bug mit Kettlebell",c:["Glocke mit gestreckten Armen über der Brust","Ein Bein langsam strecken, unterer Rücken bleibt am Boden","Ausatmen beim Strecken, Seiten wechseln"],m:["core"],v:[30,66,260,164],kb:[["n",.85]],d:{r:[160,190],a:180,hn:["p",270,.995],hf:["p",272,.995],q:-90,ln:["w",202,149,-80],lf:["w",205,151,-80]},k:[
+  [{},.4,1.6,"Knie über der Hüfte","Bein strecken, ausatmen"],[{ln:["w",243,183,-70]},.6,1.4,"Unterer Rücken bleibt am Boden","Zurück, einatmen"],
+  [{},.4,1.6,"Knie über der Hüfte","Anderes Bein strecken, ausatmen"],[{lf:["w",243,183,-70]},.6,1.4,"Unterer Rücken bleibt am Boden","Zurück, einatmen"]]},
+ side:{t:"Seitstütz",c:["Ellbogen genau unter der Schulter","Hüfte hoch, Körper eine gerade Linie","Ruhig atmen, 30–45 Sekunden halten"],m:["core"],v:[30,66,260,164],root:"sh",line:["hd","ann"],d:{r:[96,163],hf:["e",96,195,108,197]},k:[
+  [{a:204,ln:["p",4.6,1,-62],lf:["p",6,1,-50],hn:["e",121,150,137,175],g:0},.5,1.2,"Ellbogen unter der Schulter","Hüfte hochdrücken"],
+  [{a:192,ln:["p",11.8,1,-62],lf:["p",13,1,-50],hn:["e",121,141,141,164],g:1},4,1.4,"Halten und ruhig atmen","Ablassen"]]},
+ push:{t:"Liegestütz an den Kettlebell-Griffen",c:["Hände auf den Griffen, Handgelenke gerade","Körper als Brett, Ellbogen schräg nach hinten","Brust bis knapp über die Griffe"],m:["ua","tor"],v:[30,66,260,164],root:"an",line:["hd","ann"],fix:[[219,174,1],[225,174,.99]],d:{r:[104,183],hn:["w",219,173],hf:["w",225,173]},k:[
+  [{a:326,ft:72,g:1},.3,1.8,"Körper ist ein Brett","Langsam runter, einatmen"],
+  [{a:349,ft:84,g:1},.3,1,"Brust knapp über den Griffen","Hochdrücken, ausatmen"]]}
 };
-ANIM.farmer.k=ANIM.suit.k.map(([p,h,t])=>[{...p,kb2:"h1"},h,t]);
-const AMAP=[[/halo/i,"halo"],[/swing/i,"swing"],[/goblet squat/i,"goblet"],[/bulgarian/i,"bss"],[/kreuzheben|rdl/i,"rdl"],[/rudern/i,"row"],[/suitcase/i,"suit"],[/turkish/i,"tgu"],[/hip thrust|glute bridge/i,"bridge"],[/dead bug/i,"deadbug"],[/seitstütz/i,"side"],[/liegestütz/i,"push"],[/farmer/i,"farmer"]];
+const AMAP=[[/halo.*hüftkreis|aufwärm/i,"warm"],[/halo/i,"halo"],[/windmill/i,"mill"],[/swing/i,"swing"],[/goblet squat/i,"goblet"],[/bulgarian/i,"bss"],[/kreuzheben|rdl/i,"rdl"],[/rudern/i,"row"],[/suitcase/i,"suit"],[/turkish/i,"tgu"],[/hip thrust|glute bridge/i,"bridge"],[/dead bug/i,"deadbug"],[/seitstütz/i,"side"],[/liegestütz/i,"push"],[/farmer/i,"farmer"]];
 const animFor=n=>{for(const [re,k] of AMAP)if(re.test(n))return k;return null};
-function ik(a,t,l1,l2,pref){
- const dx=t[0]-a[0],dy=t[1]-a[1];let d=Math.hypot(dx,dy)||1;const dd=Math.min(d,l1+l2-.5);
- const base=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dd*dd-l2*l2)/(2*l1*dd))));
- const c=[base+al,base-al].map(g=>[a[0]+l1*Math.cos(g),a[1]+l1*Math.sin(g)]);
- const V={f:[1,0],b:[-1,0],u:[0,-1],d:[0,1],fd:[1,1],bd:[-1,1],fu:[1,-1],bu:[-1,-1]}[pref]||[0,1];const sc=p=>V[0]*p[0]+V[1]*p[1];
- const j=sc(c[0])>=sc(c[1])?c[0]:c[1];const e=[a[0]+dx/d*dd,a[1]+dy/d*dd];return[j,e];
-}
-const lerp=(a,b,f)=>Array.isArray(a)?a.map((v,i)=>typeof v==="number"?v+(b[i]-v)*f:(Array.isArray(v)?lerp(v,b[i],f):b[i])):(typeof a==="number"&&typeof b==="number"?a+(b-a)*f:b);
-function drawPose(p,an){
- const L=(a,b)=>`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
- const {hip,sh}=p;const ux=sh[0]-hip[0],uy=sh[1]-hip[1],ul=Math.hypot(ux,uy)||1;const head=[sh[0]+ux/ul*17,sh[1]+uy/ul*17];
- let path=L(hip,sh),ends=[];
- for(const f of p.feet){const [k,e]=ik(hip,f,46,46,f[2]);path+=L(hip,k)+L(k,e)}
- p.hands.forEach(h=>{const [el,e]=ik(sh,h,34,32,h[2]);path+=L(sh,el)+L(el,e);ends.push([el,e])});
- const kbAt=k=>{if(!k)return null;if(Array.isArray(k))return k;const [el,e]=ends[k==="h1"?1:0];const dx=e[0]-el[0],dy=e[1]-el[1],d=Math.hypot(dx,dy)||1;return[e[0]+dx/d*9,e[1]+dy/d*9]};
- const kbs=[kbAt(p.kb),kbAt(p.kb2)].filter(Boolean).map(k=>`<path class="kbh" d="M${k[0]-6} ${k[1]-6}Q${k[0]} ${k[1]-15} ${k[0]+6} ${k[1]-6}"/><circle class="kb" cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="9"/>`).join("");
- const bench=an.bench?`<rect class="bn" x="${an.bench[0]}" y="${an.bench[1]}" width="${an.bench[2]}" height="${an.bench[3]}" rx="4"/>`:"";
- return`<line class="gr" x1="10" y1="203" x2="310" y2="203"/>${bench}<path class="st" d="${path}"/><circle class="hd" cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="12"/>${kbs}`;
-}
+const RAD=Math.PI/180,pol=(p,g,l)=>[p[0]+l*Math.cos(g*RAD),p[1]+l*Math.sin(g*RAD)];
+/* two-bone IK; side +1 = knee (forward), -1 = elbow (backward) */
+function ik(a,t,l1,l2,side){const dx=t[0]-a[0],dy=t[1]-a[1],d=Math.hypot(dx,dy)||1,dd=Math.max(Math.abs(l1-l2)+.5,Math.min(d,l1+l2-.01)),x=dx/d,y=dy/d,m=(l1*l1-l2*l2+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,l1*l1-m*m))*side;
+ return[[a[0]+x*m+y*h,a[1]+y*m-x*h],[a[0]+x*dd,a[1]+y*dd],Math.abs(d-dd)]}
+/* key times with holds; smooth curves through all keys, standstill at turning points */
+function keysOf(an){if(an.K)return an.K;let k=an.k.map(([p,...r])=>[{hd:0,g:0,...an.d,...p},...r]);
+ if(an.rev){const b=k.slice(1,-1).reverse().map((x,i)=>{const n=k.length-2-i;return[x[0],x[1],k[n-1][2],x[3],k[n-1][4]]});const l=k[k.length-1];l[2]=k[k.length-2][2];l[4]=k[k.length-2][4];k=[...k,...b]}
+ const K=[];let t=0;for(const [p,h,m,lh,lm] of k){if(h){K.push({t,p,lab:lh});t+=h}K.push({t,p,lab:lm});t+=m}
+ K.T=t;return an.K=K}
+function mix(K,i,u,get){const n=K.length,P=j=>get(K[(j+n)%n].p),D=j=>(K[(j+1+n)%n].t-K[(j+n)%n].t+K.T)%K.T||K.T,b=P(i);
+ if(Array.isArray(b))return b.map((v,j)=>typeof v==="number"?mix(K,i,u,p=>get(p)[j]):v);
+ const c=P(i+1),h=D(i),s=j=>(P(j+1)-P(j))/D(j),tg=j=>{const x=s(j-1),y=s(j);return x*y<=0?0:2*x*y/(x+y)},m0=tg(i)*h,m1=tg(i+1)*h,u2=u*u,u3=u2*u;
+ return(2*u3-3*u2+1)*b+(u3-2*u2+u)*m0+(3*u2-2*u3)*c+(u3-u2)*m1}
+function poseAt(an,t,snap){if(an.fn)return{...an.fn(t),lab:an.lab};const K=keysOf(an);t%=K.T;let i=K.length-1;while(K[i].t>t)i--;
+ const e=(K[i+1]?.t??K.T),u=snap?0:(t-K[i].t)/(e-K[i].t),o={lab:K[i].lab};for(const f of Object.keys(K[i].p))o[f]=mix(K,i,u,p=>p[f]);return o}
+function joints(an,p){const B=BONE;let hip,sh,err=0;
+ if(an.root==="sh"){sh=p.r;hip=pol(sh,p.a+180,B.tor)}else if(an.root==="an"){hip=pol(p.r,p.a,B.th+B.sk);sh=pol(hip,p.a,B.tor)}else{hip=p.r;sh=pol(hip,p.a,B.tor)}
+ const J={hip,sh,hd:pol(sh,p.a+(p.hd||0),21)};
+ for(const s of["n","f"]){const l=an.root==="an"?["w",p.r[0]+0,p.r[1],p.ft]:p["l"+s],g=l[0]==="p"?pol(hip,l[1],l[2]*(B.th+B.sk-.01)):[l[1],l[2]];
+  const[k,e,x]=ik(hip,g,B.th,B.sk,1);J["kn"+s]=k;J["an"+s]=e;J["fo"+s]=l[3];err=Math.max(err,x);
+  const h=p["h"+s];if(h[0]==="e"){J["el"+s]=[h[1],h[2]];J["ha"+s]=[h[3],h[4]]}else{const q=h[0]==="p"?pol(sh,h[1],h[2]*(B.ua+B.fa-.01)):[h[1],h[2]],[c,f,y]=ik(sh,q,B.ua,B.fa,-1);J["el"+s]=c;J["ha"+s]=f;err=Math.max(err,y)}}
+ for(const j of["knn","knf","eln","elf"])J[j]=[J[j][0],Math.min(J[j][1],194)];
+ J.err=err;return J}
+const pt=a=>a[0].toFixed(1)+" "+a[1].toFixed(1),seg=(c,w,...p)=>`<path class="${c}" stroke-width="${w}" d="M${p.map(pt).join("L")}"/>`;
+const bell=(g,q,s,far)=>`<g class="kbell${far?" far":""}" transform="translate(${pt(g)}) rotate(${(q-90).toFixed(1)}) scale(${s})"><path d="M-6.5 10L-7.5 3Q-8-2-3-2H3Q8-2 7.5 3L6.5 10"/><circle cy="17" r="9.5"/><rect x="-6" y="23" width="12" height="4" rx="1"/></g>`;
+const footP=(a,f)=>[[-5,4.5],[14,4.5]].map(([x,y])=>{const c=Math.cos(f*RAD),s=Math.sin(f*RAD);return[a[0]+x*c-y*s,a[1]+x*s+y*c]});
+const txt=l=>l?`<text class="ph" x="160" y="221" text-anchor="middle">${esc(l)}</text>`:"";
+function drawSide(p,an){const J=joints(an,p),M=new Set(an.m||[]),c=(n,s)=>(s==="f"?(M.has(n+"f")?"st fm":"st far"):M.has(n)?"st mu":"st");
+ const leg=s=>{const f=footP(J["an"+s],J["fo"+s]);return seg("ha",17,J.hip,J["kn"+s],J["an"+s])+seg(c("sk",s),10,J["kn"+s],J["an"+s])+seg(c("sk",s),5,J["an"+s],f[0],f[1],J["an"+s])+seg(c("th",s),13,J.hip,J["kn"+s])};
+ const kb=s=>(an.kb||[]).filter(k=>k[0]===s).map(k=>bell(J["ha"+s],s==="f"?p.q2:p.q,k[1],s==="f")).join("");
+ const arm=s=>seg("ha",12.5,J.sh,J["el"+s],J["ha"+s])+kb(s)+seg(c("fa",s),7,J["el"+s],J["ha"+s])+seg(c("ua",s),8.5,J.sh,J["el"+s])+`<circle class="${s==="f"?"far":""} hd" cx="${J["ha"+s][0].toFixed(1)}" cy="${J["ha"+s][1].toFixed(1)}" r="4.2"/>`;
+ const mid=[(J.hip[0]+J.sh[0])/2,(J.hip[1]+J.sh[1])/2];
+ const torso=seg("st",6.5,J.sh,J.hd)+seg(M.has("tor")?"st mu":"st",17,J.hip,J.sh)+(M.has("core")?seg("st mu",17,pol(J.hip,p.a,5),pol(mid,p.a,3)):"")+`<circle class="hd" cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="11.5"/>`;
+ const glu=M.has("gl")?`<circle class="mu hd" cx="${J.hip[0].toFixed(1)}" cy="${J.hip[1].toFixed(1)}" r="9.5"/>`:"";
+ let bg=`<path class="gr" d="M0 201H320"/>`;if(p.walk!=null)for(let i=0;i<12;i++){const x=((i*32-p.walk)%384+384)%384-20;bg+=`<path class="gr" d="M${x.toFixed(1)} 206h12"/>`}
+ if(an.bench){const[x,y,w,h]=an.bench;bg+=`<path class="bn" d="M${x+7} ${y+6}V200M${x+w-7} ${y+6}V200"/><rect class="bt" x="${x}" y="${y}" width="${w}" height="9" rx="4"/>`}
+ const fx=(an.fix||[]).map(([x,y,s],i)=>bell([x,y],90,s,!i?0:1)).reverse().join("");
+ let gl="";if(an.line&&p.g>.02){const a=J[an.line[0]],b=J[an.line[1]],d=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/d*22,y=(b[1]-a[1])/d*22;gl=`<path class="gd" style="opacity:${Math.min(1,p.g).toFixed(2)}" d="M${pt([a[0]-x,a[1]-y])}L${pt([b[0]+x,b[1]+y])}"/>`}
+ return bg+(an.mid?arm("f")+leg("f")+arm("n")+torso+leg("n")+glu:arm("f")+leg("f")+fx+torso+leg("n")+glu+arm("n"))+gl+txt(p.lab)}
+function drawFront(p){const{hip,sh}=p,S=[-1,1],C=Math.cos((p.tilt||0)*RAD),Z=Math.sin((p.tilt||0)*RAD),o=(a,x,y=0)=>[a[0]+x,a[1]+y],b=(a,x,y=0)=>[a[0]+x*C-y*Z,a[1]+x*Z+y*C];let bg=`<path class="gr" d="M0 201H320"/>`,L="",A="";
+ for(const s of S){const h=o(hip,s*8),e=[160+s*(p.wide||17),193],k=[(h[0]+e[0])/2+s*2.5,(h[1]+e[1])/2];L+=seg("st",10,k,e)+seg("st",5,o(e,0,3),o(e,s*7,4.5))+seg("st",13,h,k);
+  const a=b(sh,s*17,3),g=s<0?p.hl:p.hr,dx=g[0]-a[0],dy=g[1]-a[1],d=Math.hypot(dx,dy)||1,nx=dy/d,ny=-dx/d,/* elbow out and down, turns over smoothly */f=Math.max(-1,Math.min(1,(nx*s+ny*.5)*2.2))*Math.sqrt(Math.max(0,32.5*32.5-d*d/4))*.75,c=[(a[0]+g[0])/2+nx*f,(a[1]+g[1])/2+ny*f];A+=seg("ha",12.5,a,c,g)+seg("st",8.5,a,c)+seg("st",7,c,g)+`<circle class="hd" cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" r="4.2"/>`}
+ const hd=b(sh,0,-26),T=`<path class="hd" stroke="var(--ink)" stroke-width="9" stroke-linejoin="round" d="M${pt(b(sh,-14,3))}L${pt(b(sh,14,3))}L${pt(o(hip,9,-2))}L${pt(o(hip,-9,-2))}Z"/>`,H=seg("st",7,sh,b(sh,0,-18))+`<circle class="hc" cx="${hd[0].toFixed(1)}" cy="${hd[1].toFixed(1)}" r="11.5"/>`,K=p.kb?bell(p.kb,p.kb[2],.85):"";
+ return bg+L+(p.back?K+A+T+H:T+H+K+A)+txt(p.lab)}
+function frameAt(an,t,snap){if(an.seq){const T=an.seq.reduce((a,b)=>a+b[1],0);t%=T;for(const[k,d]of an.seq){if(t<d){return frameAt(ANIM[k],t,snap)}t-=d}}
+ return an.front?drawFront(FRONT[an.front](snap?Math.floor(t):t)):drawSide(poseAt(an,t,snap),an)}
 let raf=0;
 function playAnim(key,name,sets){
- const an=ANIM[key];if(!an)return;const svg=document.getElementById("asvg");
+ const an=ANIM[key];if(!an)return;const svg=document.getElementById("asvg"),pb=document.getElementById("apl"),sp=document.getElementById("asp");
  document.getElementById("at").textContent=name||an.t;document.getElementById("am").textContent=sets||"";
  document.getElementById("ac").innerHTML=an.c.map(x=>`<li>${esc(x)}</li>`).join("");
+ document.getElementById("amu").hidden=!an.m&&!an.seq;
  const v=vidFor(name||an.t);const ex=document.getElementById("ae");ex.textContent="";
  if(v&&v.isV){const a=document.createElement("a");a.href=v.u;a.target="_blank";a.rel="noopener";a.textContent="Video bei "+v.src+" (öffnet den Browser)";ex.append("Eigene Animation, schematisch. ",a)}else ex.textContent="Eigene Animation, schematisch.";
- const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const seg=an.k.map(([,h,t])=>h+t),tot=seg.reduce((a,b)=>a+b,0);const t0=performance.now();
+ svg.setAttribute("viewBox",(an.v||[30,8,260,222]).join(" "));
+ const red=matchMedia("(prefers-reduced-motion: reduce)").matches;let t=0,last=performance.now(),run=true,rate=1;
+ const ui=()=>{pb.textContent=run?"Pause":"Weiter";sp.setAttribute("aria-pressed",rate<1)};ui();
+ pb.onclick=()=>{run=!run;ui()};sp.onclick=()=>{rate=rate<1?1:.5;ui()};
  cancelAnimationFrame(raf);
- const tick=now=>{let t=((now-t0)/1000)%tot,i=0;while(t>seg[i]){t-=seg[i];i++}
-  const [p,h,tr]=an.k[i],q=an.k[(i+1)%an.k.length][0];let f=t<=h?0:(t-h)/tr;f=red?(f<.5?0:1):(f<.5?2*f*f:1-((-2*f+2)**2)/2);
-  svg.innerHTML=drawPose(Object.fromEntries(Object.keys(p).map(k=>[k,lerp(p[k],q[k],f)])),an);raf=requestAnimationFrame(tick)};
+ const tick=now=>{const d=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(run)t+=d*rate;svg.innerHTML=frameAt(an,t,red);raf=requestAnimationFrame(tick)};
  raf=requestAnimationFrame(tick);
  document.getElementById("ov2").classList.add("on");document.getElementById("ax").focus();
  hpush(3);
