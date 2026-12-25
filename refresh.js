@@ -1,4 +1,4 @@
-/* Aktueller Stand direkt aus intervals.icu (nur lesen). Rechnet wie rtp-sync: plan_app.py (Tagestexte, Haken),
+/* Aktueller Stand direkt aus intervals.icu (nur lesen; schreiben nur Notizen und Ziele, siehe ziele.js). Rechnet wie rtp-sync: plan_app.py (Tagestexte, Haken),
    fatigue_score.py (Erholung/Fatigue), workout_accuracy.py (Genauigkeit). Ändern sich dort Regeln, hier nachziehen.
    live(server, get, now): server = data/plan.json, get(pfad) = JSON von /api/v1/, Ergebnis = Daten im Format von plan.json */
 const RTPLive=(()=>{
@@ -37,6 +37,7 @@ function namesMatch(gen,have){const a=gen.map(e=>e.name).sort(),b=have.map(e=>e.
  return a.length===b.length&&a.every((x,i)=>x===b[i]||x.startsWith(b[i].trim())||b[i].startsWith(x.trim()))}
 /* old = bisheriger Text; gilt an Tagen ohne Workout, wenn er selbst keines verlangt (Ruhe, Skiurlaub …) oder der Tag vorbei ist */
 function dayText(evs,w,old,past){
+ evs=evs.filter(e=>!(e.external_id||"").startsWith("app-")); /* Notizen und Ziele (ziele.js) gehören nicht zum Plan */
  const rtp=evs.filter(e=>(e.external_id||"").startsWith("rtp-")),parts=[];
  if(rtp.length){const f=[...new Set(rtp.map(e=>(e.description||"").split("\n")[0].trim()))],t=f.length===1?f[0]:"";
   if(t&&namesMatch(dayEvents(t,w),rtp))parts.push(t);else parts.push(...[...rtp].sort((a,b)=>a.external_id<b.external_id?-1:1).map(e=>e.name||""))}
@@ -139,7 +140,7 @@ function merge(server,l){if(!l||!l.data)return server;const newer=server.stand>l
  for(const k of KZ)o[k]=J(server[k])===J(l.base[k])?l.data[k]:server[k];
  for(const k of["rides_done","done"])o[k]=[...new Set([...(server[k]||[]),...(l.data[k]||[])])].sort();
  o.kb=server.kb||o.kb;return o}
-const client=key=>async path=>{let r;try{r=await fetch("https://intervals.icu/api/v1/"+path,{headers:{Authorization:"Basic "+btoa("API_KEY:"+key)},cache:"no-store",signal:AbortSignal.timeout(30000)})}catch(e){throw Object.assign(new Error("Netz"),{code:"netz"})}
- if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{code:r.status});return r.json()};
+const client=key=>async(path,o)=>{let r;try{r=await fetch("https://intervals.icu/api/v1/"+path,{method:o?.method||"GET",body:o?.body?J(o.body):undefined,headers:{Authorization:"Basic "+btoa("API_KEY:"+key),...(o?.body?{"Content-Type":"application/json"}:{})},cache:"no-store",signal:AbortSignal.timeout(30000)})}catch(e){throw Object.assign(new Error("Netz"),{code:"netz"})}
+ if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{code:r.status});return o?.method==="DELETE"?null:r.json()};
 return{live,merge,base,client,dayEvents,steps,accuracy,fatigue}})();
 if(typeof module!=="undefined")module.exports=RTPLive;

@@ -56,15 +56,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .sync svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="wrap">
-<button type="button" class="sync" id="sync" aria-label="Aktuellen Stand aus intervals.icu laden" title="Aktuellen Stand aus intervals.icu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
-<header class="top">
- <div>
-  <h1 id="ttl">Trainingskalender</h1>
-  <p class="sub" id="weekline">24 Wochen Vorbereitung</p>
-  <div class="status" id="status" role="status"></div>
+<header class="kopf">
+ <h1 id="ttl" class="vh">Trainingskalender</h1>
+ <div class="kr5">
+  <div class="kt" id="kDat"><b class="num"></b><small></small></div>
+  <button type="button" class="kt rot" id="kZiel" aria-label="Tage bis zum Start, Ziel öffnen"><b class="num" id="days">–</b><small>Tage</small></button>
+  <button type="button" class="kt" id="kNote" aria-label="Notiz an Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 12.5h5"/></svg><i id="kDot" hidden></i></button>
+  <button type="button" class="kt sync" id="sync" aria-label="Aktuellen Stand aus intervals.icu laden" title="Aktuellen Stand aus intervals.icu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  <button type="button" class="kt" id="kSet" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
  </div>
- <div class="cnt" title="Start des Race Through Poland am 22.05.2027"><span class="num" id="days">–</span><small>Tage</small><small id="dsub" hidden></small></div>
- </header>
+ <span id="weekline" hidden></span><span id="dsub" hidden></span>
+ <div class="status" id="status" role="status"></div>
+</header>
 <section id="vToday" aria-label="Heute">
 <div id="hero"></div>
 <style>
@@ -213,7 +216,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
  <div class="vf" id="vf"><p class="status">Lade Einschätzung …</p></div>
 </section>
 <p class="status" id="stand">Lade Trainingsplan …</p>
-<button type="button" class="kdel" id="kdel" hidden>intervals.icu-Schlüssel von diesem Gerät entfernen</button>
 </div>
 <style>
 /* Heute: alles auf einen Bildschirm; das Wochenprofil nimmt den freien Platz. Aufklapper liegen darüber, statt die Seite zu verlängern */
@@ -406,12 +408,61 @@ body.home .kdel{display:none}
 .kf input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}.kf p{margin:0;font-size:13px;color:var(--mut)}.kf .er{color:var(--red);font-weight:600}.kf .go{--c:var(--teal);width:100%;justify-content:center}
 .kdel{border:0;background:none;padding:0;min-height:44px;color:var(--mut);font-size:13px;text-decoration:underline}
 </style>
+<style>
+/* Kopfzeile: fünf gleich große Felder, Sprechblase in der Mitte */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap .kopf{flex:none}.kr5{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:8px;justify-content:center}
+.kopf .kt{position:relative;inset:auto;top:auto;right:auto;width:100%;height:48px;margin:0;padding:0;border:0;border-radius:14px;background:var(--soft);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
+.kopf .kt .num{font-size:20px;line-height:1}.kopf .kt small{font-size:11px;line-height:1.2;margin-top:2px;font-weight:600}.kopf .kt:not(.rot) small{color:var(--mut)}
+.kopf .kt svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kopf .kt i{position:absolute;top:8px;right:calc(50% - 17px);width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--soft)}
+.kopf .status{text-align:center}
+/* Notiz und Einstellungen */
+#ov5{align-items:flex-start}#ov5 .anim{margin-top:56px}
+#ov5 .fm{margin-top:12px}.fm{display:grid;gap:10px}.fm label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.fm input,.fm textarea{width:100%;min-height:48px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color-scheme:dark}
+.fm textarea{min-height:112px;resize:none;display:block}.fm input[type=file]{font-size:14px}
+.fm :is(input,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.fm p,.fh{margin:0;font-size:13px;color:var(--mut)}.fm .er{color:var(--red);font-weight:600}.fm .go{--c:var(--teal);width:100%;justify-content:center}.fm .go:disabled{opacity:.5}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nl{display:grid;gap:8px;margin-top:14px}.nk{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
+.nk p{margin:0;white-space:pre-wrap}.nk p+p{margin-top:8px}.nk .nt{color:var(--mut)}.nk .nz{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:6px}.nk .nz b{color:var(--c)}
+.nk ul{margin:8px 0 0;padding-left:18px}.nb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nb .btn{min-height:44px}.nb .ja{background:var(--teal);color:#062320;font-weight:600}
+.lk{border:0;background:none;padding:0;min-height:44px;color:var(--mut);font-size:13px;text-decoration:underline}
+.zk{background:var(--soft);border-radius:16px;padding:14px;margin-top:10px}.zk h5{margin:0;font:700 22px/1.1 "Barlow Condensed",Inter,sans-serif}.zk p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.zk .pill{display:inline-block;margin-bottom:8px}.zk svg{display:block;width:100%;height:56px;margin-top:10px}.zk ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+#ov4 .blk{border-top:0;margin-top:20px;padding-top:0}#ov4 .blk h4{font:700 20px/1 "Barlow Condensed",Inter,sans-serif;margin:0}
+@media(max-width:600px){#ov4{padding:0}#ov4 .dlg{border-radius:0;min-height:100%;padding:16px 16px 24px}}
+</style>
+<div class="ov2" id="ov5" role="dialog" aria-modal="true" aria-labelledby="nt">
+ <div class="anim">
+  <div class="dh"><h3 id="nt">Notiz an Claude</h3><button type="button" class="x" id="nx" aria-label="Schließen">×</button></div>
+  <form class="fm" id="nf"><textarea id="ni" maxlength="2000" aria-label="Deine Notiz" placeholder="Zum Beispiel: Knie zwickt seit Dienstag. Donnerstag bis Samstag Dienstreise ohne Rad."></textarea>
+  <p class="er" id="ne" role="alert" hidden></p><button class="go" type="submit" id="ns">Senden</button>
+  <p>Claude liest Notizen einmal pro Stunde und passt die nächsten 7 Tage an. Größere Änderungen bekommst du hier als Vorschlag.</p></form>
+  <div class="nl" id="nl" aria-live="polite"></div>
+ </div>
+</div>
+<div class="ov" id="ov4" role="dialog" aria-modal="true" aria-labelledby="st">
+ <div class="dlg">
+  <div class="dh"><h3 id="st">Einstellungen</h3><button type="button" class="x" id="sx" aria-label="Schließen">×</button></div>
+  <section class="blk"><h4>Ziele</h4><div id="zl"></div></section>
+  <section class="blk"><h4 id="zft">Neues Ziel</h4><form class="fm" id="zf" style="margin-top:10px">
+   <label>GPX-Datei der Fahrt<input type="file" id="zg" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream"></label>
+   <div id="zp"></div>
+   <label>Name<input id="zn" maxlength="80" autocomplete="off" required></label>
+   <div class="f2"><label>Von<input type="date" id="zv" required></label><label>Bis<input type="date" id="zb" required></label></div>
+   <p class="er" id="ze" role="alert" hidden></p><button class="go" type="submit" id="zs">Ziel speichern</button><button type="button" class="lk" id="zc" hidden>Abbrechen</button></form></section>
+  <section class="blk"><h4>intervals.icu</h4><p class="fh" id="kst" style="margin-top:8px"></p><button type="button" class="lk" id="kdel"></button></section>
+ </div>
+</div>
 <div class="ov2" id="ov3" role="dialog" aria-modal="true" aria-labelledby="kt">
  <div class="anim">
   <div class="dh"><h3 id="kt">intervals.icu verbinden</h3><button type="button" class="x" id="kx" aria-label="Schließen">×</button></div>
   <form class="kf" id="kf"><label for="ki">API-Schlüssel</label><input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
   <p class="er" id="ke" role="alert" hidden></p>
-  <p>Einmal eingeben. Er bleibt nur auf diesem Gerät. Die App liest damit deine Daten und ändert nichts. Du findest ihn in intervals.icu unter Einstellungen → Developer Settings.</p>
+  <p>Einmal eingeben. Er bleibt nur auf diesem Gerät. Die App liest damit deine Daten und speichert deine Notizen und Ziele im Kalender. Workouts ändert sie nicht. Du findest ihn in intervals.icu unter Einstellungen → Developer Settings.</p>
   <button class="go" type="submit">Speichern und laden</button></form>
  </div>
 </div>
@@ -441,7 +492,7 @@ html,body,.ov{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}
  </div>
 </div>
 
-<script src="refresh.js"></script>
+<script src="refresh.js"></script><script src="ziele.js"></script>
 <script>
 {
 const SNAP={readiness:{score:36,fortschritt:0,fitness:60,erholung:50,date:"2026-12-07",delta:0,trend:"flat"},stand:"07.12.2026, 21:15 Uhr",ftp:300,
@@ -1025,7 +1076,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&wbX.open)closeX()});
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
 function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;
  document.body.classList.toggle("home",t==="t");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";if(t==="f")loadForm();markTabs();
- const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?DOW[(L.getDay()+6)%7]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
+ const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?"Heute":t==="f"?"Verfassung":"Kalender";document.querySelector("#kDat b").textContent=DOW[(L.getDay()+6)%7];document.querySelector("#kDat small").textContent=L.getDate()+". "+MON[L.getMonth()].slice(0,3);
  scrollTo(0,0);if(!fromHist)navSave()}
 const hpush=(lvl,x)=>hset(lvl,x,true);
 const navSave=()=>hset(1,{},(hs().rtp??0)===0);
@@ -1035,6 +1086,7 @@ addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
  if(l<3&&isOn("ov2"))closeAnim();
  if(l<2&&isOn("ov"))close();
  if(!s.sheet)wbX.open=false;
+ for(const[id,k]of[["ov4","set"],["ov5","nz"]])if(!s[k])document.getElementById(id).classList.remove("on");
  if((s.t||"t")!==tab)setTab(s.t||"t",true);
  if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render()}}
  if(goTab){const t=goTab;goTab=null;setTab(t);return}
@@ -1059,11 +1111,11 @@ function confetti(){
  requestAnimationFrame(step);beep(880,.12);setTimeout(()=>beep(1175,.2),140);
 }
 document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")uiCloseAnim()};
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov"))uiClose()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov4")||isOn("ov5"))history.back();else if(isOn("ov"))uiClose()}});
 /* Wischen wechselt den Reiter (Reihenfolge der Leiste). Nicht vom Bildschirmrand (Zurück-Geste des Handys), nicht bei offenem Video, Schlüsselfeld oder Wochenwerten */
 {const T=["t","c","f","w"];let s=null;
  const slide=(t,d)=>{const el=t==="w"?document.querySelector("#ov .dlg"):document.getElementById({t:"vToday",c:"vCal",f:"vForm"}[t]);el.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180,easing:"ease-out"})};
- addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||document.getElementById("ov3")?.classList.contains("on")||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
+ addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||["ov3","ov4","ov5"].some(isOn)||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
  /* waagerecht: Browser-Geste abschalten, sonst verschluckt Chrome den nächsten Tipp */
  addEventListener("touchmove",e=>{if(!s||!e.cancelable)return;const p=e.touches[0],dx=Math.abs(p.clientX-s.x);if(dx>6&&dx>1.8*Math.abs(p.clientY-s.y))e.preventDefault()},{passive:false});
  addEventListener("touchcancel",()=>{s=null});
@@ -1116,13 +1168,14 @@ loadPlan().then(ok=>{if(ok)show("");else if(!liveD)status("Offline – zuletzt g
 /* Refresh: holt den aktuellen Stand direkt aus intervals.icu. Der Schlüssel liegt nur in localStorage dieses Geräts. */
 const sb=document.getElementById("sync"),kd=document.getElementById("ov3"),ki=document.getElementById("ki"),ke=document.getElementById("ke"),kdel=document.getElementById("kdel");
 const note=t=>{document.getElementById("status").textContent=t};
-const keyUI=()=>{kdel.hidden=!ls.get("rtpKey")};
-kdel.onclick=()=>{ls.set("rtpKey","");keyUI();note("Schlüssel von diesem Gerät entfernt.");scrollTo(0,0)};keyUI();
-const askKey=err=>{ki.value="";ke.hidden=!err;ke.textContent=err||"";kd.classList.add("on");ki.focus()},closeKey=()=>{kd.classList.remove("on");sb.focus()};
+const keyUI=()=>{const k=ls.get("rtpKey");document.getElementById("kst").textContent=k?"Verbunden. Der Schlüssel liegt nur auf diesem Gerät.":"Nicht verbunden. Ohne Schlüssel gehen Aktualisieren, Notizen und Ziele nicht.";kdel.textContent=k?"Schlüssel von diesem Gerät entfernen":"Schlüssel eingeben"};
+kdel.onclick=()=>{if(ls.get("rtpKey")){ls.set("rtpKey","");keyUI()}else askKey()};
+let afterKey=null;
+const askKey=err=>{ki.value="";ke.hidden=!err;ke.textContent=err||"";kd.classList.add("on");ki.focus()},closeKey=()=>{kd.classList.remove("on");afterKey=null};
 let busy=false,noteT=0;
 async function refresh(){
  const key=ls.get("rtpKey");if(!key){askKey();return}if(busy)return;busy=true;clearTimeout(noteT);sb.disabled=true;sb.classList.add("spin");note("Lade aus intervals.icu …");
- try{await loadPlan();const src=server||SNAP,d=await RTPLive.live(src,RTPLive.client(key));
+ try{await loadPlan();const src=server||SNAP,c=RTPLive.client(key),d=await RTPLive.live(src,async p=>{const r=await c(p);if(p.includes("/events?")&&Array.isArray(r))nehmen(RTPZiele.ausEvents(r.filter(e=>(e.external_id||"").startsWith("app-"))));return r});
   liveD={base:RTPLive.base(src),data:d};jset("rtpLive",liveD);if(!server)server=src;today=new Date();today.setHours(0,0,0,0);show("");
   note("Aktualisiert.");noteT=setTimeout(()=>note(""),8000)}
  catch(e){const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");note("");askKey("intervals.icu hat den Schlüssel nicht angenommen. Bitte prüfen und neu eingeben.")}
@@ -1130,7 +1183,52 @@ async function refresh(){
  finally{keyUI();busy=false;sb.disabled=false;sb.classList.remove("spin")}}
 sb.onclick=refresh;document.getElementById("kx").onclick=closeKey;kd.onclick=e=>{if(e.target===kd)closeKey()};
 kd.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeKey()}});
-document.getElementById("kf").onsubmit=e=>{e.preventDefault();const v=ki.value.trim();if(!v)return;ls.set("rtpKey",v);ki.value="";closeKey();refresh()};
+document.getElementById("kf").onsubmit=e=>{e.preventDefault();const v=ki.value.trim();if(!v)return;const f=afterKey;ls.set("rtpKey",v);ki.value="";closeKey();keyUI();if(f)f();else refresh()};
+
+/* Notizen und Ziele (ziele.js) */
+const $=i=>document.getElementById(i),api=()=>RTPLive.client(ls.get("rtpKey"));
+let nz=jget("rtpNotizen")||[],zl=jget("rtpZiele");
+const zst=()=>zl&&Array.isArray(zl.ziele)&&zl.ziele.length?zl:{aktiv:RTPZiele.RTP.id,ziele:[RTPZiele.RTP]};
+const fehl=e=>{const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");keyUI();return"intervals.icu hat den Schlüssel nicht angenommen. Bitte unter Einstellungen neu eingeben."}return c==="netz"?"intervals.icu nicht erreichbar. Bitte später noch einmal versuchen.":"Das hat nicht geklappt"+(c?" ("+c+")":"")+". Bitte noch einmal versuchen."};
+const dt=x=>{const m=String(x||"").match(/^\d{4}-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);return m?+m[2]+"."+ +m[1]+"."+(m[3]?" "+m[3]:""):""};
+function dot(){const s=ls.get("rtpNzSeen")||"";$("kDot").hidden=!nz.some(n=>(n.umgesetzt||n.beantwortet||"")>s);$("kNote").setAttribute("aria-label","Notiz an Claude"+($("kDot").hidden?"":", neue Antwort"))}
+function gesehen(){const m=nz.reduce((a,n)=>{const x=n.umgesetzt||n.beantwortet||"";return x>a?x:a},"");if(m)ls.set("rtpNzSeen",m);dot()}
+function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);if(r.ziele){zl=r.ziele;jset("rtpZiele",zl)}if(isOn("ov5")){zeigN();gesehen()}else dot();if(isOn("ov4"))zeigZ()}
+function zeigN(){
+ const S={offen:["wartet auf Claude","var(--mut)"],erledigt:["Plan angepasst","var(--teal)"],unveraendert:["Plan bleibt","var(--blue)"],rueckfrage:["Rückfrage","var(--orange)"],vorschlag:["Vorschlag","var(--orange)"]};
+ $("nl").innerHTML=nz.slice(0,10).map((n,i)=>{let[t,c]=S[n.status]||S.erledigt;const v=n.vorschlag;
+  if(v&&n.umgesetzt){t="umgesetzt";c="var(--teal)"}else if(v&&n.entscheidung==="ja")t="zugestimmt, wird in der nächsten Stunde umgesetzt";else if(v&&n.entscheidung==="nein"){t="abgelehnt";c="var(--mut)"}
+  return`<div class="nk" style="--c:${c}"><div class="nz"><span>${esc(dt(n.datum))}</span><b>${esc(t)}</b></div><p class="nt">${esc(n.text)}</p>${n.antwort?`<p>${esc(n.antwort)}</p>`:""}${v?`<ul>${Object.entries(v).map(([d,x])=>`<li>${esc(dt(d))} ${esc(x)}</li>`).join("")}</ul>`:""}${v&&!n.entscheidung?`<div class="nb"><button type="button" class="btn ja" data-n="${i}" data-a="ja">Übernehmen</button><button type="button" class="btn" data-n="${i}" data-a="nein">Ablehnen</button></div>`:`<button type="button" class="lk" data-n="${i}" data-a="weg">Löschen</button>`}</div>`}).join("")}
+const auf=(id,k)=>{if(!isOn(id)){$(id).classList.add("on");$(id).scrollTop=0;hpush(2,{[k]:1})}};
+async function holen(){if(!ls.get("rtpKey"))return;try{const alt=nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt).map(n=>n.id);nehmen(await RTPZiele.laden(api()));
+ if(alt.some(id=>{const n=nz.find(x=>x.id===id);return n&&(n.umgesetzt||n.status!=="offen"&&!n.entscheidung)}))refresh()}catch(e){}}
+$("kNote").onclick=()=>{const los=()=>{$("ne").hidden=true;zeigN();gesehen();auf("ov5","nz");$("ni").focus();holen()};if(ls.get("rtpKey"))los();else{askKey();afterKey=los}};
+$("nf").onsubmit=async e=>{e.preventDefault();const t=$("ni").value.trim(),er=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};if(!t){er("Bitte schreib zuerst etwas.");return}
+ $("ns").disabled=true;$("ns").textContent="Wird gesendet …";er("");try{await RTPZiele.senden(api(),t);$("ni").value="";$("ni").blur();nehmen(await RTPZiele.laden(api()))}catch(x){er(fehl(x))}finally{$("ns").disabled=false;$("ns").textContent="Senden"}};
+$("nl").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const n=nz[+b.dataset.n],a=b.dataset.a;if(a==="weg"&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}
+ for(const x of $("nl").querySelectorAll("button"))x.disabled=true;$("ne").hidden=true;try{if(a==="weg")await RTPZiele.loeschen(api(),n);else await RTPZiele.entscheiden(api(),n.id,a==="ja");nehmen(await RTPZiele.laden(api()))}catch(x){$("ne").hidden=false;$("ne").textContent=fehl(x);zeigN()}};
+/* Ziele */
+let zneu=null,zed=null;
+const zahl=x=>(+x).toLocaleString("de-DE"),jt=x=>String(x).split("-").reverse().map(Number).join(".");
+const prof=z=>{const p=z.profil;if(!p||p.length<2)return"";const lo=Math.min(...p),hi=Math.max(...p,lo+50);return`<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Höhenprofil"><path fill="var(--blue)" d="M0 40${p.map((h,i)=>`L${(i/(p.length-1)*100).toFixed(2)} ${(38-(h-lo)/(hi-lo)*34).toFixed(2)}`).join("")}L100 40Z"/></svg>`};
+const werte=z=>`<p>${zahl(z.km)} km${z.hm!=null?` · ${zahl(z.hm)} hm`:" · ohne Höhendaten"}</p>${prof(z)}${z.anstiege&&z.anstiege.length?`<ul>${z.anstiege.slice(0,3).map(a=>`<li>km ${zahl(a.km)}: ${zahl(a.l)} km mit ${zahl(a.p)} %, ${zahl(a.hm)} hm</li>`).join("")}</ul>${z.zahl>3?`<p>${zahl(z.zahl)} Anstiege ab 100 hm, hier die drei größten</p>`:""}`:""}`;
+function zeigZ(){const s=zst();$("zl").innerHTML=s.ziele.map((z,i)=>{const a=z.id===s.aktiv;return`<div class="zk"><span class="pill${a?" ok2":""}" style="--c:var(--blue)">${a?"Aktuelles Ziel":"Vorgemerkt"}</span><h5>${esc(z.name)}</h5><p>${esc(jt(z.von))} bis ${esc(jt(z.bis))}</p>${z.km?werte(z):""}${a?"":"<p>Dein Plan bleibt auf das aktuelle Ziel ausgerichtet.</p>"}<button type="button" class="lk" data-z="${i}" data-a="edit">${z.profil?"Bearbeiten":"GPX ergänzen oder bearbeiten"}</button>${a?"":` &nbsp; <button type="button" class="lk" data-z="${i}" data-a="weg">Löschen</button>`}</div>`}).join("")}
+function form(z){zed=z||null;zneu=null;$("zf").reset();$("ze").hidden=true;$("zft").textContent=z?"Ziel bearbeiten":"Neues Ziel";$("zc").hidden=!z;$("zn").value=z?z.name:"";$("zv").value=z?z.von:"";$("zb").value=z?z.bis:"";$("zp").innerHTML=""}
+const zerr=x=>{$("ze").hidden=!x;$("ze").textContent=x||""};
+$("zg").onchange=async()=>{const f=$("zg").files[0];zneu=null;$("zp").innerHTML="";zerr("");if(!f)return;$("zp").innerHTML='<p>Strecke wird ausgewertet …</p>';await new Promise(r=>setTimeout(r,30));
+ try{zneu=RTPZiele.gpx(await f.text());$("zp").innerHTML=`<div class="zk" style="margin:0">${werte(zneu)}</div>`;if(!$("zn").value)$("zn").value=(zneu.name||f.name.replace(/\.gpx$/i,"")).slice(0,80)}catch(e){$("zp").innerHTML="";$("zg").value="";zerr(e.message||"Die Datei konnte nicht gelesen werden.")}};
+async function zspeichern(neu){const s=$("zs");s.disabled=true;s.textContent="Wird gespeichert …";zerr("");try{await RTPZiele.zieleSpeichern(api(),neu);zl=neu;jset("rtpZiele",zl);form();zeigZ();$("ov4").scrollTo({top:0,behavior:"smooth"})}catch(e){zerr(fehl(e))}finally{s.disabled=false;s.textContent="Ziel speichern"}}
+const mitKey=f=>{if(ls.get("rtpKey"))f();else{askKey();afterKey=f}};
+$("zf").onsubmit=e=>{e.preventDefault();const v=$("zv").value,b=$("zb").value,n=$("zn").value.trim();if(!n||!v||!b)return zerr("Bitte Name und Zeitraum angeben.");if(b<v)return zerr("Das Ende liegt vor dem Anfang.");if(b<key(today))return zerr("Der Zeitraum liegt in der Vergangenheit.");if(!zed&&!zneu)return zerr("Bitte wähle zuerst die GPX-Datei der Fahrt.");
+ const s=zst(),g=zneu?{km:zneu.km,hm:zneu.hm,anstiege:zneu.anstiege,zahl:zneu.zahl,profil:zneu.profil}:{},z={...(zed||{id:"z"+Date.now()}),name:n,von:v,bis:b,...g};
+ mitKey(()=>zspeichern({aktiv:s.aktiv,ziele:zed?s.ziele.map(x=>x.id===z.id?z:x):[...s.ziele,z]}))};
+$("zl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const s=zst(),z=s.ziele[+b.dataset.z];if(b.dataset.a==="edit"){form(z);$("zft").scrollIntoView({behavior:"smooth"});return}
+ if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}mitKey(()=>zspeichern({aktiv:s.aktiv,ziele:s.ziele.filter(x=>x!==z)}))};
+$("zc").onclick=()=>form();
+$("kSet").onclick=$("kZiel").onclick=()=>{form();zeigZ();keyUI();auf("ov4","set");holen()};
+$("nx").onclick=$("sx").onclick=()=>history.back();$("ov5").onclick=e=>{if(e.target===$("ov5"))history.back()};
+keyUI();dot();if(nz.some(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt))holen();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nz.some(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt))holen()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
