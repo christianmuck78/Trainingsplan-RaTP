@@ -432,6 +432,10 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
 .lk{border:0;background:none;padding:0;min-height:44px;color:var(--mut);font-size:13px;text-decoration:underline}
 .zk{background:var(--soft);border-radius:16px;padding:14px;margin-top:10px}.zk h5{margin:0;font:700 22px/1.1 "Barlow Condensed",Inter,sans-serif}.zk p{margin:4px 0 0;font-size:14px;color:var(--mut)}
 .zk .pill{display:inline-block;margin-bottom:8px}.zk svg{display:block;width:100%;height:56px;margin-top:10px}.zk ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.zi{border-top:1px solid var(--line);margin-top:10px}.zi+.zi{margin-top:0}.zi summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;font-size:15px;list-style:none}.zi summary::-webkit-details-marker{display:none}.zi summary::after{content:"▾";color:var(--mut)}.zi[open] summary::after{content:"▴"}.zi[open]{padding-bottom:14px}
+.zi ul{margin:0}.zi li{margin:6px 0}.zi dl{margin:0;display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:8px 14px;font-size:14px}.zi dt{color:var(--mut)}.zi dd{margin:0}.zk .zm{height:auto;max-height:220px;margin:0 0 12px}
+.ze{padding:10px 0;font-size:14px;display:grid;gap:3px}.ze+.ze{border-top:1px solid var(--line)}.ze span{color:var(--mut);font-size:13px}.zk .ze p{margin:2px 0;color:var(--ink)}
+.nb a.btn{display:inline-flex;align-items:center;text-decoration:none;background:#262c38}
 #ov4 .blk{border-top:0;margin-top:20px;padding-top:0}#ov4 .blk h4{font:700 20px/1 "Barlow Condensed",Inter,sans-serif;margin:0}
 @media(max-width:600px){#ov4{padding:0}#ov4 .dlg{border-radius:0;min-height:100%;padding:16px 16px 24px}}
 </style>
@@ -1189,7 +1193,10 @@ document.getElementById("kf").onsubmit=e=>{e.preventDefault();const v=ki.value.t
 /* Notizen und Ziele (ziele.js) */
 const $=i=>document.getElementById(i),api=()=>RTPLive.client(ls.get("rtpKey"));
 let nz=jget("rtpNotizen")||[],zl=jget("rtpZiele");
-const zst=()=>zl&&Array.isArray(zl.ziele)&&zl.ziele.length?zl:{aktiv:RTPZiele.RTP.id,ziele:[RTPZiele.RTP]};
+/* Basis = ausführliche Rennunterlagen (data/ziel-<id>.json), nur Anzeige; eigene Angaben (Name, Zeitraum, neue GPX) gehen vor */
+let zbasis=jget("rtpBasis");
+const zst=()=>{const s=zl&&Array.isArray(zl.ziele)&&zl.ziele.length?zl:{aktiv:RTPZiele.RTP.id,ziele:[RTPZiele.RTP]};return{...s,ziele:s.ziele.map(z=>zbasis&&zbasis.id===z.id?{...z,...(z.profil?{}:zbasis.kurz),basis:zbasis}:z)}};
+const basisLaden=()=>fetch("data/ziel-rtp2027.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(b=>{if(b&&b.id){zbasis=b;jset("rtpBasis",b);if(isOn("ov4"))zeigZ()}}).catch(()=>{});
 const fehl=e=>{const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");keyUI();return"intervals.icu hat den Schlüssel nicht angenommen. Bitte unter Einstellungen neu eingeben."}return c==="netz"?"intervals.icu nicht erreichbar. Bitte später noch einmal versuchen.":"Das hat nicht geklappt"+(c?" ("+c+")":"")+". Bitte noch einmal versuchen."};
 const dt=x=>{const m=String(x||"").match(/^\d{4}-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);return m?+m[2]+"."+ +m[1]+"."+(m[3]?" "+m[3]:""):""};
 function dot(){const s=ls.get("rtpNzSeen")||"";$("kDot").hidden=!nz.some(n=>(n.umgesetzt||n.beantwortet||"")>s);$("kNote").setAttribute("aria-label","Notiz an Claude"+($("kDot").hidden?"":", neue Antwort"))}
@@ -1212,13 +1219,22 @@ $("nl").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;cons
 let zneu=null,zed=null;
 const zahl=x=>(+x).toLocaleString("de-DE"),jt=x=>String(x).split("-").reverse().map(Number).join(".");
 const prof=z=>{const p=z.profil;if(!p||p.length<2)return"";const lo=Math.min(...p),hi=Math.max(...p,lo+50);return`<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Höhenprofil"><path fill="var(--blue)" d="M0 40${p.map((h,i)=>`L${(i/(p.length-1)*100).toFixed(2)} ${(38-(h-lo)/(hi-lo)*34).toFixed(2)}`).join("")}L100 40Z"/></svg>`};
-const werte=z=>`<p>${zahl(z.km)} km${z.hm!=null?` · ${zahl(z.hm)} hm`:" · ohne Höhendaten"}</p>${prof(z)}${z.anstiege&&z.anstiege.length?`<ul>${z.anstiege.slice(0,3).map(a=>`<li>km ${zahl(a.km)}: ${zahl(a.l)} km mit ${zahl(a.p)} %, ${zahl(a.hm)} hm</li>`).join("")}</ul>${z.zahl>3?`<p>${zahl(z.zahl)} Anstiege ab 100 hm, hier die drei größten</p>`:""}`:""}`;
-function zeigZ(){const s=zst();$("zl").innerHTML=s.ziele.map((z,i)=>{const a=z.id===s.aktiv;return`<div class="zk"><span class="pill${a?" ok2":""}" style="--c:var(--blue)">${a?"Aktuelles Ziel":"Vorgemerkt"}</span><h5>${esc(z.name)}</h5><p>${esc(jt(z.von))} bis ${esc(jt(z.bis))}</p>${z.km?werte(z):""}${a?"":"<p>Dein Plan bleibt auf das aktuelle Ziel ausgerichtet.</p>"}<button type="button" class="lk" data-z="${i}" data-a="edit">${z.profil?"Bearbeiten":"GPX ergänzen oder bearbeiten"}</button>${a?"":` &nbsp; <button type="button" class="lk" data-z="${i}" data-a="weg">Löschen</button>`}</div>`}).join("")}
+const werte=z=>`<p>${zahl(z.km)} km${z.hm!=null?` · ${zahl(z.hm)} hm`:" · ohne Höhendaten"}</p>${prof(z)}${z.anstiege&&z.anstiege.length?`<ul>${z.anstiege.slice(0,3).map(a=>`<li>${a.name?esc(a.name)+", ":""}km ${zahl(a.km)}: ${zahl(a.l)} km mit ${zahl(a.p)} %, ${zahl(a.hm)} hm</li>`).join("")}</ul>${z.zahl>3?`<p>${zahl(z.zahl)} Anstiege ab 100 hm, hier die drei größten</p>`:""}`:""}`;
+const zt=x=>{const d=new Date(x);return DOW[(d.getDay()+6)%7]+" "+x.slice(11,16)};
+function infos(b){const L=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,D=a=>`<dl>${a.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`,A=(t,h,o)=>`<details class="zi"${o?" open":""}><summary>${t}</summary>${h}</details>`;
+ const la=b.linie.map(p=>p[0]),lo=b.linie.map(p=>p[1]),x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la),c=Math.cos((y0+y1)/2*Math.PI/180),w=(x1-x0)*c,h=y1-y0,q=280/w,H=h*q;
+ const karte=`<svg class="zm" viewBox="-10 -10 300 ${(H+20).toFixed(0)}" role="img" aria-label="Verlauf der Strecke"><path d="M${b.linie.map(p=>((p[1]-x0)*c*q).toFixed(1)+" "+((y1-p[0])*q).toFixed(1)).join("L")}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${((b.linie[0][1]-x0)*c*q).toFixed(1)}" cy="${((y1-b.linie[0][0])*q).toFixed(1)}" r="5" fill="var(--ink)"/></svg>`;
+ return A("Eckdaten",karte+D(b.eckdaten))+
+ A("Etappen und Schlafstopps",b.etappen.map(e=>`<div class="ze"><b>${e.nr}. ${esc(e.ziel)}</b><span>km ${zahl(Math.round(e.von))}–${zahl(Math.round(e.bis))} · ${zahl(Math.round(e.bis-e.von))} km · ${zahl(e.hm)} hm · ca. ${zahl(e.std)} h</span><span>${esc(zt(e.start))} bis ${esc(zt(e.an))}${e.schlaf?` · ${e.schlaf} h Schlaf`:""}${e.abseits?" · "+esc(e.abseits):""}</span><p>${esc(e.hinweis)}</p>${e.ausweich.length?`<span>Ausweichorte: ${esc(e.ausweich.join(", "))}</span>`:""}</div>`).join(""))+
+ A("Schlüsselanstiege",`<ul>${b.berge.map(x=>`<li><b>${esc(x.name)}</b>, km ${zahl(Math.round(x.km))}–${zahl(Math.round(x.bis))}: ${zahl(x.hm)} hm${x.hinweis?", "+esc(x.hinweis):""}</li>`).join("")}</ul>`)+
+ A("Pacing",L(b.pacing))+A("Verpflegung",L(b.verpflegung))+A("Rad und Ausrüstung",L(b.rad))+A("Stationen bis zum Start",D(b.vorbereitung))+A("Noch offen",L(b.offen))+
+ `<div class="nb"><a class="btn" href="${esc(b.gpx)}" download="Race-Through-Poland-2027.gpx">GPX herunterladen</a>${b.links.map(([t,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div><p>Die GPX hat einen Punkt alle 250 m: gut zur Übersicht, nicht zum Navigieren.</p>`}
+function zeigZ(){const s=zst(),of=[...$("zl").querySelectorAll(".zi[open] summary")].map(x=>x.textContent);$("zl").innerHTML=s.ziele.map((z,i)=>{const a=z.id===s.aktiv;return`<div class="zk"><span class="pill${a?" ok2":""}" style="--c:var(--blue)">${a?"Aktuelles Ziel":"Vorgemerkt"}</span><h5>${esc(z.name)}</h5><p>${esc(jt(z.von))} bis ${esc(jt(z.bis))}</p>${z.km?werte(z):""}${z.basis?infos(z.basis):""}${a?"":"<p>Dein Plan bleibt auf das aktuelle Ziel ausgerichtet.</p>"}<button type="button" class="lk" data-z="${i}" data-a="edit">${z.profil?"Bearbeiten":"GPX ergänzen oder bearbeiten"}</button>${a?"":` &nbsp; <button type="button" class="lk" data-z="${i}" data-a="weg">Löschen</button>`}</div>`}).join("");for(const x of $("zl").querySelectorAll(".zi summary"))if(of.includes(x.textContent))x.parentNode.open=true}
 function form(z){zed=z||null;zneu=null;$("zf").reset();$("ze").hidden=true;$("zft").textContent=z?"Ziel bearbeiten":"Neues Ziel";$("zc").hidden=!z;$("zn").value=z?z.name:"";$("zv").value=z?z.von:"";$("zb").value=z?z.bis:"";$("zp").innerHTML=""}
 const zerr=x=>{$("ze").hidden=!x;$("ze").textContent=x||""};
 $("zg").onchange=async()=>{const f=$("zg").files[0];zneu=null;$("zp").innerHTML="";zerr("");if(!f)return;$("zp").innerHTML='<p>Strecke wird ausgewertet …</p>';await new Promise(r=>setTimeout(r,30));
  try{zneu=RTPZiele.gpx(await f.text());$("zp").innerHTML=`<div class="zk" style="margin:0">${werte(zneu)}</div>`;if(!$("zn").value)$("zn").value=(zneu.name||f.name.replace(/\.gpx$/i,"")).slice(0,80)}catch(e){$("zp").innerHTML="";$("zg").value="";zerr(e.message||"Die Datei konnte nicht gelesen werden.")}};
-async function zspeichern(neu){const s=$("zs");s.disabled=true;s.textContent="Wird gespeichert …";zerr("");try{await RTPZiele.zieleSpeichern(api(),neu);zl=neu;jset("rtpZiele",zl);form();zeigZ();$("ov4").scrollTo({top:0,behavior:"smooth"})}catch(e){zerr(fehl(e))}finally{s.disabled=false;s.textContent="Ziel speichern"}}
+async function zspeichern(neu){neu={...neu,ziele:neu.ziele.map(({basis,...z})=>z)};const s=$("zs");s.disabled=true;s.textContent="Wird gespeichert …";zerr("");try{await RTPZiele.zieleSpeichern(api(),neu);zl=neu;jset("rtpZiele",zl);form();zeigZ();$("ov4").scrollTo({top:0,behavior:"smooth"})}catch(e){zerr(fehl(e))}finally{s.disabled=false;s.textContent="Ziel speichern"}}
 const mitKey=f=>{if(ls.get("rtpKey"))f();else{askKey();afterKey=f}};
 $("zf").onsubmit=e=>{e.preventDefault();const v=$("zv").value,b=$("zb").value,n=$("zn").value.trim();if(!n||!v||!b)return zerr("Bitte Name und Zeitraum angeben.");if(b<v)return zerr("Das Ende liegt vor dem Anfang.");if(b<key(today))return zerr("Der Zeitraum liegt in der Vergangenheit.");if(!zed&&!zneu)return zerr("Bitte wähle zuerst die GPX-Datei der Fahrt.");
  const s=zst(),g=zneu?{km:zneu.km,hm:zneu.hm,anstiege:zneu.anstiege,zahl:zneu.zahl,profil:zneu.profil}:{},z={...(zed||{id:"z"+Date.now()}),name:n,von:v,bis:b,...g};
@@ -1226,7 +1242,7 @@ $("zf").onsubmit=e=>{e.preventDefault();const v=$("zv").value,b=$("zb").value,n=
 $("zl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const s=zst(),z=s.ziele[+b.dataset.z];if(b.dataset.a==="edit"){form(z);$("zft").scrollIntoView({behavior:"smooth"});return}
  if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}mitKey(()=>zspeichern({aktiv:s.aktiv,ziele:s.ziele.filter(x=>x!==z)}))};
 $("zc").onclick=()=>form();
-$("kSet").onclick=$("kZiel").onclick=()=>{form();zeigZ();keyUI();auf("ov4","set");holen()};
+$("kSet").onclick=$("kZiel").onclick=()=>{form();zeigZ();keyUI();auf("ov4","set");basisLaden();holen()};
 $("nx").onclick=$("sx").onclick=()=>history.back();$("ov5").onclick=e=>{if(e.target===$("ov5"))history.back()};
 /* Sofortstart: GitHub-Workflow notizen.yml in rtp-sync startet die Claude-Aufgabe; danach alle 15 s nach der Antwort sehen */
 const GH="https://api.github.com/repos/christianmuck78/rtp-sync/actions/workflows/notizen.yml",wartet=()=>nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt);
