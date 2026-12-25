@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .sync svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="wrap">
-<a class="sync" href="https://claude.ai/artifact/EBmqFYQU7pCgxqFTK3Kpwu" target="_blank" rel="noopener" aria-label="Abgleich starten: öffnet den Trainingskalender in Claude" title="Abgleich starten: öffnet den Trainingskalender in Claude, dort oben rechts tippen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></a>
+<button type="button" class="sync" id="sync" aria-label="Aktuellen Stand aus intervals.icu laden" title="Aktuellen Stand aus intervals.icu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
 <header class="top">
  <div>
   <h1 id="ttl">Trainingskalender</h1>
@@ -213,6 +213,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
  <div class="vf" id="vf"><p class="status">Lade Einschätzung …</p></div>
 </section>
 <p class="status" id="stand">Lade Trainingsplan …</p>
+<button type="button" class="kdel" id="kdel" hidden>intervals.icu-Schlüssel von diesem Gerät entfernen</button>
 </div>
 <nav class="tabs" aria-label="Bereiche">
  <button id="tbT" data-tab="t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
@@ -363,6 +364,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .ext{font-size:13px;color:var(--mut);margin-top:8px}
 .ext a{color:inherit}
 </style>
+<style>
+.wrap .top{align-items:flex-start}.sync.spin svg{animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.sync:disabled{opacity:.6;cursor:default}
+.kf{display:grid;gap:10px;margin:12px 0 0}.kf label{font-size:14px;font-weight:600}.kf input{width:100%;min-height:48px;font:16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.kf input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}.kf p{margin:0;font-size:13px;color:var(--mut)}.kf .er{color:var(--red);font-weight:600}.kf .go{--c:var(--teal);width:100%;justify-content:center}
+.kdel{border:0;background:none;padding:0;min-height:44px;color:var(--mut);font-size:13px;text-decoration:underline}
+</style>
+<div class="ov2" id="ov3" role="dialog" aria-modal="true" aria-labelledby="kt">
+ <div class="anim">
+  <div class="dh"><h3 id="kt">intervals.icu verbinden</h3><button type="button" class="x" id="kx" aria-label="Schließen">×</button></div>
+  <form class="kf" id="kf"><label for="ki">API-Schlüssel</label><input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  <p class="er" id="ke" role="alert" hidden></p>
+  <p>Einmal eingeben. Er bleibt nur auf diesem Gerät. Die App liest damit deine Daten und ändert nichts. Du findest ihn in intervals.icu unter Einstellungen → Developer Settings.</p>
+  <button class="go" type="submit">Speichern und laden</button></form>
+ </div>
+</div>
 <div class="ov2" id="ov2" role="dialog" aria-modal="true" aria-labelledby="at">
  <div class="anim">
   <div class="dh"><div><h3 id="at">Übung</h3><div class="meta" id="am"></div></div><button class="x" id="ax" aria-label="Animation schließen">×</button></div>
@@ -380,6 +396,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
  </div>
 </div>
 
+<script src="refresh.js"></script>
 <script>
 {
 const SNAP={readiness:{score:36,fortschritt:0,fitness:60,erholung:50,date:"2026-12-07",delta:0,trend:"flat"},stand:"07.12.2026, 21:15 Uhr",ftp:300,
@@ -1020,8 +1037,32 @@ build();ribbon();render();setTab("t",true);hset(0);showReady(SNAP.readiness);sho
 /* data: data/plan.json, updated every evening by the training check */
 function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
  const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
-try{const c=localStorage.getItem("rtpData");if(c)apply(JSON.parse(c)," (gespeichert)")}catch(e){}
-fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(apply(d,"")){try{localStorage.setItem("rtpData",JSON.stringify(d))}catch(e){}}}).catch(()=>status("Offline – zuletzt gespeicherter Plan.","Plan:"));
+/* server = veröffentlichte data/plan.json, live = letzter Direktabruf aus intervals.icu (refresh.js), zusammengeführt in merge */
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let server=jget("rtpData"),liveD=jget("rtpLive");
+const show=src=>{if(!server)return false;const m=RTPLive.merge(server,liveD);return apply(m,liveD&&m.stand===liveD.data.stand?" · direkt aus intervals.icu":src)};
+const loadPlan=()=>fetch("data/plan.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!d||!Array.isArray(d.plan)||!d.plan.length)throw 0;server=d;jset("rtpData",d);return true}).catch(()=>false);
+show(" (gespeichert)");
+loadPlan().then(ok=>{if(ok)show("");else if(!liveD)status("Offline – zuletzt gespeicherter Plan.","Plan:")});
+
+/* Refresh: holt den aktuellen Stand direkt aus intervals.icu. Der Schlüssel liegt nur in localStorage dieses Geräts. */
+const sb=document.getElementById("sync"),kd=document.getElementById("ov3"),ki=document.getElementById("ki"),ke=document.getElementById("ke"),kdel=document.getElementById("kdel");
+const note=t=>{document.getElementById("status").textContent=t};
+const keyUI=()=>{kdel.hidden=!ls.get("rtpKey")};
+kdel.onclick=()=>{ls.set("rtpKey","");keyUI();note("Schlüssel von diesem Gerät entfernt.");scrollTo(0,0)};keyUI();
+const askKey=err=>{ki.value="";ke.hidden=!err;ke.textContent=err||"";kd.classList.add("on");ki.focus()},closeKey=()=>{kd.classList.remove("on");sb.focus()};
+let busy=false,noteT=0;
+async function refresh(){
+ const key=ls.get("rtpKey");if(!key){askKey();return}if(busy)return;busy=true;clearTimeout(noteT);sb.disabled=true;sb.classList.add("spin");note("Lade aus intervals.icu …");
+ try{await loadPlan();const src=server||SNAP,d=await RTPLive.live(src,RTPLive.client(key));
+  liveD={base:RTPLive.base(src),data:d};jset("rtpLive",liveD);if(!server)server=src;today=new Date();today.setHours(0,0,0,0);show("");
+  note("Aktualisiert.");noteT=setTimeout(()=>note(""),8000)}
+ catch(e){const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");note("");askKey("intervals.icu hat den Schlüssel nicht angenommen. Bitte prüfen und neu eingeben.")}
+  else note(c==="netz"?"intervals.icu nicht erreichbar. Der bisherige Stand bleibt.":c===429?"Zu viele Abrufe. Bitte in ein paar Minuten erneut tippen.":"Laden fehlgeschlagen"+(c?" ("+c+")":"")+". Der bisherige Stand bleibt.")}
+ finally{keyUI();busy=false;sb.disabled=false;sb.classList.remove("spin")}}
+sb.onclick=refresh;document.getElementById("kx").onclick=closeKey;kd.onclick=e=>{if(e.target===kd)closeKey()};
+kd.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeKey()}});
+document.getElementById("kf").onsubmit=e=>{e.preventDefault();const v=ki.value.trim();if(!v)return;ls.set("rtpKey",v);ki.value="";closeKey();refresh()};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
