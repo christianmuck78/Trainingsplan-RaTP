@@ -1,0 +1,18 @@
+name: cors-test
+on:
+  push:
+    branches: [test/cors]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          O="Origin: https://christianmuck78.github.io"; U=https://intervals.icu/api/v1/athlete/i90124
+          UA="Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/142.0 Mobile Safari/537.36"
+          { for p in "/wellness?oldest=2026-12-24&newest=2026-12-25" "/events?oldest=2026-12-24&newest=2026-12-25"; do
+            echo "== OPTIONS $p"; curl -sS -m 30 -D - -o /dev/null -A "$UA" -X OPTIONS "$U$p" -H "$O" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"
+            echo "== GET $p"; curl -sS -m 30 -D - -A "$UA" "$U$p" -H "$O" -H "Authorization: Basic $(printf 'API_KEY:ungueltig' | base64)" | head -c 1500; echo; done; } > cors.txt 2>&1 || true
+          git config user.name t; git config user.email t@users.noreply.github.com; git add cors.txt; git commit -qm "Ergebnis [skip ci]"; git push -q
