@@ -218,7 +218,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 <style>
 /* Heute: alles auf einen Bildschirm; das Wochenprofil nimmt den freien Platz. Aufklapper liegen darüber, statt die Seite zu verlängern */
 @media(min-height:480px){
-body.home .wrap{--g:clamp(6px,1.5dvh,16px);height:100dvh;display:flex;flex-direction:column;padding-top:max(var(--g),env(safe-area-inset-top));padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+body.home .wrap{--g:clamp(6px,1.5dvh,16px);height:100dvh;display:flex;flex-direction:column;padding-top:max(var(--g),env(safe-area-inset-top));padding-bottom:calc(var(--tab) + 3px)}
 body.home .sync{top:max(var(--g),env(safe-area-inset-top))}
 body.home .top{flex:none}body.home .top h1{font-size:clamp(26px,4.4dvh,40px)}
 body.home #vToday{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -238,7 +238,6 @@ body.home #stand{flex:none;margin:0;font-size:12px;white-space:nowrap;overflow:h
 }
 body.home .wb-d em{white-space:nowrap}
 @media(min-height:480px) and (max-height:740px){ /* kleine Handys: Titel einzeilig, Leiste flacher, Stand neben den Wochenwerten */
-body.home .wrap{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body.home .tabs button{min-height:50px;gap:2px}
 body.home .top h1{font-size:26px}body.home .sub{margin:0;font-size:12px}body.home .hero h2,body.home .wb-t h3{-webkit-line-clamp:1}
 body.home .hero{padding:8px 14px}body.home .kr .ra,body.home .kr .tag{line-height:1.1}
 body.home .wb-n{height:36px}body.home .wb-h h2{font-size:20px}body.home .wb-h p{font-size:12px;white-space:nowrap}body.home .wb-d{gap:1px;font-size:11.5px}
@@ -248,7 +247,7 @@ body.home .wb summary{min-height:28px}body.home #stand{height:28px;line-height:2
 @media(min-height:480px) and (max-height:600px){body.home .kr .ra,body.home .kr .tag,body.home .wb-d span,body.home .wb-t p{display:none}body.home .hero .pill{padding:1px 8px}}
 body.home .krw{position:relative}
 body.home .kd{position:absolute;left:0;right:0;top:100%;z-index:4;margin:6px 0 0;background:#262c38;color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.5)}
-body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
+body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:var(--tab);max-width:900px;margin:0 auto;max-height:calc(94dvh - var(--tab));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px 16px;box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
 body.home .wb details[open] summary{min-height:48px;font-size:15px;font-weight:600;color:var(--ink);justify-content:space-between}
 body.home .kdel{display:none}
 </style>
@@ -426,6 +425,14 @@ body.home .kdel{display:none}
  </div>
 </div>
 
+<style>
+/* Untere Leiste immer sichtbar: liegt über allen Fenstern, Fenster enden an ihrer Oberkante (--tab) */
+:root{--tab:calc(65px + env(safe-area-inset-bottom))}
+.tabs{z-index:20}
+.ov,.ov2{bottom:var(--tab)}.ov2{overflow:auto;align-items:safe center}
+@media(max-width:600px){#ov .dlg{padding-bottom:24px}}
+@media(max-height:740px){:root{--tab:calc(51px + env(safe-area-inset-bottom))}.tabs button{min-height:50px;gap:2px}}
+</style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
  <div class="dlg">
   <div class="dh"><div><h3 id="dt">Training</h3><div class="meta" id="dm"></div></div><button class="x" id="dx" aria-label="Schließen">×</button></div>
@@ -994,25 +1001,29 @@ function open(k,fromHist){
  if(!ride&&!kb)h+=`<div class="blk"><p>Ruhetag. Schlafen, essen, Rad pflegen.</p></div>`;
  h+=`<div class="blk" style="font-size:14px;color:var(--mut)">Wochenfokus: ${esc(e.fokus)}</div>`;
  document.getElementById("db").innerHTML=h;
- document.getElementById("ov").classList.add("on");document.getElementById("dx").focus();
+ openK=k;document.getElementById("ov").classList.add("on");document.getElementById("ov").scrollTop=0;markTabs();document.getElementById("dx").focus();
  if(!fromHist)hpush(2,{k});
 }
-const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on")};
+const close=()=>{stopTimers();document.getElementById("ov").classList.remove("on");markTabs()};
 /* phone back button: windows and month navigation live in the browser history */
 const isOn=id=>document.getElementById(id).classList.contains("on");
 const hs=()=>history.state||{};
-let tab="t";
+let tab="t",openK=null,goTab=null;
+/* aktiver Reiter: bei offenem Training immer „Training“ */
+function markTabs(){const a=isOn("ov")?"w":tab;for(const b of document.querySelectorAll(".tabs [data-tab]"))b.dataset.tab===a?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")}
+/* Tipp in der Leiste: offene Fenster samt ihrer Verlaufseinträge schließen, dann wechseln */
+function tapTab(t){document.getElementById("ov3")?.classList.remove("on");
+ if(t==="w"&&isOn("ov")&&!isOn("ov2")&&openK===nextTrain()){document.getElementById("ov").scrollTo({top:0,behavior:"smooth"});return}
+ const l=hs().rtp??0;if(l>1){goTab=t;history.go(1-l)}else setTab(t)}
 /* Wochenwerte als Fenster von unten: Tipp daneben, Escape oder Zurück-Taste schließt; Kernwert-Erklärung schließt beim Tipp daneben */
 const wbX=document.getElementById("wbX"),closeX=()=>{if(hs().sheet)history.back();else wbX.open=false};
 wbX.querySelector("summary").onclick=e=>{if(tab!=="t")return;e.preventDefault();if(wbX.open)closeX();else{wbX.open=true;hpush(2,{sheet:1})}};
-addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)){e.preventDefault();e.stopPropagation();closeX();return}
+addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)&&!e.target.closest(".tabs")){e.preventDefault();e.stopPropagation();closeX();return}
  if(!e.target.closest(".kr"))for(const x of document.querySelectorAll('.kr[aria-expanded=true]')){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true}},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&wbX.open)closeX()});
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
 function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;
- document.body.classList.toggle("home",t==="t");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";document.getElementById("tbF").toggleAttribute("aria-current",t==="f");if(t==="f"){document.getElementById("tbF").setAttribute("aria-current","page");loadForm()}
- document.getElementById("tbT").toggleAttribute("aria-current",t==="t");document.getElementById("tbC").toggleAttribute("aria-current",t==="c");
- if(t==="t")document.getElementById("tbT").setAttribute("aria-current","page");if(t==="c")document.getElementById("tbC").setAttribute("aria-current","page");
+ document.body.classList.toggle("home",t==="t");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";if(t==="f")loadForm();markTabs();
  const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?DOW[(L.getDay()+6)%7]+", "+L.getDate()+". "+MON[L.getMonth()].slice(0,3)+".":t==="f"?"Verfassung":"Kalender";
  scrollTo(0,0);if(!fromHist)navSave()}
 const hpush=(lvl,x)=>hset(lvl,x,true);
@@ -1025,6 +1036,7 @@ addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
  if(!s.sheet)wbX.open=false;
  if((s.t||"t")!==tab)setTab(s.t||"t",true);
  if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render()}}
+ if(goTab){const t=goTab;goTab=null;setTab(t);return}
  if(l===2&&s.k&&!isOn("ov"))open(s.k,true);
 });
 document.getElementById("dx").onclick=uiClose;
@@ -1047,7 +1059,7 @@ function confetti(){
 }
 document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")uiCloseAnim()};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov"))uiClose()}});
-document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)};
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)tapTab(b.dataset.tab)};
 document.getElementById("vToday").onclick=e=>{const b=e.target.closest("[data-k]");if(b)open(b.dataset.k)};
 document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det")||e.target.closest(".day[data-k]");if(b)open(b.dataset.k)};
 document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render();navSave()}};
