@@ -171,7 +171,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .day.tap{cursor:pointer}
 @media(max-width:600px){.day{min-height:66px;padding:3px;gap:3px}.dow{padding:4px 2px;text-align:center}.dn{font-size:12px}.dn span{display:none}.chip{border-left-width:3px;padding:2px 3px;font-size:12px;line-height:1.2;-webkit-line-clamp:2}.chip .cf{display:none}.chip .cs{display:inline}.day .det{display:none}.row .chip{font-size:14px;line-height:1.3;padding:4px 6px;border-left-width:4px;-webkit-line-clamp:4}.row .chip .cf{display:inline}.row .chip .cs{display:none}}
 </style>
-<section aria-label="Kalender">
+<section class="calw" aria-label="Kalender">
  <div class="bar">
   <h2 id="mtitle">Dezember 2026</h2>
   <div class="ctl">
@@ -182,9 +182,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
    <button class="btn" id="vl" aria-pressed="false">Liste</button>
   </div>
  </div>
- <div id="cal"></div>
+ <div id="calS"><div id="cal"></div>
+ <p class="status">Übungsvideos: eigene, schematische Animationen direkt in der App, ohne Werbung. Wo es ein werbefreies Demo-Video bei Sweat gibt, ist es zusätzlich verlinkt.</p></div>
 </section>
-<p class="status">Übungsvideos: eigene, schematische Animationen direkt in der App, ohne Werbung. Wo es ein werbefreies Demo-Video bei Sweat gibt, ist es zusätzlich verlinkt.</p>
 </section>
 <style>
 .vf{display:flex;flex-direction:column;gap:12px;margin-top:16px}
@@ -488,6 +488,17 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
 .tabs{z-index:20}
 html,body,.ov{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}
 .ov,.ov2{bottom:var(--tab)}.ov2{overflow:auto;align-items:safe center}
+/* Kalender: Kopf, Phasenband und Monatsleiste stehen fest, nur #calS scrollt */
+@media(min-height:480px){
+body.kal .wrap{height:100dvh;display:flex;flex-direction:column;padding-top:max(clamp(6px,1.5dvh,16px),env(safe-area-inset-top));padding-bottom:calc(var(--tab) + 3px)}
+body.kal .wrap>*{flex:none}body.kal .wrap>#vCal{flex:1;min-height:0;display:flex;flex-direction:column}
+body.kal .rib{margin:clamp(8px,1.5dvh,14px) 0 0}body.kal .bar{margin:clamp(6px,1.3dvh,12px) 0 8px}
+body.kal .calw{flex:1;min-height:0;display:flex;flex-direction:column}body.kal .calw>.bar{flex:none}
+body.kal #calS{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative;margin:0 -4px;padding:0 4px}
+body.kal .dow{position:sticky;top:0;z-index:1;background:var(--bg)}
+body.kal .list>.wk:first-child{margin-top:0}
+body.kal #stand{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 @media(max-width:600px){#ov .dlg{padding-bottom:24px}}
 @media(max-height:740px){:root{--tab:calc(51px + env(safe-area-inset-bottom))}.tabs button{min-height:50px;gap:2px}}
 </style>
@@ -1085,10 +1096,17 @@ addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)&&!e.target.clo
  if(!e.target.closest(".kr"))for(const x of document.querySelectorAll('.kr[aria-expanded=true]')){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true}},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&wbX.open)closeX()});
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
-function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;
- document.body.classList.toggle("home",t==="t");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";if(t==="f")loadForm();markTabs();
+/* Kalender: heutigen Tag in die Mitte holen; Monat ohne heute beginnt oben */
+function calPos(){if(tab!=="c")return;const s=document.getElementById("calS"),d=s.querySelector(".today");
+ if(d)d.scrollIntoView({block:"center"});else{s.scrollTop=0;scrollTo(0,0)}}
+function calToday(){const n=new Date();n.setHours(0,0,0,0);if(+n!==+today){today=n;ribbon()}
+ cur=new Date(Math.max(today,pd("2026-12-07")));cur.setDate(1);render()}
+function setTab(t,fromHist){if(t==="w"){const nk=nextTrain();if(nk)open(nk);return}tab=t;if(t==="c")calToday();
+ document.body.classList.toggle("home",t==="t");document.body.classList.toggle("kal",t==="c");wbX.open=false;document.getElementById("vToday").hidden=t!=="t";document.getElementById("vCal").hidden=t!=="c";document.getElementById("vForm").hidden=t!=="f";if(t==="f")loadForm();markTabs();
  const L=new Date(today);document.getElementById("ttl").textContent=t==="t"?"Heute":t==="f"?"Verfassung":"Kalender";document.querySelector("#kDat b").textContent=DOW[(L.getDay()+6)%7];document.querySelector("#kDat small").textContent=L.getDate()+". "+MON[L.getMonth()].slice(0,3);
- scrollTo(0,0);if(!fromHist)navSave()}
+ scrollTo(0,0);calPos();if(!fromHist)navSave()}
+/* App kommt wieder nach vorn: Kalender steht wieder auf heute, außer ein Fenster ist offen */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="c"&&(hs().rtp??0)<2)setTab("c")});
 const hpush=(lvl,x)=>hset(lvl,x,true);
 const navSave=()=>hset(1,{},(hs().rtp??0)===0);
 const uiClose=()=>{if(hs().rtp===2)history.back();else close()};
@@ -1099,7 +1117,7 @@ addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
  if(!s.sheet)wbX.open=false;
  for(const[id,k]of[["ov4","set"],["ov5","nz"]])if(!s[k])document.getElementById(id).classList.remove("on");
  if((s.t||"t")!==tab)setTab(s.t||"t",true);
- if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render()}}
+ if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render();calPos()}}
  if(goTab){const t=goTab;goTab=null;setTab(t);return}
  if(l===2&&s.k&&!isOn("ov"))open(s.k,true);
 });
@@ -1137,11 +1155,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim()
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)tapTab(b.dataset.tab)};
 document.getElementById("vToday").onclick=e=>{const b=e.target.closest("[data-k]");if(b)open(b.dataset.k)};
 document.getElementById("cal").onclick=e=>{const b=e.target.closest(".det")||e.target.closest(".day[data-k]");if(b)open(b.dataset.k)};
-document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render();navSave()}};
-document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render();navSave()};
-document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render();navSave()};
-document.getElementById("tod").onclick=()=>{cur=new Date(Math.max(today,pd("2026-12-07")));cur.setDate(1);render();navSave()};
-const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render();navSave()};
+document.getElementById("ribbar").onclick=e=>{const b=e.target.closest("[data-d]");if(b){cur=pd(b.dataset.d);cur.setDate(1);render();calPos();navSave()}};
+document.getElementById("prev").onclick=()=>{cur.setMonth(cur.getMonth()-1);render();calPos();navSave()};
+document.getElementById("next").onclick=()=>{cur.setMonth(cur.getMonth()+1);render();calPos();navSave()};
+document.getElementById("tod").onclick=()=>{calToday();calPos();navSave()};
+const setV=v=>{view=v;try{localStorage.setItem("rtpView",v)}catch(e){}render();calPos();navSave()};
 document.getElementById("vm").onclick=()=>setV("m");document.getElementById("vl").onclick=()=>setV("l");
 let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(render,150)});
 const status=(s,b)=>{const el=document.getElementById(b==="Abgleich:"?"status":"stand");el.textContent="";const x=document.createElement("b");x.textContent=b;el.append(x," ",s)};
