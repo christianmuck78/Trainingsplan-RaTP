@@ -419,6 +419,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
 .kopf .kt i{position:absolute;top:8px;right:calc(50% - 17px);width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--soft)}
 .kopf .status{text-align:center}
 /* Notiz und Einstellungen */
+.nknopf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nknopf .go{width:100%;margin:0;min-height:48px}.mic{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer}.mic[aria-pressed=true]{color:#fff;background:#b3261e;border-color:#b3261e}#nm svg{width:20px;height:20px;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;flex:none}.mic[aria-pressed=true] svg{animation:mic 1.2s ease-in-out infinite}@keyframes mic{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.mic svg{animation:none!important}}
 #ov5{align-items:flex-start}#ov5 .anim{margin-top:56px}
 #ov5 .fm{margin-top:12px}.fm{display:grid;gap:10px}.fm label{font-size:14px;font-weight:600;display:grid;gap:6px}
 .fm input,.fm textarea{width:100%;min-height:48px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color-scheme:dark}
@@ -443,7 +444,7 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
  <div class="anim">
   <div class="dh"><h3 id="nt">Notiz an Claude</h3><button type="button" class="x" id="nx" aria-label="Schließen">×</button></div>
   <form class="fm" id="nf"><textarea id="ni" maxlength="2000" aria-label="Deine Notiz" placeholder="Zum Beispiel: Morgen kein Pendeln, lieber Rolle. Oder: Donnerstag bis Samstag Dienstreise ohne Rad."></textarea>
-  <p class="er" id="ne" role="alert" hidden></p><button class="go" type="submit" id="ns">Senden</button>
+  <p class="er" id="ne" role="alert" hidden></p><div class="nknopf"><button type="button" class="mic" id="nm" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Sprechen</span></button><button class="go" type="submit" id="ns">Senden</button></div>
   <p id="nw"></p></form>
   <div class="nl" id="nl" aria-live="polite"></div>
  </div>
@@ -1211,7 +1212,18 @@ const auf=(id,k)=>{if(!isOn(id)){$(id).classList.add("on");$(id).scrollTop=0;hpu
 async function holen(){if(!ls.get("rtpKey"))return;try{const alt=nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt).map(n=>n.id);nehmen(await RTPZiele.laden(api()));
  if(alt.some(id=>{const n=nz.find(x=>x.id===id);return n&&(n.umgesetzt||n.status!=="offen"&&!n.entscheidung)}))refresh()}catch(e){}}
 $("kNote").onclick=()=>{const los=()=>{$("ne").hidden=true;zeigN();gesehen();auf("ov5","nz");$("ni").focus();holen()};if(ls.get("rtpKey"))los();else{askKey();afterKey=los}};
-$("nf").onsubmit=async e=>{e.preventDefault();const t=$("ni").value.trim(),er=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};if(!t){er("Bitte schreib zuerst etwas.");return}
+/* Spracheingabe: schreibt nur ins Feld, gesendet wird von Hand. Satz für Satz, weil Android-Chrome im Dauerbetrieb Text verdoppelt. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let mik=null;
+const mikUI=an=>{$("nm").setAttribute("aria-pressed",an);$("nm").lastElementChild.textContent=an?"Stopp":"Sprechen"},mikErr=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};
+function mikAus(){const m=mik;mik=null;mikUI(false);if(m)try{m.abort()}catch{}}
+function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=false,aus=false;m.lang="de-DE";m.interimResults=true;m.continuous=false;mik=m;mikUI(true);
+ m.onresult=e=>{if(mik!==m)return;const t=[...e.results].map(x=>x[0].transcript).join("").trim();if(!t)return;gehoert=true;const s=!vor||/[.!?]$/.test(vor)?t[0].toUpperCase()+t.slice(1):t;ni.value=(vor?vor+" ":"")+s;ni.value=ni.value.slice(0,2000);ni.scrollTop=ni.scrollHeight};
+ m.onerror=e=>{if(mik!==m||e.error==="aborted")return;aus=true;mikErr({"not-allowed":"Das Mikrofon ist nicht erlaubt. Gib es in den Browser-Einstellungen für diese Seite frei.","service-not-allowed":"Spracheingabe geht hier nicht. Nutz das Mikrofon auf deiner Tastatur.","audio-capture":"Kein Mikrofon gefunden.","network":"Spracheingabe braucht Internet.","no-speech":ni.value.trim()?"":"Ich habe nichts gehört. Versuch es noch einmal."}[e.error]??"Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")};
+ m.onend=()=>{if(mik!==m)return;if(gehoert&&!aus&&!m.fertig&&isOn("ov5")){if(!/[.!?]$/.test(ni.value))ni.value+=".";mikAn()}else{mik=null;mikUI(false)}};
+ try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
+$("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
+$("ni").addEventListener("input",()=>{if(mik)mikAus()});addEventListener("popstate",mikAus);document.addEventListener("visibilitychange",()=>{if(document.hidden)mikAus()});
+$("nf").onsubmit=async e=>{e.preventDefault();mikAus();const t=$("ni").value.trim(),er=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};if(!t){er("Bitte schreib zuerst etwas.");return}
  $("ns").disabled=true;$("ns").textContent="Wird gesendet …";er("");try{await RTPZiele.senden(api(),t);$("ni").value="";$("ni").blur();nehmen(await RTPZiele.laden(api()));sofort()}catch(x){er(fehl(x))}finally{$("ns").disabled=false;$("ns").textContent="Senden"}};
 $("nl").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const n=nz[+b.dataset.n],a=b.dataset.a;if(a==="weg"&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}
  for(const x of $("nl").querySelectorAll("button"))x.disabled=true;$("ne").hidden=true;try{if(a==="weg")await RTPZiele.loeschen(api(),n);else await RTPZiele.entscheiden(api(),n.id,a==="ja");nehmen(await RTPZiele.laden(api()));if(a==="ja")sofort()}catch(x){$("ne").hidden=false;$("ne").textContent=fehl(x);zeigN()}};
