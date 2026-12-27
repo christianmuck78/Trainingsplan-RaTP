@@ -1265,13 +1265,13 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
 /* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
 function vorschau(t){const d=jget("rtpStrecken")?.[t];if(!d||isOn("ov6"))return;$("svh").textContent=RTPStrecke.tag(t);$("ov6").classList.add("on");$("ov6").scrollTop=0;hpush(isOn("ov")?3:2,isOn("ov")?{k:openK,sr:1}:{sr:1});RTPStrecke.vorschau(d,$("svc"))}
-/* Kurzweg auf „Heute“: Strecke für heute, morgen oder übermorgen */
+/* Kurzweg auf „Heute“: Strecke der nächsten 5 Tage */
 function zeigSr(tx){const s=jget("rtpStrecken")||{},t=Object.keys(tx).find(x=>s[x]&&RTPWetter.art(tx[x])?.typ==="lang"),d=t&&s[t];$("sr").hidden=!d;if(d){$("srT").textContent=`${RTPStrecke.tag(t).split(" ")[0]}: ${d.sperren?.treffer?.length?"Sperrung! ":""}Eifelrunde ${d.km} km`;$("sr").onclick=()=>vorschau(t)}}
 $("db").addEventListener("click",e=>{const v=e.target.closest("[data-vor]");if(v)vorschau(v.dataset.vor)});
 for(const x of["db","svc"])$(x).addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(!d)return;if(b.dataset.an!=="coros"){RTPStrecke.sichern(d);return}const h=b.parentElement.querySelector("[data-hin]");RTPStrecke.coros(d).then(t=>{h.textContent=t;h.hidden=!t})});
 let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;
 function zeigWx(){const n=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),tx={};
- for(let i=0;i<3;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
+ for(let i=0;i<6;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
  zeigSr(tx);const h=k(n);wxH=wxD&&Date.now()-wxD.zeit<6*36e5?RTPWetter.naechster(tx,wxD.daten,h+"T"+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")):null;
  $("wx").hidden=!wxH;if(wxH){$("wx").classList.toggle("rolle",wxH.stufe==="rolle");$("wxT").textContent=wxH.kurz;$("wxB").hidden=!wxH.notiz||nz.some(x=>x.status==="offen"&&x.text===wxH.notiz)}
  if(!wxLauf&&RTPWetter.gebraucht(tx,h)&&(!wxD||Date.now()-wxD.zeit>36e5)){wxLauf=true;RTPWetter.laden().then(d=>{wxD={zeit:Date.now(),daten:d};jset("rtpWetter",wxD);zeigWx()}).catch(()=>{}).finally(()=>setTimeout(()=>{wxLauf=false},6e4))}}
