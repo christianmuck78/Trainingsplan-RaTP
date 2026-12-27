@@ -1251,7 +1251,7 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
  try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
 /* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
-$("db").addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(d)RTPStrecke.sichern(d)});
+$("db").addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(!d)return;if(b.dataset.an!=="coros"){RTPStrecke.sichern(d);return}const h=b.parentElement.querySelector("[data-hin]");RTPStrecke.coros(d).then(t=>{h.textContent=t;h.hidden=!t})});
 let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;
 function zeigWx(){const n=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),tx={};
  for(let i=0;i<3;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
