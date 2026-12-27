@@ -70,6 +70,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </header>
 <section id="vToday" aria-label="Heute">
 <div id="hero"></div>
+<button type="button" class="wx sr" id="sr" hidden><span id="srT"></span><i>Vorschau ›</i></button>
 <div class="wx" id="wx" role="status" hidden><span id="wxT"></span><button type="button" id="wxB">Auf Rolle</button></div>
 <style>
 .wrap .top{align-items:center}.wrap .top h1{font-size:clamp(28px,8vw,40px);white-space:nowrap}
@@ -251,6 +252,12 @@ body.home .wb summary{min-height:28px}body.home #stand{height:28px;line-height:2
 body.home .krw{position:relative}
 .wx{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:4px 6px 4px 14px;min-height:44px;border-radius:14px;background:#1b2230;border-left:4px solid var(--blue);font-size:14px;line-height:1.25}.wx[hidden],.wx button[hidden]{display:none}
 .wx.rolle{border-color:var(--orange)}.wx span{flex:1;min-width:0}.wx button{flex:none;height:40px;padding:0 12px;border:0;border-radius:11px;background:var(--orange);color:#0d0f14;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.sr{width:100%;border:0;border-left:4px solid var(--red);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}.sr i{font-style:normal;font-weight:600;color:#ff7a86;padding-right:8px}.sr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov6{z-index:10}button.go[data-gpx]{display:block;min-height:50px;border:0;border-radius:14px;background:var(--teal);color:#0d0f14;font:600 16px/1 Inter,sans-serif;cursor:pointer}.svk{height:46dvh;min-height:260px;border-radius:16px;overflow:hidden;background:#1b2230;touch-action:none;margin-bottom:10px}.svk svg{height:100%;max-height:none!important}.svk.leaflet-container svg{height:auto}
+.svm{display:grid;place-items:center;border-radius:50%;background:#fff;color:#0d0f14;font:700 11px/1 Inter,sans-serif;box-shadow:0 1px 4px rgb(0 0 0/.5)}.svm.st{background:#0f9d8a;color:#fff}.svm.zu{background:#e0162b;color:#fff;font-size:15px}
+.svp{touch-action:none;cursor:pointer}.svt{font-size:13px;color:var(--mut);margin:4px 0 8px}.svb{display:block;width:100%;padding:12px;border:0;border-radius:16px;background:#1b2230;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.svb span{display:block;padding:12px 0 4px;color:#ff7a86}
+.spr{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#1b2230;font-size:14px;line-height:1.35}.spr ul{margin:6px 0 0;padding-left:18px}.spr.gut{border-left:4px solid var(--teal)}.spr.rot{border-left:4px solid var(--red)}.spr.grau{color:var(--mut)}
+@media(max-height:740px){body.home .sr:has(+ .wx:not([hidden])){display:none}}
 body.home .wx{flex:none;margin-top:var(--g)}
 body.home .kd{position:absolute;left:0;right:0;top:100%;z-index:4;margin:6px 0 0;background:#262c38;color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.5)}
 body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:var(--tab);max-width:900px;margin:0 auto;max-height:calc(94dvh - var(--tab));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px 16px;box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
@@ -444,6 +451,12 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
 #ov4 .blk{border-top:0;margin-top:20px;padding-top:0}#ov4 .blk h4{font:700 20px/1 "Barlow Condensed",Inter,sans-serif;margin:0}
 @media(max-width:600px){#ov4{padding:0}#ov4 .dlg{border-radius:0;min-height:100%;padding:16px 16px 24px}}
 </style>
+<div class="ov" id="ov6" role="dialog" aria-modal="true" aria-labelledby="svh">
+ <div class="dlg">
+  <div class="dh"><h3 id="svh">Strecke</h3><button type="button" class="x" id="svx" aria-label="Schließen">×</button></div>
+  <div id="svc"></div>
+ </div>
+</div>
 <div class="ov2" id="ov5" role="dialog" aria-modal="true" aria-labelledby="nt">
  <div class="anim">
   <div class="dh"><h3 id="nt">Notiz an Claude</h3><button type="button" class="x" id="nx" aria-label="Schließen">×</button></div>
@@ -1092,7 +1105,7 @@ let tab="t",openK=null,goTab=null;
 function markTabs(){const a=isOn("ov")?"w":tab;for(const b of document.querySelectorAll(".tabs [data-tab]"))b.dataset.tab===a?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")}
 /* Tipp in der Leiste: offene Fenster samt ihrer Verlaufseinträge schließen, dann wechseln */
 function tapTab(t){document.getElementById("ov3")?.classList.remove("on");
- if(t==="w"&&isOn("ov")&&!isOn("ov2")&&openK===nextTrain()){document.getElementById("ov").scrollTo({top:0,behavior:"smooth"});return}
+ if(t==="w"&&isOn("ov")&&!isOn("ov2")&&!isOn("ov6")&&openK===nextTrain()){document.getElementById("ov").scrollTo({top:0,behavior:"smooth"});return}
  const l=hs().rtp??0;if(l>1){goTab=t;history.go(1-l)}else setTab(t)}
 /* Wochenwerte als Fenster von unten: Tipp daneben, Escape oder Zurück-Taste schließt; Kernwert-Erklärung schließt beim Tipp daneben */
 const wbX=document.getElementById("wbX"),closeX=()=>{if(hs().sheet)history.back();else wbX.open=false};
@@ -1120,7 +1133,7 @@ addEventListener("popstate",e=>{const s=e.state||{},l=s.rtp??0;
  if(l<3&&isOn("ov2"))closeAnim();
  if(l<2&&isOn("ov"))close();
  if(!s.sheet)wbX.open=false;
- for(const[id,k]of[["ov4","set"],["ov5","nz"]])if(!s[k])document.getElementById(id).classList.remove("on");
+ for(const[id,k]of[["ov4","set"],["ov5","nz"],["ov6","sr"]])if(!s[k])document.getElementById(id).classList.remove("on");
  if((s.t||"t")!==tab)setTab(s.t||"t",true);
  if(s.m){const [y,m]=s.m.split("-").map(Number),v=s.v||view;if(y!==cur.getFullYear()||m-1!==cur.getMonth()||v!==view){cur=new Date(y,m-1,1);view=v;render();calPos()}}
  if(goTab){const t=goTab;goTab=null;setTab(t);return}
@@ -1145,11 +1158,11 @@ function confetti(){
  requestAnimationFrame(step);beep(880,.12);setTimeout(()=>beep(1175,.2),140);
 }
 document.getElementById("ov2").onclick=e=>{if(e.target.id==="ov2")uiCloseAnim()};
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov4")||isOn("ov5"))history.back();else if(isOn("ov"))uiClose()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim();else if(isOn("ov4")||isOn("ov5")||isOn("ov6"))history.back();else if(isOn("ov"))uiClose()}});
 /* Wischen wechselt den Reiter (Reihenfolge der Leiste). Nicht vom Bildschirmrand (Zurück-Geste des Handys), nicht bei offenem Video, Schlüsselfeld oder Wochenwerten */
 {const T=["t","c","f","w"];let s=null;
  const slide=(t,d)=>{const el=t==="w"?document.querySelector("#ov .dlg"):document.getElementById({t:"vToday",c:"vCal",f:"vForm"}[t]);el.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180,easing:"ease-out"})};
- addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||["ov3","ov4","ov5"].some(isOn)||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
+ addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||["ov3","ov4","ov5","ov6"].some(isOn)||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
  /* waagerecht: Browser-Geste abschalten, sonst verschluckt Chrome den nächsten Tipp */
  addEventListener("touchmove",e=>{if(!s||!e.cancelable)return;const p=e.touches[0],dx=Math.abs(p.clientX-s.x);if(dx>6&&dx>1.8*Math.abs(p.clientY-s.y))e.preventDefault()},{passive:false});
  addEventListener("touchcancel",()=>{s=null});
@@ -1230,7 +1243,7 @@ const fehl=e=>{const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");keyUI(
 const dt=x=>{const m=String(x||"").match(/^\d{4}-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);return m?+m[2]+"."+ +m[1]+"."+(m[3]?" "+m[3]:""):""};
 function dot(){const s=ls.get("rtpNzSeen")||"";$("kDot").hidden=!nz.some(n=>(n.umgesetzt||n.beantwortet||"")>s);$("kNote").setAttribute("aria-label","Notiz an Claude"+($("kDot").hidden?"":", neue Antwort"))}
 function gesehen(){const m=nz.reduce((a,n)=>{const x=n.umgesetzt||n.beantwortet||"";return x>a?x:a},"");if(m)ls.set("rtpNzSeen",m);dot()}
-function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);jset("rtpStrecken",r.strecken||{});if(r.ziele){zl=r.ziele;jset("rtpZiele",zl)}if(isOn("ov5")){zeigN();gesehen()}else dot();if(isOn("ov4"))zeigZ()}
+function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);jset("rtpStrecken",r.strecken||{});queueMicrotask(()=>{try{zeigWx()}catch(e){}});if(r.ziele){zl=r.ziele;jset("rtpZiele",zl)}if(isOn("ov5")){zeigN();gesehen()}else dot();if(isOn("ov4"))zeigZ()}
 function zeigN(){
  const S={offen:["wartet auf Claude","var(--mut)"],erledigt:["Plan angepasst","var(--teal)"],unveraendert:["Plan bleibt","var(--blue)"],rueckfrage:["Rückfrage","var(--orange)"],vorschlag:["Vorschlag","var(--orange)"]};
  $("nl").innerHTML=nz.slice(0,10).map((n,i)=>{let[t,c]=S[n.status]||S.erledigt;const v=n.vorschlag;
@@ -1251,11 +1264,15 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
  try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
 /* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
-$("db").addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(!d)return;if(b.dataset.an!=="coros"){RTPStrecke.sichern(d);return}const h=b.parentElement.querySelector("[data-hin]");RTPStrecke.coros(d).then(t=>{h.textContent=t;h.hidden=!t})});
+function vorschau(t){const d=jget("rtpStrecken")?.[t];if(!d||isOn("ov6"))return;$("svh").textContent=RTPStrecke.tag(t);$("ov6").classList.add("on");$("ov6").scrollTop=0;hpush(isOn("ov")?3:2,isOn("ov")?{k:openK,sr:1}:{sr:1});RTPStrecke.vorschau(d,$("svc"))}
+/* Kurzweg auf „Heute“: Strecke für heute, morgen oder übermorgen */
+function zeigSr(tx){const s=jget("rtpStrecken")||{},t=Object.keys(tx).find(x=>s[x]&&RTPWetter.art(tx[x])?.typ==="lang"),d=t&&s[t];$("sr").hidden=!d;if(d){$("srT").textContent=`${RTPStrecke.tag(t).split(" ")[0]}: ${d.sperren?.treffer?.length?"Sperrung! ":""}Eifelrunde ${d.km} km`;$("sr").onclick=()=>vorschau(t)}}
+$("db").addEventListener("click",e=>{const v=e.target.closest("[data-vor]");if(v)vorschau(v.dataset.vor)});
+for(const x of["db","svc"])$(x).addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(!d)return;if(b.dataset.an!=="coros"){RTPStrecke.sichern(d);return}const h=b.parentElement.querySelector("[data-hin]");RTPStrecke.coros(d).then(t=>{h.textContent=t;h.hidden=!t})});
 let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;
 function zeigWx(){const n=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),tx={};
  for(let i=0;i<3;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
- const h=k(n);wxH=wxD&&Date.now()-wxD.zeit<6*36e5?RTPWetter.naechster(tx,wxD.daten,h+"T"+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")):null;
+ zeigSr(tx);const h=k(n);wxH=wxD&&Date.now()-wxD.zeit<6*36e5?RTPWetter.naechster(tx,wxD.daten,h+"T"+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")):null;
  $("wx").hidden=!wxH;if(wxH){$("wx").classList.toggle("rolle",wxH.stufe==="rolle");$("wxT").textContent=wxH.kurz;$("wxB").hidden=!wxH.notiz||nz.some(x=>x.status==="offen"&&x.text===wxH.notiz)}
  if(!wxLauf&&RTPWetter.gebraucht(tx,h)&&(!wxD||Date.now()-wxD.zeit>36e5)){wxLauf=true;RTPWetter.laden().then(d=>{wxD={zeit:Date.now(),daten:d};jset("rtpWetter",wxD);zeigWx()}).catch(()=>{}).finally(()=>setTimeout(()=>{wxLauf=false},6e4))}}
 $("wxB").onclick=()=>{const t=wxH&&wxH.notiz;if(!t)return;const los=()=>{$("ne").hidden=true;$("ni").value=t;zeigN();gesehen();auf("ov5","nz");holen()};if(ls.get("rtpKey"))los();else{askKey();afterKey=los}};
@@ -1293,7 +1310,7 @@ $("zl").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const s=zs
  if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Wirklich löschen?";return}mitKey(()=>zspeichern({aktiv:s.aktiv,ziele:s.ziele.filter(x=>x!==z)}))};
 $("zc").onclick=()=>form();
 $("kSet").onclick=$("kZiel").onclick=()=>{form();zeigZ();keyUI();auf("ov4","set");basisLaden();holen()};
-$("nx").onclick=$("sx").onclick=()=>history.back();$("ov5").onclick=e=>{if(e.target===$("ov5"))history.back()};
+$("nx").onclick=$("sx").onclick=$("svx").onclick=()=>history.back();$("ov5").onclick=e=>{if(e.target===$("ov5"))history.back()};
 /* Sofortstart: GitHub-Workflow notizen.yml in rtp-sync startet die Claude-Aufgabe; danach alle 15 s nach der Antwort sehen */
 const GH="https://api.github.com/repos/christianmuck78/rtp-sync/actions/workflows/notizen.yml",wartet=()=>nz.filter(n=>n.status==="offen"||n.entscheidung==="ja"&&!n.umgesetzt);
 const gh=async(k,o)=>{let r;try{r=await fetch(GH+(o?"/dispatches":""),{method:o?"POST":"GET",body:o?JSON.stringify({ref:"main"}):undefined,headers:{Authorization:"Bearer "+k,Accept:"application/vnd.github+json",...(o?{"Content-Type":"application/json"}:{})},cache:"no-store",signal:AbortSignal.timeout(20000)})}catch(e){throw{code:"netz"}}if(!r.ok)throw{code:r.status}};
