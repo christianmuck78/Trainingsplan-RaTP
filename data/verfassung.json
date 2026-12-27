@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-20T22:12",
- "naechste": "2026-12-27",
+ "stand": "2026-12-27T18:35",
+ "naechste": "2027-01-03",
  "verlauf": [
   [
    "2026-12-16",
@@ -9,32 +9,36 @@
   [
    "2026-12-20",
    70
+  ],
+  [
+   "2026-12-27",
+   74
   ]
  ],
- "fazit": "Woche 2 im Soll, Erholung wackelt",
- "fazit_text": "Woche 2 hast du mit rund 10,2 h bei 10 h Soll voll erfüllt, die Fitness steht mit CTL 50,9 aber weiter auf dem Stand von November. Deine HFV ist drei Tage in Folge gefallen (64 → 53 → 51 ms), deshalb startest du den Weihnachtsblock etwas vorsichtiger. Jetzt kommt die Woche, in der die CTL zum ersten Mal deutlich steigen soll.",
- "chance": 70,
+ "fazit": "Weihnachtsblock voll gefahren, Fitness steigt",
+ "fazit_text": "Woche 3 hast du mit 13,9 h bei 13,5 h Soll komplett gefahren, heute mit deinem ersten 6-h-Tag (171 km, 1.593 hm, Genauigkeit 98 %). Die CTL ist in einer Woche von 50,9 auf 56,5 gestiegen und liegt damit am oberen Rand der Prognose. Jetzt kommt die Entlastungswoche mit dem FTP-Test am 2.1.",
+ "chance": 74,
  "chance_text": "Chance, optimal vorbereitet an der Startlinie zu stehen",
  "ampel": [
   [
    "Fitness",
    "mittel",
-   "CTL 50,9, seit 7 Wochen zwischen 47 und 53"
+   "CTL 56,5, +5,6 seit 20.12."
   ],
   [
    "Plantreue",
    "gut",
-   "Woche 2: ≈ 10,2 h bei 10 h Soll"
+   "Woche 3: 13,9 h bei 13,5 h Soll"
   ],
   [
    "Qualität",
-   "mittel",
-   "Genauigkeit zuletzt 65 % (3×12' SST)"
+   "gut",
+   "Genauigkeit 98–100 % in drei Einheiten"
   ],
   [
    "Erholung",
    "mittel",
-   "HFV 51 ms (Basis 59), Fatigue 20"
+   "HFV 72 ms (Basis 60), aber Form −42 % nach 6 h"
   ]
  ],
  "ctl": {
@@ -74,112 +78,111 @@
    [
     "20.12.",
     50.9
+   ],
+   [
+    "27.12.",
+    56.5
    ]
   ],
   "prognose": [
    [
-    "27.12.",
-    55,
-    57
-   ],
-   [
     "03.01.",
-    52,
+    53,
     54
    ],
    [
     "24.01.",
-    62,
-    68
+    64,
+    69
    ],
    [
     "14.02.",
-    63,
-    70
+    64,
+    71
    ],
    [
     "28.02.",
-    57,
+    58,
     64
    ],
    [
     "14.03.",
-    69,
-    79
+    71,
+    80
    ],
    [
     "28.03.",
-    74,
-    85
+    75,
+    86
    ],
    [
     "18.04.",
-    90,
-    104
+    92,
+    105
    ],
    [
     "02.05.",
-    80,
-    91
+    81,
+    93
    ],
    [
     "22.05.",
-    64,
-    73
+    65,
+    74
    ]
   ],
-  "hinweis": "Prognose: CTL, wenn du den Plan wie geplant fährst. Unterer Wert mit deinen 40,5 TSS pro Stunde der letzten 14 Tage, oberer mit 15 % mehr (mehr Berg und Intervalle). Skifahren ist nicht eingerechnet."
+  "hinweis": "Prognose: CTL, wenn du den Plan wie geplant fährst. Unterer Wert mit deinen 41,2 TSS pro Stunde der letzten 14 Tage, oberer mit 15 % mehr (mehr Berg und Intervalle). Skifahren ist nicht eingerechnet."
  },
  "abschnitte": [
   {
    "frage": "Wie gut bin ich auf das Rennen vorbereitet?",
-   "titel": "Solides Fundament, der eigentliche Aufbau beginnt morgen",
+   "titel": "Der erste Ultra-Baustein steht, die Basis wächst",
    "text": [
-    "Nach zwei Planwochen stehst du dort, wo du im Dezember stehen solltest: Grundausdauer ist da, die Stunden stimmen, die Intervalle sitzen meistens. Deine CTL liegt heute bei 50,9 – praktisch derselbe Wert wie Mitte November (52,6 am 15.11.). Die Readiness steht bei 44 von 100; sie misst den Weg zum Renntag und ist nach Woche 2 von 24 erwartbar niedrig.",
-    "Für das Rennen fehlen weiter die typischen Ultra-Bausteine: Tage mit 7 h und mehr, Nachtfahren, Verpflegung über viele Stunden und 240–260 W am Berg nach langer Belastung. Davon ist bisher nichts trainiert – das ist im Plan auch erst ab Ende Dezember (6 h am 27.12.) und vor allem ab Januar vorgesehen."
+    "Nach drei Planwochen hast du das Fundament verbreitert: Mit CTL 56,5 liegst du zum ersten Mal seit Anfang November klar über deinem Herbstniveau (52,6 am 02.11.). Heute bist du deinen ersten langen Tag gefahren – 6:29 h, 171 km und 1.593 hm, gleichmäßig in Z2 (NP 194 W, IF 0,65). Die Readiness steht bei 43 von 100; sie fällt heute wegen der frischen Belastung und misst ohnehin den Weg bis zum Renntag, nach Woche 3 von 24 ist das erwartbar.",
+    "Für das Rennen fehlen weiter Tage mit 7 h und mehr, Nachtfahren, Verpflegung mit 80–90 g Kohlenhydraten pro Stunde und 240–260 W am Berg nach vielen Stunden. Das alles ist erst ab Januar (7 h in Woche 7) und vor allem ab März (300 km, Eifel, Generalprobe) vorgesehen – im Moment bist du genau dort, wo der Plan dich haben will."
    ]
   },
   {
    "frage": "Worauf kommt es gerade an?",
-   "titel": "Den Weihnachtsblock voll fahren, ohne die Erholung zu überziehen",
+   "titel": "Jetzt erholen, damit der FTP-Test am 2.1. stimmt",
    "text": [
-    "Ab morgen kommt mit 13,5 h die umfangreichste Woche bisher. Entscheidend ist, dass du die langen Tage (4 h am 23.12., 6 h am 27.12.) in voller Länge fährst – wenn das Wetter nicht passt, lieber auf der Rolle oder einen Tag verschoben als gekürzt. Die Stunden bringen in dieser Phase mehr als jede einzelne harte Einheit.",
-    "Das zweite Thema ist Erholung: Deine HFV ist von 64 ms (18.12.) über 53 auf 51 ms heute gefallen (Basis 59), der Ruhepuls liegt mit 49 rund 3 Schläge über deinem Mittel, und die Nacht auf den 18.12. hatte nur 3,9 h Schlaf. Deshalb ist die SST-Einheit am Dienstag auf 1×15' gekürzt. Schlaf ist über die Feiertage dein bester Hebel."
+    "Der Weihnachtsblock hat Spuren hinterlassen, wie er soll: Form −42 %, ATL/CTL 1,42, Fatigue 40. Deine Erholungswerte sind dabei sehr gut – HFV 72 ms (Basis 60, ausgeglichen), Ruhepuls 41 und damit 4 Schläge unter deinem Mittel, Schlaf 95. Die Müdigkeit kommt also aus den Beinen, nicht aus dem System.",
+    "Diese Woche (28.12.–3.1.) zählt nur eines: frisch zum FTP-Test am Samstag 2.1. kommen. Fahr die lockeren Einheiten wirklich locker und nicht länger als geplant, auch wenn es sich nach zwei Tagen wieder gut anfühlt. Ein zu niedriger Testwert macht alle Workouts bis Ende Februar zu leicht, ein müder Test bringt dir nichts."
    ]
   },
   {
    "frage": "Was habe ich in den letzten Tagen und Wochen erreicht?",
-   "titel": "Woche 2 im Soll, aber mit zwei verpassten Qualitätsreizen",
+   "titel": "Woche 3 über Soll und mit sauberen Einheiten",
    "text": [
-    "Woche 2 (14.–20.12.): Kettlebell A am Montag, zweimal Pendeln am Dienstag und Mittwoch (Hinweg Mittwoch NP 165 W, TSS 49), der Heimweg mit 3×12' SST (NP 234 W, TSS 100, IF 0,78), Rolle 1 h Z2 plus Kettlebell B am Donnerstag und heute 2,5 h Rolle Z2. Zusammen etwa 10,2 h Rad bei 10 h Soll – im Plan.",
-    "Zwei Abstriche: Die SST-Einheit am 16.12. hast du nur mit 65 % Genauigkeit getroffen (Woche 1 noch 100 %), und aus den geplanten 2×20' Tempo heute wurde wegen der schlechten Nacht reines Z2. Deine Rollen-Einheiten (17.12. und heute) kommen nur als leerer Strava-Eintrag ohne Dauer und Watt in intervals.icu an; du hast sie von Hand bestätigt (NP 183 bzw. 191 W), sie zählen damit für die Stunden, eine Genauigkeitsauswertung fehlt aber.",
-    "Die Belastung hast du gut verkraftet: Form −8 %, ATL/CTL 1,08, Fatigue 20 von 100."
+    "Woche 3 (21.–27.12.): Montag 3,5 h Rolle mit 1×15' SST (NP 201 W, TSS 157, Genauigkeit 100 %), Dienstag am Geburtstag Kraft A statt Rad, Mittwoch 4 h Z2 draußen (112 km, NP 195 W, TSS 166, Genauigkeit 99 %), zwei Feiertage Ruhe, Samstag Kettlebell B und heute 6 h Z2 hügelig (TSS 271, Genauigkeit 98 %). Zusammen 13,9 h Rad bei 13,5 h Soll – trotz Regenwoche, Geburtstag und mehrfach umgebautem Plan.",
+    "Auch die Erholung hat sich gedreht: Vor einer Woche war deine HFV auf 51 ms gefallen (Ruhepuls +3), seitdem liegt sie stabil zwischen 64 und 76 ms. Die Genauigkeit ist nach den 65 % vom 16.12. wieder bei 98–100 %.",
+    "Einziger Haken: Die Garmin-Kopien deiner Fahrten haben die Wellness-Werte zweimal verfälscht (heute CTL 62,9 statt 56,5). Die Kopie von heute ist gelöscht, intervals.icu rechnet die Werte über Nacht neu."
    ]
   },
   {
    "frage": "Um was geht es in den nächsten Tagen und Wochen?",
-   "titel": "Weihnachtsblock, dann Entlastung und FTP-Test",
+   "titel": "Entlastung mit FTP-Test, danach Grundlage 2 mit Pendeln",
    "text": [
-    "21.–27.12., Weihnachtsblock (13,5 h): Montag 3 h Z2 plus Kraft A, Dienstag 2,5 h mit 1×15' SST, Mittwoch 4 h Z2 hügelig, Heiligabend und 1. Feiertag Ruhe, Samstag 26.12. kein Rad (Kettlebell B), Sonntag 27.12. 6 h Z2 hügelig – dein erster langer Tag und die erste Gelegenheit, Verpflegung zu üben.",
-    "28.12.–3.1., Entlastung (6 h): kurze lockere Fahrten, am 30.12. ein paar Antritte und am Samstag 2.1. der FTP-Test auf der Rolle. Komm ausgeruht dorthin – danach skalieren alle Workouts mit der neuen FTP.",
-    "Ab 4.1. Grundlage 2: zurück zum Pendeln mit K3-Tempo bei 60–65 rpm, lange Samstage mit 6 h (9.1.) und 7 h (23.1.) sowie SST-Blöcke auf der Rolle am Sonntag."
+    "28.12.–3.1., Entlastung (6 h): Montag Ruhe, Dienstag 1,5 h Z2 plus Kraft A leicht, Mittwoch 1,5 h Z2 mit 3×30'' Antritten, Silvester 1 h locker, Neujahr Ruhe, Samstag 2.1. FTP-Test 20' auf der Rolle (1,5 h gesamt), Sonntag Ruhe. Danach skalieren alle Workouts mit der neuen FTP.",
+    "4.–10.1., Grundlage 2 (13,25 h): Montag Kraft A, Dienstag bis Donnerstag Pendeln (Donnerstag 4×8' Tempo bei 60–65 rpm auf dem Heimweg, Mittwoch abends Kettlebell B), Samstag 9.1. wieder 6 h Z2 hügelig und Sonntag 10.1. Rolle mit 2×20' SST.",
+    "In Woche 7 (18.–24.1.) folgt der erste 7-h-Tag – dann mit bewusstem Verpflegungstraining."
    ]
   },
   {
    "frage": "Wie entwickelt sich meine Fitness?",
-   "titel": "Seit sieben Wochen flach – jetzt muss die Kurve steigen",
+   "titel": "Die Kurve steigt endlich – im oberen Bereich der Prognose",
    "text": [
-    "Deine CTL bewegt sich seit Mitte November zwischen 47 und 53 und liegt heute bei 50,9 (16.12.: 52,5). Die Grundlagenwochen mit rund 10 h und den Ruhetagen dazwischen halten das Niveau, heben es aber nicht. Mit deinem Schnitt von 40,5 TSS pro Fahrstunde (etwas weniger als die 42 der Vorwoche) bringen 10 h pro Woche dich nicht über etwa 58.",
-    "Mit dem Plan steigt die CTL nach meiner Rechnung auf 55–57 nach dem Weihnachtsblock, 62–68 Ende Januar, 74–85 nach dem Eifel-Block und 90–104 nach der Generalprobe; zum Start fällt sie im Taper auf 64–73, bei frischer Form. Gegenüber der Vorwoche liegt die Prognose 1–3 Punkte tiefer, weil die Fahrten zuletzt etwas weniger TSS pro Stunde hatten."
+    "Deine CTL ist von 50,9 am 20.12. auf 56,5 heute gestiegen, nach sieben flachen Wochen zwischen 47 und 53. Vorhergesagt waren für heute 55–57 – du liegst also genau im Plan, eher im oberen Teil. Dein Schnitt liegt bei 41,2 TSS pro Fahrstunde (Vorwoche 40,5), typisch für lange, gleichmäßige Z2-Fahrten.",
+    "In der Entlastungswoche fällt die CTL wieder auf etwa 53–54 (3.1.), das ist gewollt. Danach rechne ich mit 64–69 Ende Januar, 75–86 nach dem Eifel-Block und 92–105 nach der Generalprobe; zum Start am 22.05. fällt sie im Taper auf 65–74, bei frischer Form. Gegenüber der Vorwoche liegt die Prognose damit 1–2 Punkte höher."
    ]
   },
   {
    "frage": "Wie hoch sind die Chancen, optimal vorbereitet an der Startlinie zu stehen?",
-   "titel": "Unverändert rund 70 %",
+   "titel": "Etwas besser: 74 % statt 70 %",
    "text": [
-    "An der Einschätzung hat sich nichts Greifbares geändert: Die Stunden der Woche wurden erfüllt, keine Schlüsseleinheit ist ausgefallen, und die CTL liegt mit 50,9 im erwarteten Bereich. Die gekürzte bzw. ersetzte Intervallarbeit und die etwas schwächere Genauigkeit (65 %) sind Kleinigkeiten, die fallende HFV ein Signal zum Hinschauen, aber noch kein Problem.",
-    "Die Risiken bleiben dieselben: verkürzte lange Tage bei Winterwetter, Infekte, kurze Nächte, die Skiwoche im Februar und vor allem die drei kaum nachholbaren Schlüsseltermine – 300 km am 13.03., der Eifel-Block 26.–28.03. und die Generalprobe Mitte April.",
-    "Deshalb bleibt es bei etwa 70 %, dass du optimal vorbereitet startest. Wenn du den Weihnachtsblock mit dem 6-h-Tag am 27.12. voll fährst und die CTL Ende Dezember bei 55 oder mehr steht, ist das der erste Grund, die Zahl anzuheben."
+    "Ich hebe die Einschätzung um 4 Punkte an. Grund: Du hast den Weihnachtsblock mit der Schlüsseleinheit, dem 6-h-Tag, komplett gefahren, die Woche mit 13,9 h leicht über Soll beendet, und die CTL steht mit 56,5 dort, wo ich vor einer Woche als Bedingung für eine bessere Zahl genannt hatte (55 oder mehr). Die HFV-Delle vom 20.12. hat sich vollständig erholt.",
+    "Die Risiken bleiben: Winterwetter an langen Tagen, Infekte, die Skiwoche im Februar und die drei kaum nachholbaren Schlüsseltermine – 300 km am 13.03., Eifel 26.–28.03. und die Generalprobe Mitte April.",
+    "Nächster Prüfstein ist der FTP-Test am 2.1.: Fährst du ihn ausgeruht und liegt der Wert mindestens bei den bisherigen 300 W, ist das ein Zeichen, dass die Grundlagenarbeit auch oben ankommt."
    ]
   }
  ]
