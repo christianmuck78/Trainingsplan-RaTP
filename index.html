@@ -70,6 +70,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 </header>
 <section id="vToday" aria-label="Heute">
 <div id="hero"></div>
+<div class="wx" id="wx" role="status" hidden><span id="wxT"></span><button type="button" id="wxB">Auf Rolle</button></div>
 <style>
 .wrap .top{align-items:center}.wrap .top h1{font-size:clamp(28px,8vw,40px);white-space:nowrap}
 .wrap .cnt{flex-direction:row;align-items:baseline;gap:5px;padding:5px 11px;border-radius:99px}.wrap .cnt .num{font-size:20px}.wrap .cnt small{font-size:12px}
@@ -248,6 +249,9 @@ body.home .wb summary{min-height:28px}body.home #stand{height:28px;line-height:2
 }
 @media(min-height:480px) and (max-height:600px){body.home .kr .ra,body.home .kr .tag,body.home .wb-d span,body.home .wb-t p{display:none}body.home .hero .pill{padding:1px 8px}}
 body.home .krw{position:relative}
+.wx{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:4px 6px 4px 14px;min-height:44px;border-radius:14px;background:#1b2230;border-left:4px solid var(--blue);font-size:14px;line-height:1.25}.wx[hidden],.wx button[hidden]{display:none}
+.wx.rolle{border-color:var(--orange)}.wx span{flex:1;min-width:0}.wx button{flex:none;height:40px;padding:0 12px;border:0;border-radius:11px;background:var(--orange);color:#0d0f14;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+body.home .wx{flex:none;margin-top:var(--g)}
 body.home .kd{position:absolute;left:0;right:0;top:100%;z-index:4;margin:6px 0 0;background:#262c38;color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.5)}
 body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:var(--tab);max-width:900px;margin:0 auto;max-height:calc(94dvh - var(--tab));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px 16px;box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
 body.home .wb details[open] summary{min-height:48px;font-size:15px;font-weight:600;color:var(--ink);justify-content:space-between}
@@ -509,7 +513,7 @@ body.kal #stand{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-
  </div>
 </div>
 
-<script src="refresh.js"></script><script src="ziele.js"></script>
+<script src="refresh.js"></script><script src="ziele.js"></script><script src="wetter.js"></script>
 <script>
 {
 const SNAP={readiness:{score:36,fortschritt:0,fitness:60,erholung:50,date:"2026-12-07",delta:0,trend:"flat"},stand:"07.12.2026, 21:15 Uhr",ftp:300,
@@ -1185,7 +1189,7 @@ build();ribbon();render();setTab("t",true);hset(0);showReady(SNAP.readiness);sho
 
 /* data: data/plan.json, updated every evening by the training check */
 function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
- const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");return true}
+ const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");if(typeof RTPWetter!=="undefined")queueMicrotask(()=>{try{zeigWx()}catch(e){}});return true}
 /* server = veröffentlichte data/plan.json, live = letzter Direktabruf aus intervals.icu (refresh.js), zusammengeführt in merge */
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let server=jget("rtpData"),liveD=jget("rtpLive");
@@ -1245,6 +1249,15 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
  m.onend=()=>{if(mik!==m)return;if(gehoert&&!aus&&!m.fertig&&isOn("ov5")){if(!/[.!?]$/.test(ni.value))ni.value+=".";mikAn()}else{mik=null;mikUI(false)}};
  try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
+/* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
+let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;
+function zeigWx(){const n=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),tx={};
+ for(let i=0;i<3;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
+ const h=k(n);wxH=wxD&&Date.now()-wxD.zeit<6*36e5?RTPWetter.naechster(tx,wxD.daten,h+"T"+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")):null;
+ $("wx").hidden=!wxH;if(wxH){$("wx").classList.toggle("rolle",wxH.stufe==="rolle");$("wxT").textContent=wxH.kurz;$("wxB").hidden=!wxH.notiz||nz.some(x=>x.status==="offen"&&x.text===wxH.notiz)}
+ if(!wxLauf&&RTPWetter.gebraucht(tx,h)&&(!wxD||Date.now()-wxD.zeit>36e5)){wxLauf=true;RTPWetter.laden().then(d=>{wxD={zeit:Date.now(),daten:d};jset("rtpWetter",wxD);zeigWx()}).catch(()=>{}).finally(()=>setTimeout(()=>{wxLauf=false},6e4))}}
+$("wxB").onclick=()=>{const t=wxH&&wxH.notiz;if(!t)return;const los=()=>{$("ne").hidden=true;$("ni").value=t;zeigN();gesehen();auf("ov5","nz");holen()};if(ls.get("rtpKey"))los();else{askKey();afterKey=los}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)zeigWx()});zeigWx();
 $("ni").addEventListener("input",()=>{if(mik)mikAus()});addEventListener("popstate",mikAus);document.addEventListener("visibilitychange",()=>{if(document.hidden)mikAus()});
 $("nf").onsubmit=async e=>{e.preventDefault();mikAus();const t=$("ni").value.trim(),er=x=>{$("ne").hidden=!x;$("ne").textContent=x||""};if(!t){er("Bitte schreib zuerst etwas.");return}
  $("ns").disabled=true;$("ns").textContent="Wird gesendet …";er("");try{await RTPZiele.senden(api(),t);$("ni").value="";$("ni").blur();nehmen(await RTPZiele.laden(api()));sofort()}catch(x){er(fehl(x))}finally{$("ns").disabled=false;$("ns").textContent="Senden"}};
