@@ -52,7 +52,7 @@ function pruefen(text,tag,daten,o={}){
  let B=A;for(let s=auf;s<=spaet+.01;s+=.5){const x=wert(s);if(!x.f.fehlt&&(x.z<B.z-.3))B=x}
  const grund=x=>[x.q>G.anteil?`Regen in ${de(x.f.nass)} von ${de(D)} Std. (${mm(x.f.mm)} mm)`:"",x.f.glatt?"Glättegefahr":""].filter(Boolean).join(", ");
  const ausblick=heute&&plus(heute,1)<tag;
- if(!gut(A)&&!gut(B)){const g=grund(B)||grund(A);const nur=ausblick||a.tour;return{stufe:nur?"warnung":"rolle",kurz:`${ausblick?"Ausblick "+wann:wann}: ${g}`,...(nur?{}:{notiz:notiz(g)})}}
+ if(!gut(A)&&!gut(B)){const g=grund(B)||grund(A);const nur=ausblick||a.tour;return{schlecht:true,stufe:nur?"warnung":"rolle",kurz:`${ausblick?"Ausblick "+wann:wann}: ${g}`,...(nur?{}:{notiz:notiz(g)})}}
  if(B!==A&&(!gut(A)||A.q>.2)&&B.q<=Math.min(.15,A.q/2))return{stufe:"start",kurz:`${ausblick?"Ausblick "+wann:wann}: besser um ${uhr(B.s)} Uhr starten, dann ${B.f.nass?"fast ":""}trocken`+(!gut(A)&&A.f.glatt?" und ohne Glätte":"")};
  if(!gut(A))return{stufe:"start",kurz:`${ausblick?"Ausblick "+wann:wann}: besser um ${uhr(B.s)} Uhr starten (${A.f.glatt?"vorher Glättegefahr":"weniger Regen"})`};
  return A.f.b>=G.boeen?{stufe:"warnung",kurz:`${ausblick?"Ausblick "+wann:wann}: Böen bis ${de(A.f.b)} km/h`}:null}

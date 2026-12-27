@@ -16,8 +16,8 @@ function schreiben(n){const o=[sauber(n.text)];if(n.status!=="offen")o.push(`===
 const note=n=>({category:"NOTE",external_id:n.id,name:"Notiz an Claude",start_date_local:n.datum+"T00:00:00",description:schreiben(n)});
 const put=(api,ev)=>api(A+"events/bulk?upsert=true",{method:"POST",body:[ev]});
 const ausEvents=evs=>{const z=evs.find(e=>e.external_id===ZIELE);let ziele=null;if(z)try{ziele=JSON.parse(z.description)}catch(e){}
- return{notizen:evs.filter(e=>(e.external_id||"").startsWith(NOTIZ)).map(lesen).sort((a,b)=>a.id<b.id?1:-1),ziele}};
-const laden=async api=>{const m=new Date();m.setDate(m.getDate()+1);return ausEvents(await api(`${A}events?oldest=${START}&newest=${iso(m)}`))};
+ return{notizen:evs.filter(e=>(e.external_id||"").startsWith(NOTIZ)).map(lesen).sort((a,b)=>a.id<b.id?1:-1),ziele,strecken:typeof RTPStrecke!=="undefined"?RTPStrecke.ausEvents(evs):{}}};
+const laden=async api=>{const m=new Date();m.setDate(m.getDate()+14);return ausEvents(await api(`${A}events?oldest=${START}&newest=${iso(m)}`))};
 const senden=(api,text)=>{const d=new Date();return put(api,note({id:NOTIZ+iso(d).replace(/-/g,"")+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()),datum:iso(d),text:text.slice(0,2000),status:"offen"}))};
 async function entscheiden(api,id,ja){const n=(await laden(api)).notizen.find(x=>x.id===id);if(!n||!n.vorschlag||n.umgesetzt)return;n.entscheidung=ja?"ja":"nein";await put(api,note(n))}
 const loeschen=(api,n)=>api(`${A}events/${n.ev}`,{method:"DELETE"});

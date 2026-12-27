@@ -513,7 +513,7 @@ body.kal #stand{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-
  </div>
 </div>
 
-<script src="refresh.js"></script><script src="ziele.js"></script><script src="wetter.js"></script>
+<script src="refresh.js"></script><script src="strecke.js"></script><script src="ziele.js"></script><script src="wetter.js"></script>
 <script>
 {
 const SNAP={readiness:{score:36,fortschritt:0,fitness:60,erholung:50,date:"2026-12-07",delta:0,trend:"flat"},stand:"07.12.2026, 21:15 Uhr",ftp:300,
@@ -1056,6 +1056,7 @@ function open(k,fromHist){
  const ride=kd!=="str"&&kd!=="rest";
  if(ride){
   const pf=profile(t);if(pf)h+=pf;
+  const srt=jget("rtpStrecken")?.[k];if(srt&&RTPWetter.art(t)?.typ==="lang")h+=RTPStrecke.block(srt);
   const stc=structure(t);
   if(stc.length)h+=`<div class="blk"><h4>Ablauf</h4><div class="seq">${stc.map(s=>`<div class="sq" style="--c:${s.c}"><span class="sn">${esc(s.n)}</span><span class="sd">${esc(s.d)}</span><span class="sw">${esc(s.w)}</span></div>`).join("")}</div></div>`;
   const sp=startPts(t);if(sp)h+=`<div class="blk"><h4>Startpunkte auf dem Heimweg</h4><div class="zr">${sp.map(x=>`<span>${x.n}. Intervall (${esc(x.lab)})</span><span class="w" style="white-space:normal;font-weight:500">${esc(x.txt)}</span>`).join("")}</div><p style="font-size:13px;color:var(--mut);margin:8px 0 0">Abschnitte ohne Ampel-Stopp, ${esc(STRETCH_INFO)} mit Coros-Leistungsdaten; wird mit jeder Heimfahrt genauer. Kurze Stopps unter 30 s im Intervall einfach überfahren, nicht neu starten.</p></div>`;
@@ -1229,7 +1230,7 @@ const fehl=e=>{const c=e&&e.code;if(c===401||c===403){ls.set("rtpKey","");keyUI(
 const dt=x=>{const m=String(x||"").match(/^\d{4}-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);return m?+m[2]+"."+ +m[1]+"."+(m[3]?" "+m[3]:""):""};
 function dot(){const s=ls.get("rtpNzSeen")||"";$("kDot").hidden=!nz.some(n=>(n.umgesetzt||n.beantwortet||"")>s);$("kNote").setAttribute("aria-label","Notiz an Claude"+($("kDot").hidden?"":", neue Antwort"))}
 function gesehen(){const m=nz.reduce((a,n)=>{const x=n.umgesetzt||n.beantwortet||"";return x>a?x:a},"");if(m)ls.set("rtpNzSeen",m);dot()}
-function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);if(r.ziele){zl=r.ziele;jset("rtpZiele",zl)}if(isOn("ov5")){zeigN();gesehen()}else dot();if(isOn("ov4"))zeigZ()}
+function nehmen(r){nz=r.notizen;jset("rtpNotizen",nz);jset("rtpStrecken",r.strecken||{});if(r.ziele){zl=r.ziele;jset("rtpZiele",zl)}if(isOn("ov5")){zeigN();gesehen()}else dot();if(isOn("ov4"))zeigZ()}
 function zeigN(){
  const S={offen:["wartet auf Claude","var(--mut)"],erledigt:["Plan angepasst","var(--teal)"],unveraendert:["Plan bleibt","var(--blue)"],rueckfrage:["Rückfrage","var(--orange)"],vorschlag:["Vorschlag","var(--orange)"]};
  $("nl").innerHTML=nz.slice(0,10).map((n,i)=>{let[t,c]=S[n.status]||S.erledigt;const v=n.vorschlag;
@@ -1250,6 +1251,7 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
  try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
 /* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
+$("db").addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(d)RTPStrecke.sichern(d)});
 let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;
 function zeigWx(){const n=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),tx={};
  for(let i=0;i<3;i++){const x=k(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i));tx[x]=days[x]&&!isDone(x)?days[x].t:""}
