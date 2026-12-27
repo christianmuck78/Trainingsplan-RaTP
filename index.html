@@ -255,6 +255,7 @@ body.home .krw{position:relative}
 .sr{width:100%;border:0;border-left:4px solid var(--red);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}.sr i{font-style:normal;font-weight:600;color:#ff7a86;padding-right:8px}.sr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ov6{z-index:10}button.go[data-gpx]{display:block;min-height:50px;border:0;border-radius:14px;background:var(--teal);color:#0d0f14;font:600 16px/1 Inter,sans-serif;cursor:pointer}.svk{height:46dvh;min-height:260px;border-radius:16px;overflow:hidden;background:#1b2230;touch-action:none;margin-bottom:10px}.svk svg{height:100%;max-height:none!important}.svk.leaflet-container svg{height:auto}
 .svm{display:grid;place-items:center;border-radius:50%;background:#fff;color:#0d0f14;font:700 11px/1 Inter,sans-serif;box-shadow:0 1px 4px rgb(0 0 0/.5)}.svm.st{background:#0f9d8a;color:#fff}.svm.zu{background:#e0162b;color:#fff;font-size:15px}
+.srn{margin-top:12px}.srn-k{width:100%;min-height:50px;border:1px solid #3a4356;border-radius:14px;background:none;color:var(--ink);font:600 16px/1 Inter,sans-serif;cursor:pointer}.srn-k:disabled{opacity:.5}.srn-w p,.srn-m{margin:12px 0 8px;font-size:14px;color:#c7ccd6}.srn-w div{display:flex;flex-wrap:wrap;gap:8px}.srn-w button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#262e3d;color:var(--ink);font:600 14px/1 Inter,sans-serif;cursor:pointer}
 .svp{touch-action:none;cursor:pointer}.svt{font-size:13px;color:var(--mut);margin:4px 0 8px}.svb{display:block;width:100%;padding:12px;border:0;border-radius:16px;background:#1b2230;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.svb span{display:block;padding:12px 0 4px;color:#ff7a86}
 .spr{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#1b2230;font-size:14px;line-height:1.35}.spr ul{margin:6px 0 0;padding-left:18px}.spr.gut{border-left:4px solid var(--teal)}.spr.rot{border-left:4px solid var(--red)}.spr.grau{color:var(--mut)}
 @media(max-height:740px){body.home .sr:has(+ .wx:not([hidden])){display:none}}
@@ -1264,9 +1265,23 @@ function mikAn(){const m=new SR(),ni=$("ni"),vor=ni.value.trimEnd();let gehoert=
  try{m.start()}catch{mikAus();mikErr("Die Spracheingabe hat nicht geklappt. Versuch es noch einmal.")}}
 $("nm").onclick=()=>{mikErr("");if(mik){mik.fertig=true;try{mik.stop()}catch{}mikUI(false);return}if(!SR){mikErr("Spracheingabe geht in diesem Browser nicht. Nutz das Mikrofon auf deiner Tastatur.");$("ni").focus();return}$("ni").blur();mikAn()};
 /* Wetterhinweis (wetter.js): nur Anzeige; „Auf Rolle“ füllt das Notizfeld vor, gesendet wird von Hand */
-function vorschau(t){const d=jget("rtpStrecken")?.[t];if(!d||isOn("ov6"))return;$("svh").textContent=RTPStrecke.tag(t);$("ov6").classList.add("on");$("ov6").scrollTop=0;hpush(isOn("ov")?3:2,isOn("ov")?{k:openK,sr:1}:{sr:1});RTPStrecke.vorschau(d,$("svc"))}
+function vorschau(t){const d=jget("rtpStrecken")?.[t];if(!d||isOn("ov6"))return;$("svh").textContent=RTPStrecke.tag(t);$("ov6").classList.add("on");$("ov6").scrollTop=0;hpush(isOn("ov")?3:2,isOn("ov")?{k:openK,sr:1}:{sr:1});RTPStrecke.vorschau(d,$("svc"));srMeld()}
+/* Anderer Vorschlag: Workflow strecke.yml in rtp-sync starten, dann alle 12 s nach dem neuen Eintrag sehen */
+let srLauf=null;
+const srMeld=()=>{for(const w of document.querySelectorAll(".srn")){const l=srLauf&&srLauf.tag===w.dataset.tag?srLauf:null,m=w.querySelector(".srn-m");m.hidden=!l;m.textContent=l?l.text:"";w.querySelector(".srn-k").disabled=!!(l&&l.an);if(l&&l.an)w.querySelector(".srn-w").hidden=true}};
+function srZeig(t){const d=jget("rtpStrecken")?.[t];if(!d)return;if(isOn("ov")&&openK===t){const alt=$("db").querySelector("[data-vor]")?.closest(".blk");if(alt){const n=document.createElement("div");n.innerHTML=RTPStrecke.block(d);alt.replaceWith(n.firstElementChild)}}if(isOn("ov6"))RTPStrecke.vorschau(d,$("svc"));srMeld()}
+async function neueRunde(tag,wahl){const k=ls.get("rtpGh"),sag=(text,an)=>{srLauf={tag,text,an};srMeld()};
+ if(!k){sag("Dafür fehlt der GitHub-Schlüssel. Trag ihn in den Einstellungen ein.");return}if(srLauf&&srLauf.an)return;
+ const alt=jget("rtpStrecken")?.[tag],kenn=d=>d?(d.id||"")+d.a.slice(0,60)+d.a.length:"";sag("Neue Runde wird berechnet. Das dauert ein bis zwei Minuten …",true);
+ try{const r=await fetch("https://api.github.com/repos/christianmuck78/rtp-sync/actions/workflows/strecke.yml/dispatches",{method:"POST",headers:{Authorization:"Bearer "+k,Accept:"application/vnd.github+json"},body:JSON.stringify({ref:"main",inputs:{tag,wahl}}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(String(r.status))}
+ catch(e){sag(/^40[134]$/.test(e.message)?"GitHub hat den Schlüssel nicht angenommen. Prüf ihn in den Einstellungen.":"GitHub nicht erreichbar. Bitte noch einmal versuchen.");return}
+ const bis=Date.now()+6*6e4,sieh=async()=>{try{nehmen(await RTPZiele.laden(api()))}catch(e){}
+  if(kenn(jget("rtpStrecken")?.[tag])!==kenn(alt)){sag(wahl==="zurueck"?"Die vorige Runde ist wieder da.":"Neue Runde ist da.");srZeig(tag);return}
+  if(Date.now()>bis){sag("Keine neue Runde bekommen. Die bisherige bleibt. Versuch eine andere Richtung.");return}setTimeout(sieh,12e3)};setTimeout(sieh,3e4)}
+for(const x of["db","svc"])$(x).addEventListener("click",e=>{const w=e.target.closest(".srn");if(!w)return;const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.srn){const a=w.querySelector(".srn-w");a.hidden=!a.hidden;b.setAttribute("aria-expanded",!a.hidden)}else if(b.dataset.wahl!=null)neueRunde(w.dataset.tag,b.dataset.wahl)});
 /* Kurzweg auf „Heute“: Strecke der nächsten 5 Tage */
-function zeigSr(tx){const s=jget("rtpStrecken")||{},t=Object.keys(tx).find(x=>s[x]&&RTPWetter.art(tx[x])?.typ==="lang"),d=t&&s[t];$("sr").hidden=!d;if(d){$("srT").textContent=`${RTPStrecke.tag(t).split(" ")[0]}: ${d.sperren?.treffer?.length?"Sperrung! ":""}Eifelrunde ${d.km} km`;$("sr").onclick=()=>vorschau(t)}}
+function zeigSr(tx){const s=jget("rtpStrecken")||{},t=Object.keys(tx).find(x=>s[x]&&RTPWetter.art(tx[x])?.typ==="lang"),d=t&&s[t];$("sr").hidden=!d;if(d){$("srT").textContent=`${RTPStrecke.tag(t).split(" ")[0]}: ${d.sperren?.treffer?.length?"Sperrung! ":""}${d.region||"Eifelrunde"} ${d.km} km`;$("sr").onclick=()=>vorschau(t)}}
 $("db").addEventListener("click",e=>{const v=e.target.closest("[data-vor]");if(v)vorschau(v.dataset.vor)});
 for(const x of["db","svc"])$(x).addEventListener("click",e=>{const b=e.target.closest("[data-gpx]"),d=b&&jget("rtpStrecken")?.[b.dataset.gpx];if(!d)return;if(b.dataset.an!=="coros"){RTPStrecke.sichern(d);return}const h=b.parentElement.querySelector("[data-hin]");RTPStrecke.coros(d).then(t=>{h.textContent=t;h.hidden=!t})});
 let wxD=jget("rtpWetter"),wxH=null,wxLauf=false;

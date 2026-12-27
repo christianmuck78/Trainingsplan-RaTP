@@ -25,7 +25,10 @@ function sperren(d){const s=d.sperren;if(!s)return`<p class="spr grau">Noch nich
  +(s.hinweise?.length?`<div class="spr grau">Direkt neben der Strecke gemeldet, bitte vor Ort schauen:${li(s.hinweise,z)}</div>`:"")
  +(s.umgangen?.length?`<p class="spr grau">Neu gebaut wegen: ${s.umgangen.map(x=>esc(x.name)).join(", ")}</p>`:"")
  +(s.fehlt?.length?`<p class="spr grau">Nicht erreichbar: ${s.fehlt.map(esc).join(", ")}</p>`:"")}
-const knoepfe=d=>`<button type="button" class="go" data-gpx="${esc(d.tag)}" data-an="coros" style="width:100%;margin-top:12px">An COROS senden</button><p data-hin role="status" style="margin:10px 0 0" hidden></p><button type="button" class="lk" data-gpx="${esc(d.tag)}">Nur GPX-Datei laden</button>`;
+/* „Anderer Vorschlag“: startet den Workflow strecke.yml in rtp-sync; Bedienung in index.html (neueRunde) */
+const RICHTUNG=["Ahreifel","Nordeifel","Rureifel","Niederrhein"];
+const andere=d=>`<div class="srn" data-tag="${esc(d.tag)}"><button type="button" class="srn-k" data-srn="auf" aria-expanded="false">Anderer Vorschlag</button><div class="srn-w" hidden><p>Welche Richtung?</p><div><button type="button" data-wahl="">Egal, überrasch mich</button>${RICHTUNG.map(r=>`<button type="button" data-wahl="${r}">${r}${r===d.region?" (andere Runde)":r==="Niederrhein"?" (flach)":""}</button>`).join("")}${d.vorige?`<button type="button" data-wahl="zurueck">Vorige Runde zurückholen</button>`:""}</div></div><p class="srn-m" role="status" hidden></p></div>`;
+const knoepfe=d=>`${andere(d)}<button type="button" class="go" data-gpx="${esc(d.tag)}" data-an="coros" style="width:100%;margin-top:12px">An COROS senden</button><p data-hin role="status" style="margin:10px 0 0" hidden></p><button type="button" class="lk" data-gpx="${esc(d.tag)}">Nur GPX-Datei laden</button>`;
 const kopf=d=>`<p style="margin:6px 0 10px"><b>${esc(d.name)}</b><br>${zahl(d.km)} km · ${zahl(d.hm)} hm · ca. ${zahl(d.h)} h Fahrzeit${d.orte?.length?"<br>"+d.orte.map(esc).join(" → "):""}</p>`;
 /* Vorschau mit echter Karte. Leaflet wird erst hier geladen; ohne Netz bleibt die gezeichnete Runde */
 let lib=null,map=null;
@@ -43,12 +46,12 @@ function vorschau(d,el){if(map){map.remove();map=null}
   const pf=el.querySelector(".svp"),hier=L.circleMarker(l[0],{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1});
   const zeig=e=>{const r=pf.getBoundingClientRect(),km=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*D.at(-1),i=Math.max(0,D.findIndex(v=>v>=km));hier.setLatLng(l[i]).addTo(map);el.querySelector(".svt").textContent=`km ${Math.round(D[i])} · ${P[i][2]} m`};
   pf.addEventListener("pointerdown",zeig);pf.addEventListener("pointermove",e=>{if(e.buttons)zeig(e)})}).catch(e=>console.warn("Karte:",e.message))}
-const block=d=>`<div class="blk"><h4>Streckenvorschlag</h4>${kopf(d)}<button type="button" class="svb" data-vor="${esc(d.tag)}" aria-label="Vorschau auf der Karte öffnen">${karte(d,true)}<span>Vorschau auf der Karte</span></button>${sperren(d)}${knoepfe(d)}<p style="font-size:13px;color:var(--mut);margin:8px 0 0">Nur Wege, die du schon gefahren bist. Andere Runde gewünscht? Schreib Claude eine Notiz.</p></div>`;
+const block=d=>`<div class="blk"><h4>Streckenvorschlag</h4>${kopf(d)}<button type="button" class="svb" data-vor="${esc(d.tag)}" aria-label="Vorschau auf der Karte öffnen">${karte(d,true)}<span>Vorschau auf der Karte</span></button>${sperren(d)}${knoepfe(d)}<p style="font-size:13px;color:var(--mut);margin:8px 0 0">Nur Wege, die du schon gefahren bist.</p></div>`;
 /* COROS hat keine offene Schnittstelle für Strecken. Kann das Handy GPX-Dateien teilen (iPhone), öffnet sich das Teilen-Menü mit COROS;
    sonst (Android-Chrome erlaubt kein Teilen von GPX) wird die Datei geladen und der letzte Schritt erklärt. Rückgabe: Hinweistext */
-async function coros(d){const f=new File([gpx(d)],`Eifelrunde ${d.tag}.gpx`,{type:"application/gpx+xml"});
+async function coros(d){const f=new File([gpx(d)],`Runde ${d.tag}.gpx`,{type:"application/gpx+xml"});
  if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return"In COROS auf „Speichern“ tippen und dann mit dem Gerät synchronisieren."}catch(e){if(e&&e.name==="AbortError")return""}
  sichern(d);return"Datei geladen. Jetzt in der Download-Meldung auf „Öffnen“ tippen, COROS wählen und dort „Speichern“. Danach mit dem Gerät synchronisieren."}
-function sichern(d){const u=window.URL.createObjectURL(new Blob([gpx(d)],{type:"application/gpx+xml"})),a=document.createElement("a");a.href=u;a.download=`Eifelrunde ${d.tag}.gpx`;document.body.append(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(u),6e4)}
+function sichern(d){const u=window.URL.createObjectURL(new Blob([gpx(d)],{type:"application/gpx+xml"})),a=document.createElement("a");a.href=u;a.download=`Runde ${d.tag}.gpx`;document.body.append(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(u),6e4)}
 return{lies,punkte,gpx,ausEvents,karte,block,sichern,coros,vorschau,tag}})();
 if(typeof module!=="undefined")module.exports=RTPStrecke;
