@@ -118,7 +118,10 @@ async function live(server,get,now=new Date()){
  for(const c of acts.filter(a=>isRide(a)&&a.start_date_local&&!clean.includes(a)&&a.icu_training_load))for(const x of well){const n=Math.round((pd(x.id)-pd(dayOf(c)))/864e5);if(n<0)continue;
   for(const[k,q]of[["ctl",42],["atl",7]])if(x[k]!=null)x[k]=Math.max(0,x[k]-c.icu_training_load*(1-Math.exp(-1/q))*Math.exp(-n/q))}
  const wt=well.find(x=>x.id===today),wy=well.find(x=>x.id===plus(today,-1));
- if(wt||wy){const tss=clean.filter(a=>dayOf(a)===today).reduce((a,x)=>a+(x.icu_training_load||0),0),ctl=wt?.ctl??(wy?.ctl!=null?wy.ctl+(tss-wy.ctl)/42:null);
+ /* Liefert intervals.icu gestern und heute keine Erholungswerte (Sperre der Garmin-Daten), gelten Readiness und Fatigue des letzten
+    Abendabgleichs weiter: Er ergänzt sie direkt von Garmin, das Handy kann das nicht */
+ const leer=x=>!x||["hrv","restingHR","sleepScore","sleepSecs"].every(k=>x[k]==null),ausfall=leer(wt)&&leer(wy)&&server.fatigue?.score!=null;
+ if((wt||wy)&&!ausfall){const tss=clean.filter(a=>dayOf(a)===today).reduce((a,x)=>a+(x.icu_training_load||0),0),ctl=wt?.ctl??(wy?.ctl!=null?wy.ctl+(tss-wy.ctl)/42:null);
   const fa=fatigue(well,today,clean,now.getTime(),ftp);
   if(fa&&ctl!=null){const fo=r1(Math.min(100,100*ist/(soll||1))),fi=r1(Math.min(100,100*ctl/95)),score=Math.round(.35*fo+.4*fi+.25*fa.ee),o=server.readiness;
    const delta=o&&o.score!=null?score-(o.score-(o.delta||0)):0;
