@@ -64,8 +64,8 @@ function check(t,w,rides,acts){
 const lin=(v,bad,good)=>v==null?null:Math.max(0,Math.min(100,good>bad?(v-bad)/(good-bad)*100:(bad-v)/(bad-good)*100));
 function fatigue(rows,day,acts,now,ftp){
  const by=Object.fromEntries(rows.map(r=>[r.id,r])),get=(k,o)=>(by[plus(day,-o)]||{})[k],t=by[day]||{},rng=(k,a,b)=>{const o=[];for(let i=a;i<b;i++){const v=get(k,i);if(v)o.push(v)}return o};
- const base=rng("hrv",1,61).map(Math.log);let z=null,un=false;
- if(t.hrv&&base.length>=14){const mu=mean(base),sd=Math.sqrt(mean(base.map(x=>(x-mu)**2)))||.05;z=(Math.log(t.hrv)-mu)/sd;const l7=rng("hrv",0,7).map(Math.log);un=l7.length>0&&mean(l7)<mu-.75*sd}
+ const base=rng("hrv",1,61).map(Math.log);let z=null,un=false,basis=null;
+ if(t.hrv&&base.length>=14){const mu=mean(base),sd=Math.sqrt(mean(base.map(x=>(x-mu)**2)))||.05;z=(Math.log(t.hrv)-mu)/sd;basis=Math.round(Math.exp(mu));const l7=rng("hrv",0,7).map(Math.log);un=l7.length>0&&mean(l7)<mu-.75*sd}
  const rb=rng("restingHR",1,31),dr=t.restingHR&&rb.length>=7?t.restingHR-mean(rb):null;
  const ss=t.sleepScore,sec=t.sleepSecs,ctl=t.ctl,atl=t.atl,form=ctl?(ctl-atl)/ctl*100:null;let fr=null,hart=false;
  if(ctl){let rest=0;for(const a of acts){if(!a.start_date_local)continue;const st=ts(a),h=(now-st)/36e5-(a.elapsed_time||a.moving_time||0)/3600,tss=a.icu_training_load||0;if(st>now||h>48||!tss)continue;
@@ -75,7 +75,7 @@ function fatigue(rows,day,acts,now,ftp){
  if(!p.length)return null;const ee=r1(p.reduce((a,[s,w])=>a+s*w,0)/p.reduce((a,x)=>a+x[1],0)),sig=[];
  if(z!=null&&z<-1)sig.push("hfv_niedrig");if(un)sig.push("hfv_unausgegl");if(dr!=null&&dr>=5)sig.push("ruhepuls_hoch");if(ss!=null?ss<60:sec&&sec<21600)sig.push("schlaf_schlecht");
  if(form!=null&&form<-30)sig.push("form_tief");if(ctl&&atl/ctl>1.5)sig.push("last_hoch");if(ee<40)sig.push("ee_niedrig");if(hart)sig.push("kurz_hart");
- const f={score:Math.round(100-ee),date:day,hfv:t.hrv,hfv_status:z==null?null:un?"unausgeglichen":"ausgeglichen",ruhepuls_diff:dr==null?null:r1(dr),schlaf:ss,form:form==null?null:Math.round(form),kurzfristig:fr==null?null:Math.round(fr*100)/100,signale:sig};
+ const f={score:Math.round(100-ee),date:day,hfv:t.hrv,hfv_basis:basis,hfv_teil:z==null?null:Math.round(lin(z,-2,-.5)),hfv_status:z==null?null:un?"unausgeglichen":"ausgeglichen",ruhepuls_diff:dr==null?null:r1(dr),schlaf:ss,form:form==null?null:Math.round(form),kurzfristig:fr==null?null:Math.round(fr*100)/100,signale:sig};
  for(const k in f)if(f[k]==null)delete f[k];
  return{ee,f}}
 
@@ -142,7 +142,7 @@ const base=s=>Object.fromEntries(KZ.map(k=>[k,s[k]]));
 function merge(server,l){if(!l||!l.data)return server;const newer=server.stand>l.data.stand,o={...(newer?server:l.data)};
  for(const k of KZ)o[k]=J(server[k])===J(l.base[k])?l.data[k]:server[k];
  for(const k of["rides_done","done"])o[k]=[...new Set([...(server[k]||[]),...(l.data[k]||[])])].sort();
- o.kb=server.kb||o.kb;return o}
+ o.kb=server.kb||o.kb;if(server.verlauf)o.verlauf=server.verlauf;return o}
 const client=key=>async(path,o)=>{let r;try{r=await fetch("https://intervals.icu/api/v1/"+path,{method:o?.method||"GET",body:o?.body?J(o.body):undefined,headers:{Authorization:"Basic "+btoa("API_KEY:"+key),...(o?.body?{"Content-Type":"application/json"}:{})},cache:"no-store",signal:AbortSignal.timeout(30000)})}catch(e){throw Object.assign(new Error("Netz"),{code:"netz"})}
  if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{code:r.status});return o?.method==="DELETE"?null:r.json()};
 return{live,merge,base,client,dayEvents,steps,accuracy,fatigue}})();

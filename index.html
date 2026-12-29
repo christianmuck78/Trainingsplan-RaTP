@@ -80,22 +80,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offse
 .wrap .hero h2{font-size:24px;margin-top:8px}.wrap .hero .pill{display:inline-block}.wrap .hero:active{filter:brightness(1.25)}
 .krs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
 .kr{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;border-radius:14px}
-.kr b{font-weight:600;font-size:14px;margin-top:8px}.kr[aria-expanded=true]{background:var(--soft)}
+.kr b{font-weight:600;font-size:14px;margin-top:8px}
 .ring{position:relative;width:min(92px,25vw);aspect-ratio:1;color:var(--grey)}
 .ring.lv-good{color:var(--teal)}.ring.lv-mid{color:var(--orange)}.ring.lv-bad{color:var(--red)}
 .ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:#232833;stroke-width:8}
 .ring .v{stroke:currentColor;stroke-linecap:round;stroke-dasharray:var(--v,0) 100;transition:stroke-dasharray .4s}
 .rv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:13px}.rv .num{font-size:32px}
 .kr .ra{font-size:12px;font-weight:600;line-height:1.3}.kr .tag{font-weight:600}
-.kd{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0 0;font-size:13px;color:var(--mut)}
 .wb{margin-top:26px}.wb summary::after{content:"▾";margin-left:6px}.wb details[open] summary::after{content:"▴"}.wb details>div,.wb details>p{margin-bottom:10px}
 </style>
 <div class="krw"><section class="krs" id="krs" aria-label="Kernwerte">
-<button type="button" class="kr" id="rdy" aria-expanded="false" aria-controls="rp"><span class="ring" id="rbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="rs">–</span></span></span><b>Readiness</b><span id="ra" class="ra">→</span></button>
-<button type="button" class="kr" id="fat" aria-expanded="false" aria-controls="fp"><span class="ring" id="fbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="fs">–</span></span></span><b>Freshness</b><span class="tag" id="ftag"></span></button>
-<button type="button" class="kr" id="acc" aria-expanded="false" aria-controls="ap"><span class="ring" id="abar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="as">–</span>%</span></span><b>Genauigkeit</b><span class="tag" id="atag"></span></button>
+<button type="button" class="kr" id="rdy" aria-haspopup="dialog"><span class="ring" id="rbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="rs">–</span></span></span><b>Readiness</b><span id="ra" class="ra">→</span></button>
+<button type="button" class="kr" id="fat" aria-haspopup="dialog"><span class="ring" id="fbar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="fs">–</span></span></span><b>Freshness</b><span class="tag" id="ftag"></span></button>
+<button type="button" class="kr" id="acc" aria-haspopup="dialog"><span class="ring" id="abar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100"/></svg><span class="rv"><span class="num" id="as">–</span>%</span></span><b>Genauigkeit</b><span class="tag" id="atag"></span></button>
 </section>
-<p class="kd" id="rp" hidden>noch kein Wert</p><p class="kd" id="fp" hidden>noch kein Wert</p><p class="kd" id="ap" hidden>noch keine Fahrt ausgewertet</p></div>
+</div>
 <style>
 .wb{margin:18px 0 0;display:grid;gap:8px}
 .wb-h{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}
@@ -260,7 +259,6 @@ body.home .krw{position:relative}
 .spr{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#1b2230;font-size:14px;line-height:1.35}.spr ul{margin:6px 0 0;padding-left:18px}.spr.gut{border-left:4px solid var(--teal)}.spr.rot{border-left:4px solid var(--red)}.spr.grau{color:var(--mut)}
 @media(max-height:740px){body.home .sr:has(+ .wx:not([hidden])){display:none}}
 body.home .wx{flex:none;margin-top:var(--g)}
-body.home .kd{position:absolute;left:0;right:0;top:100%;z-index:4;margin:6px 0 0;background:#262c38;color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.5)}
 body.home .wb details[open]{position:fixed;z-index:6;left:0;right:0;bottom:var(--tab);max-width:900px;margin:0 auto;max-height:calc(94dvh - var(--tab));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:6px 16px 16px;box-shadow:0 0 0 200vmax rgb(0 0 0/.6)}
 body.home .wb details[open] summary{min-height:48px;font-size:15px;font-weight:600;color:var(--ink);justify-content:space-between}
 body.home .kdel{display:none}
@@ -490,6 +488,24 @@ body.home .kopf .sync{top:auto}.kopf .kt.rot{background:var(--red);color:#fff}
   <button class="go" type="submit">Speichern und laden</button></form>
  </div>
 </div>
+<style>
+/* Pop-up zu den Kernwerten: Zusammensetzung und Verlauf */
+#ov7{align-items:flex-start}#ov7 .anim{border:1px solid var(--line);border-radius:20px;margin:auto}#ov7 .x{border:0;background:var(--soft);border-radius:12px;color:var(--ink)}
+#ov7 h4{font:700 20px/1.1 "Barlow Condensed",Inter,sans-serif;margin:20px 0 8px}#ov7 p{margin:0;font-size:14px;line-height:1.4;color:var(--mut)}
+.kw-w{display:flex;align-items:center;gap:14px;margin-top:4px}.kw-w .num{font-size:56px;line-height:1;white-space:nowrap}.kw-w small{font-size:28px}.kw-w p b{display:block;color:var(--ink);font-size:15px}
+.kw-t{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:9px 0;font-size:14px;line-height:1.35}.kw-t+.kw-t{border-top:1px solid var(--line)}
+.kw-t b{font-weight:600}.kw-t span{white-space:nowrap;font-variant-numeric:tabular-nums}.kw-t small{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.kw-t u{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:5px}.kw-t i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+#ov7 svg{cursor:pointer;margin:0 0 4px}#ov7 svg text{font:11px Inter,sans-serif;fill:var(--mut)}#ov7 svg .kw-v{font-weight:600;font-size:13px;fill:var(--ink)}
+.kw-l button{display:grid;grid-template-columns:74px 32px 36px minmax(0,1fr);gap:4px;align-items:baseline;width:100%;min-height:44px;padding:10px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:14px/1.35 Inter,sans-serif;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.kw-l button[aria-pressed=true]{background:var(--soft)}.kw-l button b{font-weight:600}.kw-l button span{color:var(--mut)}.kw-l button span:first-child{color:var(--ink);white-space:nowrap}
+</style>
+<div class="ov2" id="ov7" role="dialog" aria-modal="true" aria-labelledby="kwh">
+ <div class="anim">
+  <div class="dh"><h3 id="kwh"></h3><button type="button" class="x" id="kwx" aria-label="Schließen">×</button></div>
+  <div id="kwc"></div>
+ </div>
+</div>
 <div class="ov2" id="ov2" role="dialog" aria-modal="true" aria-labelledby="at">
  <div class="anim">
   <div class="dh"><div><h3 id="at">Übung</h3><div class="meta" id="am"></div></div><button class="x" id="ax" aria-label="Animation schließen">×</button></div>
@@ -587,7 +603,6 @@ let view=(()=>{try{return localStorage.getItem("rtpView")}catch(e){return null}}
 
 /* readiness score */
 function setBar(id,v,cls){const b=document.getElementById(id);b.className="ring "+(cls||"");b.style.setProperty("--v",Math.max(0,Math.min(100,v)))}
-document.getElementById("krs").onclick=e=>{const b=e.target.closest(".kr");if(!b)return;const on=b.getAttribute("aria-expanded")!=="true";for(const x of document.querySelectorAll(".kr")){const o=on&&x===b;x.setAttribute("aria-expanded",o);document.getElementById(x.getAttribute("aria-controls")).hidden=!o}};
 function lvl(v,goodHigh){const g=goodHigh?v>=85:v<=30,m=goodHigh?v>=70:v<=60;return g?"lv-good":m?"lv-mid":"lv-bad"}
 const dmy=d=>String(d||"").slice(0,10).split("-").reverse().join(".");
 function showReady(r){if(!r||r.score==null)return;
@@ -595,8 +610,6 @@ function showReady(r){if(!r||r.score==null)return;
  document.getElementById("rs").textContent=sc;
  const a=document.getElementById("ra");a.textContent=ar+(r.delta?` ${r.delta>0?"+":""}${r.delta}`:"");a.className="ra "+(r.trend||"flat");
  setBar("rbar",sc,"lv-"+(sc>=70?"good":sc>=40?"mid":"bad"));
- document.getElementById("rp").textContent=`Fortschritt ${Math.round(r.fortschritt??0)} · Fitness ${Math.round(r.fitness??0)} · Erholung ${Math.round(r.erholung??0)}`;
- document.getElementById("rdy").title=`Readiness ${sc} von 100 (Stand ${dmy(r.date)})`+(r.delta!=null?`, ${r.delta>=0?"+":""}${r.delta} zur Vorwoche`:"")+`. 35 % Fortschritt im Plan, 40 % Fitness (CTL), 25 % Erholung & Ermüdung (HFV, Ruhepuls, Schlaf, Form).`;
  showFreshness(data.fatigue||(r.erholung!=null?{score:100-r.erholung,date:r.date}:null));
 }
 /* data.fatigue.score bleibt 0 = ausgeruht; angezeigt wird Freshness = 100 - Fatigue */
@@ -604,15 +617,10 @@ const fresh=f=>100-Math.round(f.score);
 function showFreshness(f){if(!f||f.score==null)return;const v=fresh(f),c=v>=70?"lv-good":v>=40?"lv-mid":"lv-bad";
  document.getElementById("fs").textContent=v;setBar("fbar",v,c);
  const t=document.getElementById("ftag");t.textContent=v>=70?"frisch":v>=40?"etwas müde":"müde";t.className="tag "+c;
- const parts=f.hfv!=null||f.schlaf!=null||f.form!=null?[f.hfv!=null&&`HFV ${f.hfv} ms${f.hfv_status?" "+f.hfv_status:""}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ruhepuls_diff!=null&&`Ruhepuls ${f.ruhepuls_diff>0?"+":""}${String(f.ruhepuls_diff).replace(".",",")}`,f.schlaf!=null&&`Schlaf ${f.schlaf}`,f.form!=null&&`Form ${f.form} %`,f.kurzfristig!=null&&`kurzfristig ${String(f.kurzfristig).replace(".",",")}× CTL`].filter(Boolean):[f.tb!=null&&`Bereitschaft ${f.tb}`,f.bb!=null&&`Body Battery ${f.bb}`,f.ez!=null&&`Erholung ${f.ez} h`,f.akut&&`Belastung ${f.akut}`].filter(Boolean);
- document.getElementById("fp").textContent=(parts.length?parts.join(" · "):"aus intervals.icu-Werten")+` · ${dmy(f.date)}`;
- document.getElementById("fat").title=`Freshness ${v} von 100 (100 = ausgeruht, 0 = sehr ermüdet). Entspricht „Erholung & Ermüdung“ aus intervals.icu: 29 % HFV gegen das Mittel der letzten 60 Tage, 12 % Ruhepuls, 18 % Schlaf, 12 % Form (CTL − ATL), 29 % kurzfristige Belastung (Aktivitäten der letzten 48 h nach Abstand und Intensität). Fehlt ein Wert, zählen die übrigen entsprechend mehr.`+(f.signale&&f.signale.length?` Ermüdungssignale: ${f.signale.join(", ")}.`:"")+``;
 }
 function showAcc(a){if(!a||a.score==null)return;const v=Math.round(a.score),c=lvl(v,true);
  document.getElementById("as").textContent=v;setBar("abar",v,c);
  const t=document.getElementById("atag");t.textContent=v>=85?"nach Plan":v>=70?"weitgehend":"abweichend";t.className="tag "+c;
- document.getElementById("ap").textContent=`Letztes Workout: ${a.name||"Workout"} · ${dmy(a.date)} · ${a.ist_min??"?"} von ${a.soll_min??"?"} min`;
- document.getElementById("acc").title=`Genauigkeit ${v} % = 25 % Dauer (${a.dauer} %) + 75 % Zielbereich (${a.zielbereich} %). Zielbereich: Ø Leistung je geplantem Abschnitt gegen den Zielbereich in % FTP; Intervalle zählen doppelt und dürfen sich um bis zu 3 min verschieben.`+(a.hinweis?" "+a.hinweis:"");
 }
 const cell=v=>v&&typeof v==="object"?(v.date??v.value?.number??v.value??v.number??""):v;
 function readyFromRows(rows){
@@ -1108,11 +1116,10 @@ function markTabs(){const a=isOn("ov")?"w":tab;for(const b of document.querySele
 function tapTab(t){document.getElementById("ov3")?.classList.remove("on");
  if(t==="w"&&isOn("ov")&&!isOn("ov2")&&!isOn("ov6")&&openK===nextTrain()){document.getElementById("ov").scrollTo({top:0,behavior:"smooth"});return}
  const l=hs().rtp??0;if(l>1){goTab=t;history.go(1-l)}else setTab(t)}
-/* Wochenwerte als Fenster von unten: Tipp daneben, Escape oder Zurück-Taste schließt; Kernwert-Erklärung schließt beim Tipp daneben */
+/* Wochenwerte als Fenster von unten: Tipp daneben, Escape oder Zurück-Taste schließt */
 const wbX=document.getElementById("wbX"),closeX=()=>{if(hs().sheet)history.back();else wbX.open=false};
 wbX.querySelector("summary").onclick=e=>{if(tab!=="t")return;e.preventDefault();if(wbX.open)closeX();else{wbX.open=true;hpush(2,{sheet:1})}};
-addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)&&!e.target.closest(".tabs")){e.preventDefault();e.stopPropagation();closeX();return}
- if(!e.target.closest(".kr"))for(const x of document.querySelectorAll('.kr[aria-expanded=true]')){x.setAttribute("aria-expanded","false");document.getElementById(x.getAttribute("aria-controls")).hidden=true}},true);
+addEventListener("click",e=>{if(wbX.open&&!wbX.contains(e.target)&&!e.target.closest(".tabs")){e.preventDefault();e.stopPropagation();closeX()}},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&wbX.open)closeX()});
 const hset=(lvl,x,push)=>{try{history[push?"pushState":"replaceState"]({rtp:lvl,m:key(cur).slice(0,7),v:view,t:tab,...(x||{})},"")}catch(e){}};
 /* Kalender: heutigen Tag in die Mitte holen; Monat ohne heute beginnt oben */
@@ -1163,7 +1170,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(isOn("ov2"))uiCloseAnim()
 /* Wischen wechselt den Reiter (Reihenfolge der Leiste). Nicht vom Bildschirmrand (Zurück-Geste des Handys), nicht bei offenem Video, Schlüsselfeld oder Wochenwerten */
 {const T=["t","c","f","w"];let s=null;
  const slide=(t,d)=>{const el=t==="w"?document.querySelector("#ov .dlg"):document.getElementById({t:"vToday",c:"vCal",f:"vForm"}[t]);el.animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:"none",opacity:1}],{duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180,easing:"ease-out"})};
- addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||["ov3","ov4","ov5","ov6"].some(isOn)||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
+ addEventListener("touchstart",e=>{const p=e.touches[0];s=e.touches.length>1||p.clientX<24||p.clientX>innerWidth-24||wbX.open||isOn("ov2")||isOn("ov7")||["ov3","ov4","ov5","ov6"].some(isOn)||e.target.closest(".tabs,input")?null:{x:p.clientX,y:p.clientY,t:e.timeStamp}},{passive:true});
  /* waagerecht: Browser-Geste abschalten, sonst verschluckt Chrome den nächsten Tipp */
  addEventListener("touchmove",e=>{if(!s||!e.cancelable)return;const p=e.touches[0],dx=Math.abs(p.clientX-s.x);if(dx>6&&dx>1.8*Math.abs(p.clientY-s.y))e.preventDefault()},{passive:false});
  addEventListener("touchcancel",()=>{s=null});
@@ -1200,10 +1207,69 @@ function renderForm(v){
  h+=(v.abschnitte||[]).map(a=>`<article class="qa"><div class="q">${esc(a.frage)}</div><h3>${esc(a.titel)}</h3>${(a.text||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</article>`).join("");
  document.getElementById("vf").innerHTML=h;
 }
+/* Pop-up zu den Kernwerten: Zusammensetzung und Verlauf. data.verlauf = {tage:[{d,r,f}],fahrten:[…]} (rtp-sync, plan_app.py verlauf);
+   der aktuelle Stand (Abendabgleich oder Refresh) ersetzt bzw. ergänzt den letzten Eintrag */
+const kwp=(()=>{
+const el=i=>document.getElementById(i),z=(x,n=0)=>Number(x).toFixed(n).replace(".",",").replace("-","−"),vz=x=>(x>0?"+":x<0?"−":"±")+Math.abs(x);
+const lin=(v,bad,good)=>v==null?null:Math.max(0,Math.min(100,(v-bad)/(good-bad)*100));
+const tag=d=>{const x=pd(d.slice(0,10));return DOW[(x.getDay()+6)%7]+" "+x.getDate()+"."+(x.getMonth()+1)+"."};
+const SIG={hfv_niedrig:"HFV deutlich unter deinem Mittel",hfv_unausgegl:"HFV seit Tagen unter deinem Mittel",ruhepuls_hoch:"Ruhepuls erhöht",schlaf_schlecht:"schlecht geschlafen",form_tief:"Form unter −30 %",last_hoch:"Belastung der letzten Woche sehr hoch",ee_niedrig:"Erholung insgesamt niedrig",kurz_hart:"harte Belastung in den letzten 48 Stunden"};
+const T={rdy:"Readiness",fat:"Freshness",acc:"Genauigkeit"};
+function tage(){const m={};for(const t of data.verlauf?.tage||[])m[t.d]={...t};
+ const r=data.readiness,f=data.fatigue;if(r?.score!=null)m[r.date]={...m[r.date],d:r.date,r};if(f?.score!=null)m[f.date]={...m[f.date],d:f.date,f:{...(m[f.date]?.f||{}),...f}};
+ return Object.values(m).sort((a,b)=>a.d<b.d?-1:1).slice(-14)}
+/* Teile: [Name, Erklärung, Teilwert 0–100, Gewicht] */
+const teile={
+rdy:t=>[["Fortschritt",`${z(t.r.fortschritt,1)} % der geplanten Radstunden bis Woche 21 gefahren`,t.r.fortschritt,35],
+ ["Fitness",`CTL ${z(t.r.fitness*.95,1)}, volle Punkte ab 95`,t.r.fitness,40],["Erholung","derselbe Wert wie Freshness",t.r.erholung,25]],
+fat:t=>{const f=t.f,P=[["Ruhepuls",f.ruhepuls_diff==null?"":!f.ruhepuls_diff?"genau im Mittel der letzten 30 Tage":`${z(Math.abs(f.ruhepuls_diff),1)} Schläge ${f.ruhepuls_diff<0?"unter":"über"} dem Mittel der letzten 30 Tage`,lin(f.ruhepuls_diff,6,1),10],
+ ["Schlaf",`Sleep Score ${z(f.schlaf)}`,f.schlaf,15],["Form",`${z(f.form)} % (Fitness minus Ermüdung), volle Punkte ab −10 %`,lin(f.form,-50,-10),10],
+ ["Letzte 48 Stunden",`Restbelastung ${z(f.kurzfristig,2)}-mal deine Fitness (CTL), volle Punkte bis 1,0`,lin(f.kurzfristig,4,1),25]].filter(x=>x[2]!=null);
+ if(f.hfv!=null){/* ohne gespeicherten Teilwert aus dem Gesamtwert zurückgerechnet */
+  const h=f.hfv_teil??Math.max(0,Math.min(100,((100-f.score)*(25+P.reduce((a,x)=>a+x[3],0))-P.reduce((a,x)=>a+x[2]*x[3],0))/25));
+  P.unshift(["HFV",`${z(f.hfv)} ms`+(f.hfv_basis?`, dein Mittel der letzten 60 Tage: ${z(f.hfv_basis)} ms`:""),h,25])}
+ const s=P.reduce((a,x)=>a+x[3],0);return P.map(x=>[x[0],x[1],x[2],x[3]/s*100])},
+acc:a=>a.dauer==null||a.zielbereich==null?[]:[["Dauer",`${a.ist_min??"?"} von ${a.soll_min??"?"} min gefahren${a.dauer<100?". Kürzer und länger kosten beide Punkte":""}`,a.dauer,25],["Zielbereich","Ø Leistung je Abschnitt gegen das geplante Ziel. Intervalle zählen doppelt",a.zielbereich,75]]};
+function liste(k){
+ if(k==="acc"){const m={};for(const a of[...(data.verlauf?.fahrten||[]),data.accuracy])if(a?.score!=null)m[a.date+"|"+a.name]=a;return Object.values(m).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(-10).map(a=>({d:a.date,v:Math.round(a.score),n:a.name,a,p:teile.acc(a)}))}
+ return tage().filter(t=>k==="rdy"?t.r:t.f).map(t=>({d:t.d,v:k==="rdy"?Math.round(t.r.score):fresh(t.f),t,p:teile[k](t)}))}
+/* was sich gegenüber dem Eintrag davor geändert hat, in Punkten */
+function grund(a,b){if(!b)return"";const w=x=>Object.fromEntries(x.p.map(q=>[q[0],q[2]*q[3]/100])),p=w(a),q=w(b);
+ return Object.keys(p).filter(n=>n in q).map(n=>[n,Math.round(p[n]-q[n])]).filter(x=>x[1]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,2).map(x=>`${x[0]} ${vz(x[1])}`).join(", ")||"kaum verändert"}
+/* ganze Punkte je Teil, deren Summe zum angezeigten Wert passt */
+function punkte(p,v){const g=p.map(x=>x[2]*x[3]/100),o=g.map(Math.floor);let r=v-o.reduce((a,b)=>a+b,0);
+ if(r<0||r>p.length)return g.map(Math.round);g.map((x,i)=>[x-o[i],i]).filter(x=>o[x[1]]<Math.round(p[x[1]][3])).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(x=>o[x[1]]++);return o}
+function kurve(L,s){const W=340,H=132,l=30,r=16,t=20,b=22,V=L.map(x=>x.v);let lo=Math.floor((Math.min(...V)-2)/10)*10,hi=Math.ceil((Math.max(...V)+2)/10)*10;if(hi-lo<20)lo=hi-20;lo=Math.max(0,lo);hi=Math.min(100,hi);
+ const X=i=>L.length<2?(l+W-r)/2:l+8+i*(W-r-l-8)/(L.length-1),Y=v=>t+(hi-v)*(H-t-b)/(hi-lo),c=L[s],txt=(i,a)=>`<text x="${X(i)}" y="${H-6}" text-anchor="${a}">${tag(L[i].d)}</text>`,n=L.length-1,e=i=>i===0?"start":i===n?"end":"middle";
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf: ${L.map(x=>tag(x.d)+" "+x.v).join(", ")}">`+[lo,(lo+hi)/2,hi].map(v=>`<path d="M${l} ${Y(v)}H${W-r+8}" stroke="#2a303c"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("")
+ +`<path d="M${X(s)} ${t}V${H-b}" stroke="#4a5160"/><path d="M${L.map((x,i)=>X(i)+" "+Y(x.v)).join("L")}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>`
+ +L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="${i===s?6:3.5}" fill="${i===s?"var(--ink)":"var(--blue)"}" stroke="var(--soft)" stroke-width="2"/>`).join("")
+ +`<text class="kw-v" x="${X(s)}" y="${Y(c.v)-10<12?Y(c.v)+20:Y(c.v)-10}" text-anchor="middle">${c.v}</text>`+(s>2?txt(0,"start"):"")+(s<n-2?txt(n,"end"):"")+txt(s,e(s))+`</svg>`}
+let k=null,sel=-1,L=[],von=null;
+function zeig(){const x=L[sel],b=L[sel-1],acc=k==="acc",heute=x.d===key(today);
+ const p=punkte(x.p,x.v),lv=acc?lvl(x.v,true):x.v>=70?"lv-good":x.v>=40?"lv-mid":"lv-bad",sig=k==="fat"?(x.t.f.signale||[]).map(s=>SIG[s]||s):[];
+ const wo=acc?x.v>=85?"nach Plan":x.v>=70?"weitgehend nach Plan":"vom Plan abgewichen":k==="fat"?x.v>=70?"frisch":x.v>=40?"etwas müde":"müde":"";
+ const vor=b?acc?`${vz(x.v-b.v)} zur Fahrt davor`:`${vz(x.v-b.v)} seit ${tag(b.d)}`:"",dl=k==="rdy"&&sel===L.length-1&&data.readiness?.delta!=null?`${vz(data.readiness.delta)} zur Vorwoche`:"";
+ el("kwh").textContent=T[k];
+ el("kwc").innerHTML=`<div class="kw-w"><span class="num">${x.v}${acc?"<small> %</small>":""}</span><p><b>${acc?esc(x.n):[heute?"Heute":tag(x.d),wo].filter(Boolean).join(", ")}</b>${[acc&&tag(x.d),acc&&wo,vor,dl].filter(Boolean).join(" · ")}</p></div>
+<h4>So kommt der Wert zustande</h4>${x.p.length?x.p.map((q,i)=>`<div class="kw-t"><b>${q[0]}</b><span>${p[i]} von ${Math.round(q[3])} Punkten</span><small>${esc(q[1])}</small><u><i style="width:${q[2]}%"></i></u></div>`).join(""):"<p>Für diesen Tag sind keine Einzelwerte gespeichert.</p>"}
+${sig.length?`<p style="margin-top:8px">Ermüdungssignale: ${esc(sig.join(", "))}.</p>`:""}${acc&&x.a.quelle?`<p style="margin-top:8px">Von dir bestätigt, aus der normalisierten Leistung geschätzt.</p>`:""}${acc&&x.a.hinweis?`<p style="margin-top:8px">${esc(x.a.hinweis)}</p>`:""}
+<h4>${acc?`Verlauf der letzten ${L.length} Fahrten`:`Verlauf der letzten ${L.length} Tage`}</h4>${L.length>1?kurve(L,sel):"<p>Der Verlauf füllt sich mit den nächsten Abendabgleichen.</p>"}
+<div class="kw-l">${L.map((y,i)=>{const c=L[i-1];return`<button type="button" data-i="${i}" aria-pressed="${i===sel}"><span>${tag(y.d)}</span><b>${y.v}</b><span>${c?vz(y.v-c.v):""}</span><span>${acc?esc(y.n):grund(y,c)}</span></button>`}).slice(acc?0:-7).reverse().join("")}</div>
+<p style="margin-top:12px">${{rdy:"Tippe auf einen Tag, um seine Einzelwerte zu sehen. Readiness zeigt, wie weit du auf dem Weg zum Rennen bist. Sie steigt über Monate, einzelne Tage schwanken vor allem mit der Erholung.",fat:"Tippe auf einen Tag, um seine Einzelwerte zu sehen. 100 heißt ausgeruht. HFV, Ruhepuls und Schlaf stammen aus der Nacht davor. Fehlt ein Wert, zählen die übrigen mehr.",acc:"Tippe auf eine Fahrt, um ihre Einzelwerte zu sehen. Gewertet werden Fahrten mit Leistungsdaten und geplantem Workout. Intervalle dürfen sich um bis zu 3 Minuten verschieben."}[k]}</p>`}
+function auf(id,btn){L=liste(id);if(!L.length)return;k=id;sel=L.length-1;von=btn;zeig();el("ov7").classList.add("on");el("ov7").scrollTop=0;hpush(2,{kw:1});el("kwx").focus()}
+const weg=()=>{el("ov7").classList.remove("on");k=null;if(von){von.focus({preventScroll:true});von=null}},zu=()=>{if(hs().kw)history.back();else weg()};
+const waehl=i=>{const tief=el("ov7").scrollTop;sel=i;zeig();el("ov7").scrollTop=tief};
+el("krs").onclick=e=>{const b=e.target.closest(".kr");if(b)auf(b.id,b)};
+el("kwx").onclick=zu;el("ov7").onclick=e=>{if(e.target===el("ov7")){zu();return}
+ const b=e.target.closest("[data-i]"),s=e.target.closest("svg");if(b){waehl(+b.dataset.i);el("ov7").scrollTo({top:0,behavior:"smooth"})}
+ else if(s){const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*340;waehl(Math.max(0,Math.min(L.length-1,Math.round((x-38)/(286/(L.length-1))))))}};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&k)zu()});addEventListener("popstate",e=>{if(k&&!(e.state||{}).kw)weg()});
+return{neu(){if(!k)return;const d=L[sel],i=(L=liste(k)).findIndex(x=>x.d===d.d&&x.n===d.n);sel=i<0?L.length-1:i;zeig()}}})();
 build();ribbon();render();setTab("t",true);hset(0);showReady(SNAP.readiness);showAcc(SNAP.accuracy);status("Lade aktuellen Plan …","Plan:");
 
 /* data: data/plan.json, updated every evening by the training check */
-function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);
+function apply(d,src){if(!d||!Array.isArray(d.plan)||!d.plan.length)return false;data={...SNAP,verlauf:null,...d};build();ribbon();render();showReady(data.readiness);showAcc(data.accuracy);kwp.neu();
  const st=d.stand?new Date(d.stand):null;status(st&&!isNaN(st)?`Stand ${st.getDate()}.${st.getMonth()+1}. ${String(st.getHours()).padStart(2,"0")}:${String(st.getMinutes()).padStart(2,"0")} Uhr${src}.`:`${src}.`,"Plan:");if(typeof RTPWetter!=="undefined")queueMicrotask(()=>{try{zeigWx()}catch(e){}});return true}
 /* server = veröffentlichte data/plan.json, live = letzter Direktabruf aus intervals.icu (refresh.js), zusammengeführt in merge */
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
