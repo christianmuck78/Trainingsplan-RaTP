@@ -1,6 +1,6 @@
 {
- "name": "RTP Trainingskalender",
- "short_name": "RTP Training",
+ "name": "Haltija",
+ "short_name": "Haltija",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -9,17 +9,17 @@
  "lang": "de",
  "icons": [
   {
-   "src": "icons/icon-192.png",
+   "src": "icons/haltija-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icons/icon-512.png",
+   "src": "icons/haltija-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icons/icon-512-maskable.png",
+   "src": "icons/haltija-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

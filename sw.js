@@ -1,4 +1,4 @@
-const C="rtp-v55";const SHELL=["./","index.html","refresh.js","ziele.js","wetter.js","strecke.js","lib/leaflet.js","lib/leaflet.css","data/ziel-rtp2027.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
+const C="rtp-v56";const SHELL=["./","index.html","refresh.js","ziele.js","wetter.js","strecke.js","lib/leaflet.js","lib/leaflet.css","data/ziel-rtp2027.json","manifest.webmanifest","icons/haltija-192.png","icons/haltija-512.png","icons/haltija-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;

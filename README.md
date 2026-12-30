@@ -1,6 +1,6 @@
-# RTP Trainingskalender
+# Haltija
 
-Trainingskalender als installierbare Web-App (GitHub Pages).
+Trainingsapp (früher „RTP Trainingskalender“) als installierbare Web-App (GitHub Pages).
 
 - `index.html` – die App
 - `refresh.js` – holt über den Button oben rechts den aktuellen Stand direkt aus intervals.icu (nur lesen; Schlüssel nur auf dem Gerät)

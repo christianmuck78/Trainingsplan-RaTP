@@ -4,7 +4,7 @@ const RTPStrecke=(()=>{
 function lies(s){const o=[];let l=0,r=0,b=0;for(const c of s||""){const v=c.charCodeAt(0)-63;r+=(v&31)*2**b;b+=5;if(v<32){l+=r%2?-(r+1)/2:r/2;o.push(l);r=b=0}}return o}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const punkte=d=>{const a=lies(d.a),o=lies(d.o),z=lies(d.z);return a.map((x,i)=>[x/1e5,o[i]/1e5,z[i]])};
-const gpx=d=>`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RTP Trainingskalender" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(d.name)}</name><trkseg>\n${punkte(d).map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><ele>${p[2]}</ele></trkpt>`).join("\n")}\n</trkseg></trk></gpx>\n`;
+const gpx=d=>`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Haltija" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(d.name)}</name><trkseg>\n${punkte(d).map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><ele>${p[2]}</ele></trkpt>`).join("\n")}\n</trkseg></trk></gpx>\n`;
 const ausEvents=evs=>{const o={};for(const e of evs)if((e.external_id||"").startsWith("app-strecke-"))try{const d=JSON.parse((e.description||"").split("=== Strecke\n")[1]);if(d&&d.a&&d.tag)o[d.tag]=d}catch(x){}return o};
 const pfeil=(x,y,w)=>`<path d="M-4 -3.4L4 0L-4 3.4Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${w.toFixed(0)})" fill="var(--ink)"/>`;
 function karte(d,nurRunde){const p=punkte(d);if(p.length<10)return"";
