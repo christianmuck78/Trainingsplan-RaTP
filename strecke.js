@@ -39,11 +39,11 @@ function vorschau(d,el){if(map){map.remove();map=null}
  const P=punkte(d),c=Math.cos(P[0][0]*Math.PI/180),D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot((P[i][0]-P[i-1][0])*111.2,(P[i][1]-P[i-1][1])*111.2*c));
  leaflet().then(L=>{const k=el.querySelector("#svk");if(!k||!k.isConnected)return;k.innerHTML="";map=L.map(k,{zoomControl:false,attributionControl:true,zoomSnap:.25});map.attributionControl.setPrefix(false);
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Karte: Esri, OpenStreetMap"}).addTo(map);
-  const l=P.map(p=>[p[0],p[1]]),ro=L.polyline(l,{color:"#fff",weight:8,opacity:.85}).addTo(map);L.polyline(l,{color:"#e0162b",weight:4.5}).addTo(map);map.fitBounds(ro.getBounds(),{padding:[14,14]});
+  const l=P.map(p=>[p[0],p[1]]),ro=L.polyline(l,{color:"#fff",weight:8,opacity:.85}).addTo(map);L.polyline(l,{color:"#ac5ce8",weight:4.5}).addTo(map);map.fitBounds(ro.getBounds(),{padding:[14,14]});
   const kn=(ll,t,k)=>L.marker(ll,{keyboard:false,icon:L.divIcon({className:"svm "+k,html:t,iconSize:[26,26]})}).addTo(map);
   for(let q=20;q<D.at(-1)-5;q+=20){const i=D.findIndex(v=>v>=q);kn(l[i],q,"")}
   kn(l[0],"●","st");for(const t of d.sperren?.treffer||[])if(t.ort)kn(t.ort,"✕","zu").bindPopup(esc(t.name)+(t.info?"<br>"+esc(t.info).slice(0,160):""));
-  const pf=el.querySelector(".svp"),hier=L.circleMarker(l[0],{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1});
+  const pf=el.querySelector(".svp"),hier=L.circleMarker(l[0],{radius:8,color:"#fff",weight:3,fillColor:"#ff6b2c",fillOpacity:1});
   const zeig=e=>{const r=pf.getBoundingClientRect(),km=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*D.at(-1),i=Math.max(0,D.findIndex(v=>v>=km));hier.setLatLng(l[i]).addTo(map);el.querySelector(".svt").textContent=`km ${Math.round(D[i])} · ${P[i][2]} m`};
   pf.addEventListener("pointerdown",zeig);pf.addEventListener("pointermove",e=>{if(e.buttons)zeig(e)})}).catch(e=>console.warn("Karte:",e.message))}
 const block=d=>`<div class="blk"><h4>Streckenvorschlag</h4>${kopf(d)}<button type="button" class="svb" data-vor="${esc(d.tag)}" aria-label="Vorschau auf der Karte öffnen">${karte(d,true)}<span>Vorschau auf der Karte</span></button>${sperren(d)}${knoepfe(d)}<p style="font-size:13px;color:var(--mut);margin:8px 0 0">Nur Wege, die du schon gefahren bist.</p></div>`;
