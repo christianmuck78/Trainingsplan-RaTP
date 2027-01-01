@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-31T22:09",
+ "stand": "2027-01-01T21:45",
  "ftp": 300,
  "plan": [
   [
@@ -62,19 +62,19 @@
     "Rolle 1,5 h Z2 mit 3×30'' Antritten",
     "Silvester: Ruhe",
     "Neujahr: Ruhe",
-    "FTP-Test 20' auf der Rolle (1,5 h gesamt)",
-    "Ruhe"
+    "Ruhe",
+    "FTP-Test 20' auf der Rolle (1,5 h gesamt)"
    ]
   ],
   [
    5,
    "2027-01-04",
    "Grundlage 2",
-   13.25,
+   14.25,
    "Längere SST-Blöcke, Kraftausdauer mit niedriger Trittfrequenz (K3)",
    [
     "Kraft A",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Pendeln Z2 + abends Kettlebell B 30'",
     "Pendeln, 4×8' Tempo bei 60–65 rpm",
     "Ruhe",
@@ -86,11 +86,11 @@
    6,
    "2027-01-11",
    "Grundlage 2",
-   12.5,
+   13.5,
    "SST + K3 ausbauen",
    [
     "Kraft A",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Pendeln Z2 + abends Kettlebell B 30'",
     "Pendeln, 5×8' K3-Tempo",
     "Ruhe",
@@ -102,11 +102,11 @@
    7,
    "2027-01-18",
    "Grundlage 2",
-   14.5,
+   15.5,
    "Erster sehr langer Tag (7 h), Verpflegung üben",
    [
     "Kraft A",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Pendeln Z2 + abends Kettlebell B 30' (kurz)",
     "Pendeln, 4×10' K3-Tempo",
     "Ruhe",
@@ -118,7 +118,7 @@
    8,
    "2027-01-25",
    "Entlastung",
-   7,
+   10,
    "Regeneration",
    [
     "Ruhe",
@@ -134,15 +134,15 @@
    9,
    "2027-02-01",
    "Aufbau 1",
-   14,
+   15,
    "VO2 + Schwelle dazu, Kraft nur noch 1× (Erhalt). Falls Skiurlaub: in diese Woche legen",
    [
     "Kraft (Erhalt)",
     "Pendeln, 4×5' VO2",
     "Pendeln Z2",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Ruhe",
-    "6,5 h hügelig, alle Anstiege Tempo",
+    "6,5 h hügelig, Anstiege 220–240 W",
     "Rolle 1,5 h: 3×15' SST (5' Pause)"
    ]
   ],
@@ -150,7 +150,7 @@
    10,
    "2027-02-08",
    "Aufbau 1",
-   11.5,
+   12,
    "Schwelle verlängern. Ab Samstag 13.02. Skiurlaub",
    [
     "Kraft (Erhalt)",
@@ -182,12 +182,12 @@
    12,
    "2027-02-22",
    "Aufbau 1 + Test",
-   12,
-   "Nach dem Skiurlaub: FTP-Test ausgeruht am Montag, Zonen anpassen. Danach Aufbau mit langem Samstag, Verpflegung trainieren (80–90 g KH/h)",
+   13,
+   "Nach dem Skiurlaub locker anfangen, FTP-Test am Mittwoch, Zonen anpassen. Langer Samstag, Verpflegung steigern (~80 g KH/h)",
    [
+    "Rolle 1 h locker",
+    "Ruhe oder Pendeln locker",
     "FTP-Test 20' auf der Rolle (1,5 h gesamt)",
-    "Pendeln Z2",
-    "Pendeln, Heimweg 4×6' VO2",
     "Pendeln Z2",
     "Ruhe",
     "7 h / ~200 km / 2.000 hm",
@@ -198,15 +198,15 @@
    13,
    "2027-03-01",
    "Aufbau 2",
-   14,
+   16,
    "Berg: lange Tempo- und SST-Anstiege",
    [
     "Kraft (Erhalt)",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Pendeln Z2",
     "Pendeln, 5×5' VO2",
     "Ruhe",
-    "7,5 h / 3.000 hm, Anstiege Tempo; letzte 60': 2×20' 240–260 W",
+    "7,5 h / 3.000 hm, Anstiege 220–240 W; letzte 60': 2×20' 220–240 W",
     "Rolle 1,5 h: 3×18' SST (4' Pause, Rolle mit 4–6 % Steigung)"
    ]
   ],
@@ -214,15 +214,15 @@
    14,
    "2027-03-08",
    "Aufbau 2",
-   20.5,
-   "300 km mit Partner, Start in der Nacht (Licht, Kleidung, Pacing zu zweit)",
+   22,
+   "300 km mit Partner, Start in der Nacht (Licht, Kleidung, Pacing zu zweit). Anstiege höchstens 240 W",
    [
     "Rolle 1,5 h: 2×30' K3-Tempo bei 45–55 rpm (5' Pause, Rennübersetzung) + Kraft (Erhalt)",
     "Pendeln Z2",
     "Pendeln Z2",
-    "Pendeln locker",
+    "Ruhe oder Pendeln locker",
     "Ruhe",
-    "300 km / ~3.500 hm mit Partner, Anstiege 240–260 W (Leistungsalarm)",
+    "300 km / ~3.500 hm mit Partner, Anstiege 220–240 W (Leistungsalarm)",
     "Ruhe"
    ]
   ],
@@ -230,7 +230,7 @@
    15,
    "2027-03-15",
    "Entlastung",
-   6.5,
+   10,
    "Erholung nach 300 km",
    [
     "Ruhe",
@@ -246,23 +246,23 @@
    16,
    "2027-03-22",
    "Eifel-Bergblock",
-   22,
-   "3 Tage Eifel (Karfreitag–Ostersonntag) mit Partner und Rennausrüstung. Steilste Anstiege 2–3× wiederholen, 45–55 rpm, 240–260 W: Vorbereitung auf den Alpenblock (km 800–1.000) mit Kitzbüheler Horn und Rossfeld",
+   28.75,
+   "3 Tage Eifel (Karfreitag–Ostersonntag) mit Partner und Rennausrüstung. Steilste Anstiege 2–3× wiederholen, 45–55 rpm, höchstens 240 W. Am dritten Tag prüfen, ob die Leistung hält. Vorbereitung auf den Alpenblock (km 800–1.000) mit Kitzbüheler Horn und Rossfeld",
    [
     "Kraft (Erhalt)",
     "Pendeln Z2",
     "Pendeln Z2",
     "Ruhe, Anreise Eifel",
-    "Karfreitag: 180 km / 3.000 hm, Anstiege 240–260 W",
-    "170 km / 2.800 hm, Anstiege 240–260 W",
-    "Ostersonntag: 140 km / 2.400 hm, Anstiege 240–260 W, Heimreise"
+    "Karfreitag: 180 km / 3.000 hm, Anstiege 220–240 W",
+    "170 km / 2.800 hm, Anstiege 220–240 W",
+    "Ostersonntag: 140 km / 2.400 hm, Anstiege 220–240 W, Heimreise"
    ]
   ],
   [
    17,
    "2027-03-29",
    "Erholung",
-   6,
+   10,
    "Erholung nach dem Eifel-Block",
    [
     "Ostermontag: Ruhe oder 1 h locker",
@@ -278,13 +278,13 @@
    18,
    "2027-04-05",
    "Spezifisch 1",
-   13.75,
-   "Tempo bei Ermüdung: 240–260 W auch nach vielen Stunden halten",
+   15.75,
+   "Tempo bei Ermüdung: 240–260 W auch nach vielen Stunden halten. Nur wenn die Leistung in der Eifel am dritten Tag gehalten hat, sonst 220–240 W",
    [
     "Kraft (Erhalt)",
     "Pendeln Z2",
     "Pendeln Z2",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Ruhe",
     "7 h / 2.800 hm, letzte 90': 3×20' 240–260 W",
     "Rolle 1,75 h: 2×30' bei 240–260 W und 45–55 rpm (10' Pause, simuliert Kitzbüheler Horn)"
@@ -294,23 +294,23 @@
    19,
    "2027-04-12",
    "Generalprobe",
-   35,
-   "600 km / ~8.000 hm mit Partner, volles Renn-Setup, eine Nacht durchfahren (höchstens 90' Schlaf). Route mit möglichst vielen steilen, langen Anstiegen wählen",
+   37,
+   "600 km / ~8.000 hm mit Partner, volles Renn-Setup, Ablauf wie im Rennen: zwei Renntage, dazwischen 4 h Schlaf im Quartier. Route mit möglichst vielen steilen, langen Anstiegen wählen",
    [
     "Kraft leicht",
     "Pendeln Z2",
     "Pendeln Z2",
     "Ruhe, packen",
-    "Abends Start",
-    "Durchfahren, Anstiege 240–260 W, flach 180–205 W",
-    "Ankunft ca. mittags (30–36 h gesamt)"
+    "300 km / ~4.000 hm mit Partner, Start 6 Uhr, Schlaf ab 23 Uhr, Anstiege 240–260 W, flach 180–205 W",
+    "300 km / ~4.000 hm, Start 4 Uhr, Ankunft ca. 21 Uhr, Anstiege 240–260 W, flach 180–205 W",
+    "Ruhe"
    ]
   ],
   [
    20,
    "2027-04-19",
    "Entlastung",
-   5,
+   9.5,
    "Erholen, Generalprobe auswerten (Ausrüstung, Verpflegung, Sitzposition)",
    [
     "Ruhe",
@@ -326,12 +326,12 @@
    21,
    "2027-04-26",
    "Spezifisch 2",
-   12.5,
+   15.5,
    "Letzter harter Block: ein sehr langer Bergtag",
    [
     "Kraft (letzte Einheit)",
     "Pendeln, 3×10' Schwelle",
-    "Pendeln Z2",
+    "Ruhe oder Pendeln Z2",
     "Pendeln, 5×4' VO2",
     "Ruhe",
     "1. Mai: 8,5 h / 3.600 hm, Anstiege 240–260 W, letzte 90': 3×20' 240–260 W",
@@ -342,15 +342,15 @@
    22,
    "2027-05-03",
    "Taper 1",
-   10,
-   "Umfang −25 %, Intensität halten",
+   10.5,
+   "Umfang etwa −30 %, Intensität halten",
    [
     "Ruhe",
     "Pendeln, 3×12' SST",
-    "Pendeln Z2",
-    "Christi Himmelfahrt: 5 h hügelig, ruhig",
     "Ruhe",
-    "4 h Z2 mit 3×10' Tempo",
+    "Christi Himmelfahrt: 4 h hügelig, ruhig",
+    "Ruhe",
+    "3 h Z2 mit 3×10' Tempo",
     "Ruhe"
    ]
   ],
@@ -358,8 +358,8 @@
    23,
    "2027-05-10",
    "Taper 2",
-   6.5,
-   "Umfang −45 %, kurze Schärfe, Rad fertig machen",
+   8.5,
+   "Umfang etwa −45 %, kurze Schärfe, Rad fertig machen",
    [
     "Ruhe",
     "Pendeln locker + 4×3' Schwelle",
@@ -374,7 +374,7 @@
    24,
    "2027-05-17",
    "Rennwoche",
-   4,
+   3.25,
    "Frisch an den Start, Schlaf auftanken",
    [
     "Pfingstmontag: 1,5 h mit 3×2' Tempo",
