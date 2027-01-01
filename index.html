@@ -658,7 +658,7 @@ function kind(t){
  if(!ride)return"rest";
  const h=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
  if(h>=5||/\d{3} km|Durchfahren|Ankunft|Abends Start/.test(t))return"long";
- if(/SST|VO2|Schwelle|Tempo|K3|Antritt|FTP|TF|215–230|240–260/.test(t))return"int";
+ if(/SST|VO2|Schwelle|Tempo|K3|Antritt|FTP|TF|215–230|220–240|240–260/.test(t))return"int";
  return"end";
 }
 const COL={race:"var(--red)",long:"var(--red)",int:"var(--orange)",end:"var(--blue)",str:"var(--teal)",rest:"var(--grey)"};
@@ -695,7 +695,7 @@ function parse(t){
  let blk=[],top="",work=0;
  if(/FTP-Test/.test(t)){blk=[["Test",20]];top="Test";work=20}
  for(const m of t.matchAll(/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g)){
-  const s=m[3]==="''",len=s?m[2]/60:+m[2],x=/hohe TF/.test(m[4])?"Z2":/Antritt/.test(m[4])?"VO2":/215–230|240–260/.test(m[4])?"Berg":/SST/.test(m[4])?"SST":/VO2/.test(m[4])?"VO2":/Schwelle/.test(m[4])?"Schwelle":"Tempo";
+  const s=m[3]==="''",len=s?m[2]/60:+m[2],x=/hohe TF/.test(m[4])?"Z2":/Antritt/.test(m[4])?"VO2":/215–230|220–240|240–260/.test(m[4])?"Berg":/SST/.test(m[4])?"SST":/VO2/.test(m[4])?"VO2":/Schwelle/.test(m[4])?"Schwelle":"Tempo";
   const ov=t.match(/(\d+)' Pause/),rec=ov?+ov[1]:x==="VO2"?Math.max(2,Math.min(5,len)):x==="Schwelle"?Math.max(4,Math.round(len/2)):x==="Berg"?10:5;
   if(blk.length)blk.push(["Z2",rec]);
   for(let i=0;i<+m[1];i++){if(i)blk.push([x==="VO2"?"Z1":"Z2",rec]);blk.push([x,len])}
@@ -777,7 +777,7 @@ function zonesFor(t){
  if(/SST/.test(t))add("Sweet Spot","SST");
  if(/Schwelle/.test(t))add("Schwelle","Schwelle");
  if(/VO2/.test(t))add("VO2max","VO2");
- if(/2[36]0 W|Anstiege max/.test(t))add("Renntempo am Berg","Berg");
+ if(/220–240 W/.test(t))o.push(["Am Berg (bis Ostern)",[220,240]]);else if(/2[36]0 W|Anstiege max/.test(t))add("Renntempo am Berg","Berg");
  if(/flach 180|Durchfahren|START|Rennen/.test(t))add("Renntempo flach","Flach");
  return o;
 }
@@ -939,7 +939,7 @@ const closeAnim=()=>{cancelAnimationFrame(raf);document.getElementById("ov2").cl
 const W=k=>{const z=data.zones[k];return z?(z[0]?z[0]+"–":"bis ")+z[1]+" W":""};
 function ivType(desc,t){const s=desc+" "+t;
  if(/hohe TF/.test(desc))return"tf";if(/Antritt/.test(desc))return"sprint";if(/SST/.test(desc))return"SST";if(/VO2/.test(desc))return"VO2";if(/Schwelle/.test(desc))return"Schwelle";
- if(/215–230|240–260/.test(desc))return"race";if(/Tempo|K3/.test(desc))return"Tempo";
+ if(/215–230|220–240|240–260/.test(desc))return"race";if(/Tempo|K3/.test(desc))return"Tempo";
  return /SST/.test(t)?"SST":/VO2/.test(t)?"VO2":/Schwelle/.test(t)?"Schwelle":"Tempo"}
 function structure(t){
  const out=[],re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;const ivs=[];
@@ -970,7 +970,7 @@ function structure(t){
    case"SST":zone="Sweet Spot "+W("SST");rec=iv.len>=15?"5 min":"4–5 min";break;
    case"Schwelle":zone="Schwelle "+W("Schwelle");rec=Math.max(4,Math.round(iv.len/2))+" min";break;
    case"VO2":zone="VO2max "+W("VO2");rec=Math.min(iv.len,5)+" min";recW="Z1 "+W("Z1");break;
-   case"race":zone=/215–230/.test(t)?"Renntempo Berg 215–230 W":`Renntempo Berg ${data.zones.Berg[0]}–${data.zones.Berg[1]} W`;rec="10 min";col="var(--red)";break;
+   case"race":zone=/215–230/.test(t)?"Renntempo Berg 215–230 W":/220–240/.test(t)?"Renntempo Berg 220–240 W":`Renntempo Berg ${data.zones.Berg[0]}–${data.zones.Berg[1]} W`;rec="10 min";col="var(--red)";break;
    case"sprint":zone="voll, sitzend und stehend";rec="5 min";recW="Z1 "+W("Z1");col="var(--red)";break;
    case"tf":zone="110–120 rpm, wenig Druck";rec="2 min";break;
    default:zone="Tempo "+W("Tempo");rec="5 min"}
@@ -983,7 +983,7 @@ function structure(t){
  }
  if(pend){const blk=Math.round(ivs.reduce((a,b)=>a+b.block,0)),endM=20+blk;
   out.splice(1,0,{n:"Ab Minute 20",d:`Intervallblock ${blk} min inkl. Pausen, fertig bei Minute ${endM}`+(endM>85?" – passt nicht ins Fenster, Pausen kürzen":""),w:"Intervallfenster Minute 20–85 des Heimwegs",c:endM>85?"var(--warn)":"var(--good)"})}
- if(/letzte (60|90)'/.test(t))out.splice(1,0,{n:"Grundlage",d:"bis zu den letzten Blöcken gleichmäßig, Anstiege "+(/Anstiege (max|240)/.test(t)?`${data.zones.Berg[0]}–${data.zones.Berg[1]} W`:"Tempo"),w:"Z2 "+W("Z2"),c:"var(--blue)"});
+ if(/letzte (60|90)'/.test(t))out.splice(1,0,{n:"Grundlage",d:"bis zu den letzten Blöcken gleichmäßig, Anstiege "+(/Anstiege 220/.test(t)?"220–240 W":/Anstiege (max|240)/.test(t)?`${data.zones.Berg[0]}–${data.zones.Berg[1]} W`:"Tempo"),w:"Z2 "+W("Z2"),c:"var(--blue)"});
  else if(hrs>=2)out.splice(out.length,0,{n:"Grundlage",d:"restliche Zeit gleichmäßig; die Intervalle passend in die Fahrt legen, gern an Anstiegen",w:"Z2 "+W("Z2"),c:"var(--blue)"});
  out.push({n:"Ausfahren",d:pend?"Rest des Heimwegs in Z2, die letzten 25 min ohne Intervalle, zuletzt locker":"10–15 min locker ausrollen",w:"Z1 "+W("Z1"),c:"var(--grey)"});
  return out;
@@ -1035,7 +1035,7 @@ function startPts(t){
  if(!/Pendeln/.test(t))return null;
  const re=/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g;let m;const ivs=[];
  while((m=re.exec(t))){const sec=m[3]==="''";const len=sec?+m[2]/60:+m[2];const d=m[4]+" "+t;
-  let rec=/VO2/.test(d)?Math.min(len,5):/Schwelle/.test(d)?Math.max(4,Math.round(len/2)):/hohe TF/.test(d)?2:/215–230|240–260/.test(d)?10:/SST/.test(d)&&len<=10?4:5;
+  let rec=/VO2/.test(d)?Math.min(len,5):/Schwelle/.test(d)?Math.max(4,Math.round(len/2)):/hohe TF/.test(d)?2:/215–230|220–240|240–260/.test(d)?10:/SST/.test(d)&&len<=10?4:5;
   const ov=t.match(/(\d+)' Pause/);if(ov)rec=+ov[1];
   for(let i=0;i<+m[1];i++)ivs.push({len,rec,lab:`${m[2]}${sec?" s":"'"}`})}
  if(!ivs.length)return null;
@@ -1097,8 +1097,8 @@ function open(k,fromHist){
   else tips.push(/Pendeln/.test(t)?"Auf der Uhr (Garmin oder Coros): Radfahren → Training → „Pendeln Hinweg …“ bzw. „Pendeln Heimweg …“ starten. Die Workouts kommen automatisch über intervals.icu.":"Auf der Uhr (Garmin oder Coros): Radfahren → Training → das Workout des Tages starten. Es kommt automatisch über intervals.icu.");
   if(/FTP-Test/.test(t))tips.push("20 Minuten so gleichmäßig hart wie möglich. FTP = 95 % des Durchschnitts. Ergebnis im Plan eintragen, die Zonen rechnen sich neu.");
   const h2=parseFloat((t.match(/(\d+(?:,\d+)?)\s*h\b/)||[])[1]?.replace(",",".")||0);
-  if(h2>=4||/km/.test(t))tips.push("Verpflegung: 80–90 g Kohlenhydrate pro Stunde, alle 20 Minuten essen, nicht erst bei Hunger.");
-  if(/2[36]0 W|Anstiege max/.test(t))tips.push("Leistungsalarm bei 260 W auf der Uhr einstellen.");
+  if(h2>=4||/km/.test(t))tips.push("Verpflegung: Menge wie im Workout, schrittweise bis etwa 80 g Kohlenhydrate pro Stunde. Alle 20 Minuten essen, nicht erst bei Hunger.");
+  if(/220–240 W/.test(t))tips.push("Leistungsalarm bei 240 W auf der Uhr einstellen.");else if(/2[36]0 W|Anstiege max/.test(t))tips.push("Leistungsalarm bei 260 W auf der Uhr einstellen.");
   if(/Partner/.test(t))tips.push("Mit Partner: Führungswechsel alle 5–10 Minuten üben, vorne 185–200 W, hinten 130–150 W.");
   if(tips.length)h+=`<div class="blk"><h4>Hinweise</h4><ul class="tip">${tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
  }

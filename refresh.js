@@ -10,7 +10,7 @@ const r1=x=>Math.round(x*10)/10,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 
 /* ---- Tagestext -> Namen der Workouts (rtp_to_intervals.py day_events) */
 function ivs(t){const o=[];for(const m of t.matchAll(/(\d+)×(\d+)(''|')\s*([^,;+(]*)/g)){const desc=m[4].trim(),s=desc+" "+t;
- const type=/hohe TF/.test(desc)?"tf":/Antritt/.test(desc)?"sprint":/SST/.test(desc)?"SST":/VO2/.test(desc)?"VO2":/Schwelle/.test(desc)?"Schwelle":/240–260|215–230/.test(s)?"race":"Tempo";
+ const type=/hohe TF/.test(desc)?"tf":/Antritt/.test(desc)?"sprint":/SST/.test(desc)?"SST":/VO2/.test(desc)?"VO2":/Schwelle/.test(desc)?"Schwelle":/240–260|220–240|215–230/.test(s)?"race":"Tempo";
  o.push({n:+m[1],len:+m[2],sec:m[3]==="''",type,cad:/\d+–\d+ rpm/.test(s)||/K3/.test(s)})}return o}
 const SKIP=/^(Heiligabend: |1\. Feiertag: |Neujahr: |Pfingsten: )?Ruhe(,.*| *)$|^Skiurlaub(?! .*Rolle)|^Anreise$|^Ruhe, /;
 function dayEvents(t,w){
@@ -21,7 +21,7 @@ function dayEvents(t,w){
  if(/\d{3} km|Durchfahren|Abends Start|Ankunft|START|^Rennen$/.test(t)&&!hours(t)||/Ankunft|Durchfahren/.test(t))return[{kind:"note",name:title.slice(0,60)}];
  const rt=t.replace(/\s*\+?\s*(abends )?(Kraft|Kettlebell)[^,]*$/,"").replace(/^[ +,]+|[ +,]+$/g,"").replace(/^(\d\. Feiertag: )?Kettlebell.*/,"");
  if(rt&&/Pendeln|\d\s*h(?![\wäöüß])|Rolle|locker|Z2|FTP|Aktivierung|'/.test(rt)){
-  const iv=ivs(rt),race=/215–230/.test(rt)?"215–230 W":"240–260 W",q=i=>i.n+"×"+i.len+(i.sec?"''":"'")+" ";
+  const iv=ivs(rt),race=/215–230/.test(rt)?"215–230 W":/220–240/.test(rt)?"220–240 W":"240–260 W",q=i=>i.n+"×"+i.len+(i.sec?"''":"'")+" ";
   if(/Pendeln/.test(rt)){const l=/locker/.test(rt);
    ev.push({kind:"ride",name:"Pendeln Hinweg "+(l?"locker":"Z2")+opt},{kind:"ride",name:(iv.length?"Pendeln Heimweg "+iv.map(i=>q(i)+({race,tf:"hohe TF",Tempo:i.cad?"K3":"Tempo"}[i.type]||i.type)).join(", "):"Pendeln Heimweg "+(l?"locker":"Z2"))+opt})}
   else if(/FTP-Test/.test(rt))ev.push({kind:"ride",name:"FTP-Test 20'",min:71});
